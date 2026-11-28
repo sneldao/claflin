@@ -280,6 +280,76 @@ ss -tlnp | grep 3042                        # loopback only — expect 127.0.0.1
 curl -sI https://api.claflin.trustfall.xyz/ | head -1   # public HTTPS
 ```
 
+### Live broadcast (LiveKit)
+
+The Hetty broadcast (`app/api/hetty/livekit-token`, `app/api/hetty/presence`)
+reads three server-side vars. With any of them unset the routes answer 503 and
+the desk falls back to the plain WebSocket line — no other feature is affected.
+
+```
+LIVEKIT_URL=wss://<project>.livekit.cloud
+LIVEKIT_API_KEY=
+LIVEKIT_API_SECRET=
+```
+
+**Two edits, not one.** As with every server secret, add the vars to
+`.env.hetzner` **and** to the `env:` whitelist in `ecosystem.config.js`, then
+`pm2 delete claflin && pm2 start ecosystem.config.js --only claflin && pm2 save`.
+A var present only in the secrets file is silently dropped.
+*2026-11-28:* the vars are live in `.env.local` (project `nuncio`, key
+"hetty-desk-broadcast") and whitelisted; `.env.hetzner.example` carries the
+commented block for the production host. The sprint's ElevenLabs traffic uses
+`ELEVENLABS_API_KEY_CREATOR` (Creator-plan account; the Pro key is exhausted
+and cancels 2026-11-29).
+
+**Plan for the sprint: LiveKit Cloud, Ship ($50/mo).** Build's free 5,000
+WebRTC minutes is a hard cap; a 12h room with 10 listeners is ~7,920
+participant-minutes. Ship includes 150,000, 1,000 concurrent, then
+$0.0005/min. Only participant minutes are metered — the agent runs on
+ElevenLabs, not on LiveKit Cloud.
+
+**Self-hosting (after the submission, if the room becomes permanent).** The
+LiveKit server is Apache-2.0 and the same SFU Cloud runs. Requirements for a
+single-node deployment:
+
+- **A separate host.** Do not add it to the shared `snel-bot` box: nginx owns
+  443 there, ~12 other PM2 apps share CPU, and LiveKit needs host networking
+  plus a wide UDP range. A CX22-class instance is plenty for audio-only at 50
+  listeners.
+- **Ports:** 7880/tcp signalling, 7881/tcp WebRTC-over-TCP, 50000–60000/udp
+  RTP, 3478/udp TURN, 5349/tcp TURN-TLS. The UDP range must be genuinely
+  reachable — the most common deployment failure.
+- **Networking:** host networking, `rtc.use_external_ip: true`. TURN is not
+  optional; a meaningful share of users sit behind symmetric NAT.
+- **DNS/TLS:** two A records (`livekit.` and `livekit-turn.`) plus Caddy or
+  nginx for certificates. Redis is only needed for multi-node.
+
+**Zero-marginal-cost route.** A fresh CX22-class box running OSS LiveKit (and,
+later, LiveKit Agents) makes the box the only cash line. The SFU, TURN, TLS and
+avatar are all licence-free; the voice is the remaining meter. Cost model and
+the migration sequence live in
+[LIVE_DESK_AVATAR_PLAN](LIVE_DESK_AVATAR_PLAN.md), "Broadcast transport".
+
+The wire format does not change. `lib/hetty/broadcast-state.ts` is the
+contract; self-hosting or a different fan-out is a different pipe for the same
+`{v:1}` messages.
+
+### Machine-readable surface (agents, 2026-11-28)
+
+For agents and integrations — no page scraping needed:
+
+- `GET /llms.txt` — product summary for LLM agents (served from `public/`).
+- `GET /api/desk/manifest` — JSON directory of the desk API: tape
+  (`/api/stocks/marks`), estimates (`/api/stocks/quote`), paper records
+  (`/api/paper`), Hetty's ConvAI session mints (`/api/hetty/session`,
+  `?transport=webrtc` → `conversationToken`), LiveKit token mints
+  (`/api/hetty/livekit-token`), broadcast presence (`/api/hetty/presence`),
+  transcript storage (`/api/hetty/transcript`, bearer), plus the broadcast
+  wire contract (`hetty-desk` data channel, `{v:1}`) and the auth/budget
+  model (anonymous per-IP budgets; bearer binds transcripts). CORS allows
+  no-origin server-to-server callers (`*`). States the non-US design
+  explicitly (Stocks Maxxing FAQ exclusion).
+
 ### Redis tiers
 
 Two distinct needs, two tiers:

@@ -1,0 +1,48 @@
+import { NextResponse } from 'next/server';
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * GET /api/desk/manifest
+ *
+ * The machine-readable surface of the desk, for agents and integrations.
+ * Everything here is JSON over HTTPS; no page scraping is needed to use
+ * Claflin. Claflin is a non-US product by design: it does not enable trading
+ * for US users (see the Stocks Maxxing FAQ exclusion).
+ *
+ * Auth model: read endpoints and the session/token mints work anonymously
+ * under per-IP budgets; `Authorization: Bearer <privy token>` additionally
+ * binds transcripts to an account. CORS allows server-to-server callers
+ * (no Origin header → `*`).
+ */
+const manifest = {
+  product: 'Claflin',
+  tagline: 'The office above the pit — a private desk for Coinbase Tokenized Stocks on Base, by voice.',
+  jurisdiction: 'non-US by design; no US-user trading',
+  docs: '/llms.txt',
+  endpoints: {
+    'GET /api/stocks/marks': 'The tape: tokenized stock marks on Base (AAPLc, NVDAc, METAc, GOOGLc, …) with venue prices.',
+    'GET /api/stocks/quote?instrumentId=&side=buy|sell&amount=&unit=USDC': 'Read-only estimate from the Aerodrome venue. Buy amounts are USDC spend; sell amounts are token quantities. Never executes.',
+    'POST /api/paper': 'File a paper (simulated) trade record. JSON body; nothing moves onchain.',
+    'POST /api/hetty/session': 'Mint ElevenLabs ConvAI session credentials for the Hetty agent. `?transport=webrtc` returns `{ conversationToken }` for a WebRTC session (agent audio is then reachable as a LiveKit track); the default returns `{ signedUrl }` for WebSocket. Anonymous budgets apply.',
+    'POST /api/hetty/livekit-token': 'Mint a short-lived LiveKit JWT. `{ role: "host" }` opens a fresh room `{ url, token, room }`; `{ role: "observer", room }` joins subscribe-only. The room name is the broadcast link.',
+    'GET /api/hetty/presence': 'Live broadcast state: `{ state: "live" | "closed" | "unknown", rooms?, audience? }`.',
+    'POST /api/hetty/transcript': 'Store a call transcript. Requires `Authorization: Bearer <token>`.',
+    'GET /api/desk/manifest': 'This document.',
+  },
+  broadcastWire: {
+    transport: 'LiveKit data channel, reliable, topic "hetty-desk"',
+    contract: '{ v: 1, … } — see lib/hetty/broadcast-state.ts',
+    note: 'Observers join with the observer token and subscribe to the host-published "hetty-voice" audio track plus this data channel. The agent\'s own room is never exposed.',
+  },
+  agentVoice: {
+    how: 'POST /api/hetty/session?transport=webrtc → drive the conversation with @elevenlabs/client (conversationToken, connectionType "webrtc"), or embed the signedUrl over WebSocket.',
+    limits: 'per-IP and instance budgets; tokens are short-lived',
+  },
+};
+
+export async function GET(): Promise<Response> {
+  return NextResponse.json(manifest, {
+    headers: { 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' },
+  });
+}

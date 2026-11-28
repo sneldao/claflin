@@ -7,14 +7,26 @@
 > the agent's room, a live agent audio track exists). Still unproven: the
 > republish into our room and a listener hearing it — that needs LiveKit
 > credentials and two browsers.
+> **2026-11-28:** `LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET` are not
+> set in the local env (and must be added to the `ecosystem.config.js`
+> whitelist for Hetzner). Provisioning them and passing the two-browser
+> hearing test is the sprint's only critical path; Phases 0, C and D have not
+> started.
 > This doc tracks the experiment; checkboxes are the source of truth for
 > progress.
-> Phases A–C here are sprint-local to this experiment (unrelated to the
-> desk-slip stages in [DESK_SLIPS.md](DESK_SLIPS.md) or Halley's slip UX phases).
+> Phases A–D here are sprint-local to this experiment (unrelated to the
+> desk-slip stages in [Product](PRODUCT.md) or Halley's slip UX phases).
 
-Deadline: **Dec 5** (Stocks Maxxing submission close).
+Deadline: **Dec 12, 2026, 11:59pm UTC** per the Official Rules and Quest page
+(Base's 5 Nov announcement said 5 Dec; the period was extended). Treat **5 Dec
+as the internal launch/submit date** and 12 Dec as the hard edge — confirm with
+the partner support group.
 Judging: 50% traction verified onchain · 25% product · 25% build in public.
-Launch partner: **Feel.cash** ($10k partner prizes stack with the track prize).
+Prizes: $50k Base tracks · $48k partner prizes · $6k community-voted
+build-in-public award.
+Launch partner: **Feel.cash** (partner prizes stack with the track prize; a
+submission may win both a Track prize and a Partner Track prize — Official
+Rules §8).
 
 ## The bet
 
@@ -31,6 +43,111 @@ media servers.
 Track: **Meme and Community Economies** (Feel.cash is a partner there).
 Secondary option: Agentic Stock Finance if the broadcast agent does
 something genuinely novel — do not split focus.
+
+## Lay of the land — 2026-11-28
+
+Research pass (Tavily, 28 Nov 2026) against the Quest page, Official Rules,
+Feel.cash, the live competitor set, and streaming-token performance data. These
+findings reshape the sprint; the plan below is updated to match.
+
+**1. The deadline is Dec 12, not Dec 5.** Official Rules §2 and the Quest page
+both read "November 5, 2026 and ends December 12, 2026"; the FAQ asks for the X
+post and Submission Form by 11:59pm UTC on 12 Dec. Base's 5 Nov announcement
+said 5 Dec. Plan for 12 Dec, launch on 5 Dec.
+
+**2. Traction is half the score and it must be onchain.** 50% verified onchain
+usage / 25% product / 25% build-in-public. The avatar room is the 25%. A
+beautiful broadcast with no holders and no onchain actions cannot place.
+
+**3. The streaming-token model decays on its own.** Pump.fun livestream data
+(Nov 2026): ~20% of streamer coins down >90% from peak, 34% down 70–90%, 23%
+down 50–70%; only 11 ever crossed $5M; analysts name the structural cause as
+value that exists only while the stream is live plus creator fees paid on
+turnover, not on holders. **A marathon without a post-stream flywheel is the
+known failure mode.**
+
+**4. Feel.cash already supplies the flywheel.** Launch a coin paired with a
+stock on Base / Robinhood Chain / Solana / Arc; creator fees are paid in cash;
+holders can earn the tokenized stock (their `Karp.fm` / PLTR example). Adopt
+that instead of inventing tokenomics — and it is a partner prize, not a
+separate programme.
+
+**5. The competitive set is crowded on "coin + stock pair", empty on "embodied
+broker".** Live now: Stonks Exchange (stock-paired launchpad, Aerodrome
+Slipstream pools, creator fee share), iStonks (iMessage front end), Basemate
+(chat agent), BaseStonk, Stockify, BaseBario, Bankr (DM-based agent trading
+B20 / Robinhood / xStocks). Nobody ships a live broker with a body driving a
+room. That is the whitespace, and also the reason it may not get traction: no
+proven demand yet.
+
+**6. Photoreal got cheap.** Simli is ~$0.009–0.01/min (a 12h marathon ≈ $7),
+Anam $0.11–0.16/min, HeyGen $0.08–0.19/min. The earlier "photoreal is out of
+scope on cost" decision was correct for HeyGen/Tavus entry tiers but is no
+longer true across the market. Revisit only after the hearing test.
+
+**7. Eligibility is an asset, not a blocker.** The FAQ excludes "projects that
+enable trading for US users". Claflin is already non-US by design (Coinbase B20
+non-US; Jesse excludes US persons). Say so explicitly in the submission rather
+than leaving a judge to infer it.
+
+**8. Multi-track entry is conditional.** Official Rules §5: one Submission per
+Track, and one project may enter more than one Track **only if the Quest page
+allows it**; it can then win in only one Track. Ask the partner group before
+writing two entries.
+
+## Research pass 3 — 2026-11-28 (frontier techniques, Tavily deep search)
+
+Eight advanced queries on the voice-broadcast stack, the contest, and launch
+craft. What changes the sprint:
+
+**1. Latency is the wow budget, and it is perceptual, not absolute.** 2026
+avatar-livestream guidance puts the bar at: perceived response-start near
+**200 ms**, hard ceiling ~**1.5 s** from user-stop to visible/audible agent
+start. Everything else (captions, lamp, camera) is judged against that number.
+Measure end-to-end on the desk (ring → first agent audio heard by an observer)
+and log it per build — it is the sprint's primary UX metric.
+
+**2. Turn-taking defaults (LiveKit Agents, 2026).** STT endpointing is the
+best default; model-based detection wins only where sub-second matters; VAD-only
+adds latency. Barge-in: combine VAD with endpointing, and `mode: "adaptive"`
+uses an acoustic model to tell real interruptions from backchannels. ElevenLabs
+ConvAI owns this loop for us — do not reimplement it in the sprint; note it for
+the post-submission local stack (Phase: self-host), where we choose the detector
+deliberately.
+
+**3. Two known livekit-client pitfalls sit exactly on our republish path.**
+(a) A track retained across rooms loses its audio processor on
+`disconnect({ stopTracks: false })` — re-call `setProcessor` after republish.
+(b) Open issue client-sdk-js#1778: `RemoteTrackPublication` can show correct
+metadata with the wrong `MediaStream` content after a cross-room republish.
+Consequence: the hearing test must verify **actual audio signal** (analyser RMS
+on the observer's track), never just track presence — which is what the test
+does.
+
+**4. Self-host vs Cloud, 2026 numbers.** OSS LiveKit server is v1.13.7
+(Apache-2.0, same SFU as Cloud). Cloud Ship starts at $50/mo and meters agent
+minutes ($0.01) and third-party egress separately; self-host pays only the box
+(CX22-class is plenty for audio at 50 listeners) plus TURN. Decision unchanged:
+Cloud Ship for the sprint, self-host after submission on a fresh box.
+
+**5. xStocks mechanics (judges will know these).** Coinbase tokenized stocks on
+Base are B20 tokens (native precompiles, not an ERC-20 contract), 1:1-backed by
+shares bought by authorized participants, 24/7 trading, dividends rebasing
+into the token, live since 24 Aug 2026, ~$5B cumulative volume across 50+ tickers
+with >75% trading after hours. Eligible non-US only — the FAQ exclusion is
+satisfied by design, and the submission should say so in one line.
+
+**6. Contest read (Nov 2026 press).** Base's own framing: "rewards real
+onchain usage over polished product" — matches the 50/25/25 weights. Launch
+playbooks that work in 2026: a 12–24 h coordinated push (announcement + clips +
+behind-the-scenes in the same window), short vertical clips over long streams,
+and retention mechanics that give holders a reason to stay after the stream
+ends (Feel.cash holder stock rewards are exactly this).
+
+**7. Machine-readable is now table stakes for agent-facing products** (and for
+the Agentic Stock Finance track): ship `/llms.txt` + `GET /api/desk/manifest`
+(describing the JSON API, the `{v:1}` broadcast wire contract, roles and
+budgets). Done 2026-11-28 — see "Machine-readable surface" in OPERATIONS.md.
 
 ## Architecture (target)
 
@@ -59,12 +176,26 @@ re-architecture.
 - [ ] Check the live Feel.cash launch form: which stock pairings are
       actually available **on Base** (AAPLc, NVDAc, AMZNc confirmed in
       docs; GME appears Robinhood Chain only — verify)
+      — *2026-11-28: Feel.cash now launches stock-paired coins on Base,
+      Robinhood Chain, Solana and Arc from one app; creator fees pay in cash
+      and holders can earn the paired tokenized stock. Confirm the Base
+      pairing list in the live form before choosing.*
 - [ ] Pick the stock on community meme-energy, not fundamentals
 - [ ] Launch the coin on Feel.cash (choose pairing, Trade Feeling curve,
       opening FDV ~$10k, dev buy decision) — **gated on Phase A avatar**
+      **and on the Phase B hearing test**
 - [ ] Apply to Stocks Maxxing selecting Feel.cash as launch partner
 - [ ] Decide marathon rules: desk hours, holder-count milestones
       ("every N holders keeps the desk open another hour")
+- [x] Confirm submission mechanics — *2026-11-28, re-verified on the live Quest
+      page (base.org/stocksmaxxing): window Nov 5 → **Dec 12**, tracks Meme and
+      Community Economies ($61k, 9 partners incl. Feel.cash / Stonks Exchange /
+      o1), Agentic Stock Finance ($21k), Programmable Stock Markets ($23k).
+      Submission = the Google Form behind the Quest page's **Apply Now**
+      button (base.org/stocksmaxxing)
+      **plus** a Loom demo posted on X tagging @buildonbase (Rules). Still open
+      at submit time: Track(s) entered, whether one project may enter two Tracks
+      (Rules §5), the actual X post + Loom
 
 ## Spike S1 — Agent audio out of the host browser ✅ RESOLVED
 
@@ -120,8 +251,12 @@ house, $0/min, and can *walk to the evidence board* — a video head can't.
 
 ## Phase B — The house goes live
 
-- [ ] LiveKit Cloud account + room model (ephemeral rooms, pay per
-      participant-minute)
+*2026-11-28 status: provisioning done, two integration bugs found and fixed,
+hearing test in progress — see "Hearing test log" below.*
+
+- [x] LiveKit Cloud account + room model (project `nuncio`, Build plan —
+      2/5,000 participant-min used; Ship upgrade still required before the
+      marathon)
 - [x] `app/api/hetty/livekit-token` — issue observer/publisher tokens,
       mirroring the existing `session` routes (keys server-side)
       - `{ role: "host" }` → fresh `hetty-<uuid>` room, publish + data
@@ -211,6 +346,164 @@ house, $0/min, and can *walk to the evidence board* — a video head can't.
         saying so, 'disconnected' is the line going out from under it,
         and the observer's bar says which
 
+### Hearing test log — 2026-11-28 (in progress)
+
+Environment: dev server `localhost:3100` with `NEXT_PUBLIC_HETTY_BROADCAST=true`,
+LiveKit project `nuncio` (keys verified: `ListRooms` 200), ElevenLabs
+**Creator** account (agent `agent_1901m8h5dzg0e80bmyry1q91s0kz`, recreated via
+`scripts/create-hetty-agent.mjs`; sprint key `ELEVENLABS_API_KEY_CREATOR`).
+
+Integration bugs found by the test (both fixed 2026-11-28):
+
+1. **CSP blocked the house room.** `next.config.js` `connect-src` had no
+   LiveKit origin, so the host's `wss://nuncio-*.livekit.cloud` connect was
+   refused and the ring silently fell back to WebSocket (no audience link).
+   Added `wss://*.livekit.cloud https://*.livekit.cloud`. The ElevenLabs agent
+   room uses `wss://livekit.rtc.elevenlabs.io` — covered by the existing
+   `wss://*.elevenlabs.io` wildcard.
+2. **The API proxy 404'd the Phase B routes.** `proxy.ts` (Next 16 middleware)
+   has a hardcoded route allowlist; `/api/hetty/livekit-token` and
+   `/api/hetty/presence` were missing. Added.
+
+Also fixed: mic permission is now **pre-flighted inside the ring gesture**
+(`getUserMedia` probe at the top of `ring()`), so the browser asks on the
+click instead of failing mid-session; a refusal ends the ring before a room is
+opened. (The one-time browser prompt is unavoidable; what changed is *when* it
+appears and that the failure is clean.)
+
+Observed working: ring → host joins `hetty-<uuid>` room → ConvAI webrtc session
+connects (`/api/hetty/session?transport=webrtc` mints a conversation token) →
+Hetty speaks her opening (captions + `CONNECTED`) → `/api/hetty/presence`
+reports `open` with the room; agent-room and house-room signal sockets stay up
+(verified 240 s stable when the host tab is foregrounded). Observer join +
+audio-signal measurement: **in progress** — earlier attempts were defeated by
+the host tab being backgrounded when the observer tab opened (the session drops
+within ~20 s; keeping the host foregrounded via CDP fixes it). Lesson for the
+marathon: the host must stay foregrounded, or the session watchdog/heartbeat
+must be made background-proof.
+
+## Broadcast transport — cost, free tiers, and self-hosting
+
+The architecture is already the cheapest shape available: **only the broker's
+voice is media; everything else is state on a data channel.** Observers are
+listen-only, so egress is audio-only (Opus ≈ 32 kbps ≈ 14 MB per listener-hour).
+A 12-hour marathon with 50 listeners moves ~8.6 GB — nothing.
+
+The cost driver is **participant-minutes**, not bandwidth. A 12h room with a
+host and 10 listeners is 720 × 11 = **7,920 participant-minutes**.
+
+| Option | Cost at this scale | Notes |
+|---|---|---|
+| **LiveKit Cloud — Build** | $0 | 5,000 WebRTC min, 100 concurrent, **hard cap**. A marathon exceeds it mid-room. |
+| **LiveKit Cloud — Ship** | **$50/mo** | 150,000 min, 1,000 concurrent, then $0.0005/min. Covers the marathon ~19×. **Sprint default.** |
+| **LiveKit OSS, self-hosted** | €5–15/mo VPS | Apache-2.0, same SFU. CPU-bound; ~200 concurrent on a modest box for audio. No per-minute fee. |
+| **Cloudflare Realtime (SFU/TURN)** | ~$0 | $0.05/GB egress, first 1,000 GB/mo free. Billed on traffic, not minutes — audio-only at this scale is effectively free. Requires swapping the client SDK. |
+| **Daily** | ~$0 | 10,000 free participant-min/mo (the marathon fits); audio-only $0.00099/min after. SDK swap. |
+| **100ms** | ~$0 | 10,000 free conferencing min/mo; audio-only 75% off. SDK swap. |
+| **Agora** | ~$8 | $0.99 / 1,000 voice min. SDK swap. |
+| **No SFU: WebSocket/Opus or Icecast + WS state** | ~$0 | The host already holds the agent's `MediaStream`; encode once, fan out as a one-way audio stream, keep scene state on the existing data channel. 0.5–2s latency, scales trivially. New encoder path, but the observers are listen-only so it fits the product. |
+
+### What "free" covers — and the meter it doesn't
+
+Self-hosting removes the SFU bill, not the broadcast bill. The broker's voice is
+an ElevenLabs ConvAI session, billed **per connected minute** ($0.08/min on
+every tier; Free includes 15 min/month, Creator $22/275 min, Pro $99/1,238 min).
+A 12h room is 720 connected minutes ≈ **$58 even if she speaks for ten of
+them** — silence is billed. LLM tokens are billed on top. So:
+
+| Route | Cash cost, 12h marathon | Trade-off |
+|---|---|---|
+| Self-host SFU + ElevenLabs | ~$58 + box | Best voice, least work; the meter is wall-clock, not speech |
+| Self-host SFU + LiveKit Agents (OSS) + local STT/LLM/TTS | box only | Genuinely $0 marginal; 1–2s latency on GPU/M-series, 3–5s on a CPU box; quality below ElevenLabs; a real refactor |
+| Self-host SFU + ElevenLabs on a **segmented** schedule | ~$10–20 | Shorter on-air windows (e.g. 3h/day) instead of one 12h room |
+
+### The zero-marginal-cost route (a fresh box)
+
+Cash cost: **the box, and nothing else.** A CX22-class instance is ~€4–8/mo.
+Point `LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET` at it and the app is
+unchanged — the token route signs the same JWTs, presence reads the same admin
+API.
+
+| Layer | Choice | Licence / cost |
+|---|---|---|
+| SFU | LiveKit server | Apache 2.0 |
+| NAT traversal | built-in TURN (or coturn) | free |
+| TLS | Let's Encrypt | free |
+| DNS | existing `trustfall.xyz` subdomain | free |
+| Avatar | VRM in the repo | CC0 |
+| Agent harness | LiveKit Agents | Apache 2.0 |
+| STT | Whisper.cpp | MIT |
+| LLM | Ollama + a small instruct model | MIT |
+| TTS | Kokoro or Piper | Apache 2.0 / MIT |
+| Chain reads | Base public RPC | free |
+
+What it buys: no per-minute SFU, no per-minute voice, no vendor in the media
+path. What it costs: voice quality and the refactor below. It also buys
+robustness — a server-side agent survives the host closing a tab; today the
+show dies with the browser.
+
+### The cheapest paid routes
+
+- **One 12h event:** Creator ($22, 275 min) + overage lands at ~$58 on any
+  tier; Pro ($99, 1,238 min) only pays off past ~1,238 min/month. Do not buy Pro
+  for a single marathon.
+- **Segmented schedule:** 3h/day instead of one 12h room cuts the wall-clock
+  meter to ~$15 and concentrates attendance. This is also the better answer to
+  the streaming-token decay data (Phase D2).
+- **Free hearing test:** ElevenLabs Free includes 15 minutes — enough to prove
+  the whole path (host publish → observer hears → captions → deliberate close)
+  before spending anything. Run it there first.
+- **Session cap:** the desk's own cap is 6h (`HETTY_BROADCAST_MAX_MS`), so a
+  12h marathon is two sessions. Budget wall-clock minutes, not speech.
+
+### Sprint recommendation
+
+Pay the **$50 Ship plan**. The code already speaks LiveKit; the binding
+constraint is the unproven hearing test, not $50. Do not optimise transport
+before the room has been heard.
+
+### After the submission — moving the voice local
+
+Only if the room becomes permanent. Sequence:
+
+1. **Self-host LiveKit** on a *separate* small Hetzner instance (CX22-class is
+   plenty for audio-only at 50 listeners). Do **not** put it on the shared
+   `snel-bot` box: nginx owns 443 there, ~12 other PM2 apps share CPU, and
+   LiveKit wants host networking plus a wide UDP range.
+2. Self-host requirements (single node, Docker Compose):
+   - **Ports:** 7880/tcp signalling, 7881/tcp WebRTC-over-TCP, 50000–60000/udp
+     RTP, 3478/udp TURN, 5349/tcp TURN-TLS. The UDP range is the classic
+     failure — it must be genuinely reachable.
+   - **Networking:** host networking (Docker port mapping cannot carry the UDP
+     range at any real participant count); `rtc.use_external_ip: true`.
+   - **DNS:** two names — `livekit.` and `livekit-turn.` — both A records to the
+     box; Caddy/nginx terminates TLS. Redis only needed for multi-node.
+   - **TURN is not optional:** a meaningful share of real users sit behind
+     symmetric NAT and cannot connect without it.
+3. **Stand up LiveKit Agents** on the same box and wrap the existing Hetty
+   prompt and tool schema as a server-side agent. The prompt and tools are the
+   asset; only the host changes.
+4. **Move tool dispatch** from the browser-hosted ConvAI client tools to the
+   server-side agent, emitting the same scene-drive messages over the data
+   channel. `lib/hetty/broadcast-state.ts` and the scene-drive bus are the
+   contract — no wire change.
+5. **Swap the voice stack:** Whisper.cpp (STT), Ollama with a small instruct
+   model, Kokoro/Piper (TTS). Measure end-to-end latency on the actual box
+   before committing a marathon; a CPU-only box is 3–5s, which is acceptable
+   for chat replies but should be heard before it is promised.
+6. **Keep ElevenLabs as a flag-selected premium voice** for short interactive
+   desk calls; the broadcast runs local. One persona, two transports.
+7. Keep the observer path behind the one adapter (`lib/hetty/observe.ts`) so the
+   no-SFU listen-only mode stays available as a zero-cost fallback and as the
+   escape hatch if a marathon outgrows the box.
+
+Non-goal: parity with ElevenLabs' voice. The local stack exists for the
+marathon's wall-clock economics, not to replace the desk's interactive line.
+
+The transport choice must not change the wire format. `lib/hetty/broadcast-state.ts`
+is the contract; a self-hosted SFU or a plain WebSocket fan-out is a different
+pipe for the same `{v:1}` messages.
+
 ## Phase C — Marathon event & build-in-public
 
 - [ ] Launch-day marathon: one 6–12h "the desk is open" window around
@@ -223,6 +516,40 @@ house, $0/min, and can *walk to the evidence board* — a video head can't.
       live on Farcaster) — desk hours announcements, progress clips,
       marathon recap; $6k build-in-public prize is a parallel goal
 - [ ] Submission write-up for the track
+
+## Phase D — traction the judges can verify
+
+50% of the score is verified onchain usage, and the record is the product's own
+thesis. These are the two ways to make the score follow the story.
+
+**D1 — File the record onchain (recommended).** When a paper instruction is
+filed, write a cheap Base attestation or event: `hash(ticketId, desk,
+instrument, side, amount, filedAt)`. The public page lists filings; anyone can
+verify the house's record without trusting the app. This is not gamification —
+it is "a house that keeps a record", made auditable — and it produces exactly
+the metric Base is scoring. Design questions to settle before building:
+
+- contract shape (one emitter + `Filed` event, or EAS attestation);
+- what is hashed and what stays private (amounts are paper, but still);
+- batching (one tx per filing vs a periodic Merkle root) and cost;
+- whether the onchain record is a new ledger view or a link from the existing
+  paper record (`components/desk/PaperHistory.tsx`).
+
+**D2 — Give the coin a reason to exist at 6pm.** Pick one flywheel before
+launch, not after:
+
+| Option | Mechanism | Trade-off |
+|---|---|---|
+| Holder-earned stock | Creator fees buy the paired tokenized stock and pay holders (Feel.cash native) | Aligns holders with the desk; needs a claim surface |
+| Milestone desk-hours | Holder count extends the broadcast window | Concentrates the marathon; decays when milestones stop |
+| Patronage record | The coin is a pass to the published record / archive | Weakest short-term price support, strongest long-term story |
+
+**D3 — Instrument traction honestly.** Holder count, onchain filings, volume,
+listener count, and returning listeners — separated from paper results and from
+anything simulated. No vanity metrics, no implied fills.
+
+**Exit evidence:** a judge can open Base, see the house's filings or holder
+activity, and match it to the submission without taking our word for it.
 
 ## Safety & boundaries
 
@@ -237,9 +564,16 @@ house, $0/min, and can *walk to the evidence board* — a video head can't.
 
 ## Explicitly out of scope (this sprint)
 
-- Photoreal hosted avatars (HeyGen/Tavus) — session caps (~20 min on
-  HeyGen entry tier) and per-minute cost make them wrong for a marathon;
-  Anam/Simli audio-passthrough remains the upgrade path
+- Photoreal hosted avatars (HeyGen/Tavus) — session caps and per-minute cost
+  made them wrong for a marathon when this was written. Simli is now
+  ~$0.009–0.01/min (a 12h marathon ≈ $7), so the cost objection no longer
+  holds market-wide; it stays out of scope for **integration risk and time**,
+  not price. Anam/Simli audio-passthrough remains the upgrade path.
+- A self-hosted SFU before the submission. Provisioning LiveKit OSS is a
+  separate box, two DNS names, a UDP range and TURN — a week of work that does
+  not move the hearing test. Do it after 12 Dec if the room becomes permanent.
+- Transport changes (Cloudflare Realtime, Daily, 100ms, no-SFU fan-out) before
+  the room has been heard end to end.
 - Live-broadcast ports for Jesse / Tennie / Halley — the house stays
   furnished; only Hetty gets a microphone this sprint
 - New paper-trading features, Robinhood Chain work, Solana work
@@ -274,6 +608,24 @@ house, $0/min, and can *walk to the evidence board* — a video head can't.
 | 2026-11-20 | Host departure ends the show, not the last listener leaving | Presence keys on `hetty-host-*`; a room of orphaned listeners is a stale link, not a broadcast |
 | 2026-11-20 | The wire's activity level warms the room, not just her mouth | One smoothed signal fans out like Codrops' scroll velocity — voice lifts the lamp for host and listener alike at zero extra wire cost; deadband to zero keeps silence calm |
 | 2026-11-17 | Coin launch gated on avatar | The differentiator is the broadcast persona; launch without it is just another Feel coin |
+| 2026-11-28 | Deadline treated as 12 Dec; internal launch/submit 5 Dec | Official Rules §2 and the Quest page say 12 Dec; Base's 5 Nov announcement said 5 Dec. The extension buys a week of hearing-test and traction work |
+| 2026-11-28 | LiveKit Cloud **Ship** for the sprint, not Build | A 12h room with 10 listeners is ~7,920 participant-minutes; Build's 5,000 hard cap ends the marathon mid-room. $50 is not the constraint |
+| 2026-11-28 | Self-host LiveKit only after submission, on a separate box | The shared `snel-bot` host has nginx on 443 and ~12 other PM2 apps; LiveKit wants host networking and 50000–60000/udp. Provisioning now does not move the hearing test |
+| 2026-11-28 | Observer path stays behind one adapter so a no-SFU listen-only mode remains possible | Observers are listen-only; a WebSocket/Opus fan-out is the zero-cost fallback if a marathon outgrows the box |
+| 2026-11-28 | The paper record goes onchain (Phase D1) | 50% of the score is verified onchain usage, and the record is the product's own thesis; an attestation makes "a house that keeps a record" auditable |
+| 2026-11-28 | Coin flywheel chosen before launch, not after | Streaming-token data shows value that exists only while the stream is live; Feel.cash's holder stock rewards are the native countermeasure |
+| 2026-11-28 | Photoreal reconsidered only after the hearing test | Simli at ~$0.01/min makes a 12h marathon ~$7, but a transport/avatar change before the room is heard is the sprint's biggest avoidable risk |
+| 2026-11-28 | Self-hosted transport is free; the **voice** is the meter | ElevenLabs bills per connected minute ($0.08), so a 12h room is ~$58 even when she is silent. Self-hosting removes the SFU bill, not the broadcast bill |
+| 2026-11-28 | Hearing test runs on the ElevenLabs Free tier (15 min) before any spend | It proves host publish → observer hears → captions → deliberate close for $0 |
+| 2026-11-28 | A 12h marathon is two 6h sessions | `HETTY_BROADCAST_MAX_MS` caps a session at 6h; budget wall-clock minutes, not speech |
+| 2026-11-28 | The local voice stack is a post-submission project | LiveKit Agents + Whisper/Ollama/Kokoro is the €5/mo route, but moving tool dispatch server-side would put the hearing test at risk this sprint |
+| 2026-11-28 | Hearing test runs on the **Creator-plan** ElevenLabs account (275 ConvAI min), not Free | The ego-browser profile is logged into a Creator account (130,963 credits, renews Dec 27); the Pro key in `.env.local` is exhausted (707,180/707,180) and cancels 2026-11-29. Supersedes the Free-tier row above |
+| 2026-11-28 | Sprint voice key is `ELEVENLABS_API_KEY_CREATOR` ("claflin-hetty-sprint", ElevenAgents write) | Created 2026-11-28 in the Creator account; agent IDs are per-account, so Hetty's agent is recreated there via `scripts/hetty-agent-config.mjs` before the hearing test |
+| 2026-11-28 | LiveKit project `nuncio` confirmed on **Build** (2/5,000 participant-min used), key "hetty-desk-broadcast" | Keys are in `.env.local` and whitelisted in `ecosystem.config.js`; Build covers the hearing test, **Ship ($50) is still required before the marathon** (~7,920 participant-min) |
+| 2026-11-28 | Feel.cash coin launch needs a fresh login in the ego profile | The public site loads logged-out; wallet/app login happens at launch time, which stays gated on the Phase B hearing test |
+| 2026-11-28 | Mic permission is pre-flighted at ring time, not mid-call | The browser prompt is one-time per origin, but a mid-session failure wastes a house room; the `getUserMedia` probe runs inside the ring click and a refusal ends the ring cleanly |
+| 2026-11-28 | Ship the machine-readable surface (`/llms.txt`, `GET /api/desk/manifest`) | Agents are first-class users (and the Agentic Stock Finance track rewards it); the `{v:1}` broadcast wire contract was already machine-readable |
+| 2026-11-28 | Phase B integration bugs fixed: proxy route allowlist + CSP LiveKit origin | The hearing test caught both — `/api/hetty/livekit-token` and `/api/hetty/presence` were 404 behind `proxy.ts`, and `connect-src` refused the house room's `wss://*.livekit.cloud` |
 
 ## Key references
 
@@ -285,4 +637,9 @@ house, $0/min, and can *walk to the evidence board* — a video head can't.
 - Session routes (token-server pattern): `app/api/hetty/session`, `app/api/desk/jesse/session`
 - Existing docs: `docs/PRODUCT.md`, `docs/PRODUCT.md`, `docs/DESKS.md`
 - Avatar research: gabber.dev VRM+Next.js guide; TalkingHead (Mixamo/ARKit visemes); Anam & Simli audio-passthrough docs; forasoft real-time avatar architecture
-- Contest: base.org/stocksmaxxing · docs.feel.cash (launch mechanics, Base pairings)
+- Contest: base.org/stocksmaxxing · base.org/stocksmaxxing/rules · docs.feel.cash (launch mechanics, Base pairings)
+- Feel.cash launchpad (stock-paired coins, creator fees in cash, holder stock rewards): feel.cash · App Store listing "Feel.cash: Tokenized Stocks"
+- Streaming-token performance data: solanafloor.com "Pump.fun Livestream Tokens: Hype, Risk, and Onchain Reality"; beincrypto.com "The Risks and Opportunities of Streaming Tokens"
+- LiveKit pricing and self-hosting: livekit.com/pricing · livekit.io docs (self-hosting, ports, TURN) · meetrix.io "How to Self-Host LiveKit"
+- Alternative transports: developers.cloudflare.com/realtime/sfu/platform/pricing · daily.co pricing · 100ms pricing
+- Real-time avatar pricing: talking-avatar.dev "Best Real-Time AI Avatar APIs (2026)" · simli.com pricing

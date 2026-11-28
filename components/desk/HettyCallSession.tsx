@@ -767,6 +767,16 @@ export function HettyCallSession({ desk, liveMode, take = null, compactPlate = f
 
   const ring = async (mode: 'fresh' | 'resume' = 'fresh') => {
     if (dialing || sdkConnecting || live) return;
+    /* Pre-flight the microphone inside the ring gesture: the browser asks on
+       the click, not mid-session, and a refusal ends the ring before a house
+       room is opened. Once granted, the browser remembers it per origin. */
+    try {
+      const probe = await navigator.mediaDevices.getUserMedia({ audio: true });
+      probe.getTracks().forEach(t => t.stop());
+    } catch {
+      fireFailed('The microphone was not allowed. Grant mic access and ring again.');
+      return;
+    }
     dialCancelledRef.current = false;
     endedByUserRef.current = false;
     sessionActiveRef.current = true;

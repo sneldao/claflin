@@ -1,6 +1,8 @@
 # Claflin Roadmap
 
-**Updated: 2026-10-13. Halley's slip UX Phases 1–5 are landed and verified ([docs/DESKS.md §12](docs/DESKS.md)); 1,479 tests and typecheck clean.** Feature repairs and validated small dependency updates are integrated on main; release limits are recorded in [docs/RELEASE_VALIDATION.md](docs/RELEASE_VALIDATION.md). World's Fair strategy remains one house across three ecosystem tracks (Solana + Base + Robinhood Chain); Tennie is the third desk via verified read-only inputs; Meteora/Halley remains a spike-gated Earn sidetrack add-on. The World's Fair plan is digested in [docs/HISTORY.md](docs/HISTORY.md). The old directory/onboarding product is retired. Claflin is a curated, trade-first brokerage house with one coherent client desk. There are no existing-user or collaborator requirements to preserve the former experience. Desk-slip provenance (belonging without fake equity) is sequenced in §6 and [docs/PRODUCT.md](docs/PRODUCT.md).
+**Updated: 2026-11-28.** The live contest is Stocks Maxxing (closes 12 Dec); its
+sprint plan is [Live Desk Avatar](docs/LIVE_DESK_AVATAR_PLAN.md). Halley's slip
+UX Phases 1–5 are landed and verified ([docs/DESKS.md §12](docs/DESKS.md)); 1,479 tests and typecheck clean. Feature repairs and validated small dependency updates are integrated on main; release limits are recorded in [docs/RELEASE_VALIDATION.md](docs/RELEASE_VALIDATION.md). World's Fair strategy remains one house across three ecosystem tracks (Solana + Base + Robinhood Chain); Tennie is the third desk via verified read-only inputs; Meteora/Halley remains a spike-gated Earn sidetrack add-on. The World's Fair plan is digested in [docs/HISTORY.md](docs/HISTORY.md). The old directory/onboarding product is retired. Claflin is a curated, trade-first brokerage house with one coherent client desk. There are no existing-user or collaborator requirements to preserve the former experience. Desk-slip provenance (belonging without fake equity) is sequenced in §6 and [docs/PRODUCT.md](docs/PRODUCT.md).
 
 [Product Direction](docs/PRODUCT.md) owns jobs, principles, and information hierarchy. [Architecture](docs/ARCHITECTURE.md) owns contracts and integration evidence. [Auth and access](docs/PRODUCT.md) owns identity tiers. This roadmap owns sequencing, known gaps, house-desk order, and release gates.
 
@@ -25,7 +27,30 @@
 - The foyer's empty right fields now carry period furniture instead of dead ink — a ghost ledger ground, a quotation column fed by the wire's own marks (no new fetches, per-row UTC stamps), the day's house sheet beside the example call, clerk's marginalia, a posted-rules plate and a printer's colophon — responsive (ghost ground and quote column are desktop-only; the rest reflow or simplify on mobile) and all either real data or plainly ornamental ([docs/PRODUCT.md](docs/PRODUCT.md)). None of it changes the paper/live compliance surface.
 - The house board shows venue evidence with observation time and volume where available. Tennie uses provider observation timestamps rather than fetch time; Base stock gaps require fresh evidence and a known corporate-action multiplier read at the same block as the feed.
 
-## Immediate opportunity: Stocklana
+## Current opportunity: Stocks Maxxing (open, closes 12 Dec 2026)
+
+The live contest is Base's **Stocks Maxxing Season** (5 Nov – 12 Dec 2026;
+Base's 5 Nov announcement said 5 Dec, the Official Rules and Quest page say
+12 Dec). $100k+: $50k Base tracks, $48k partner prizes, $6k community-voted
+build-in-public. Judging is **50% verified onchain traction / 25% product /
+25% build-in-public**. Tracks: Meme and Community Economies (Stonks Exchange,
+o1, Feel.cash, Hydropump), Agentic Stock Finance (Bankr, BaseStonk),
+Programmable Stock Markets.
+
+The sprint is [Live Desk Avatar](docs/LIVE_DESK_AVATAR_PLAN.md): Hetty gets a
+body and a live room, a Feel.cash coin paired against a tokenized stock, and a
+launch-day marathon. Two constraints govern sequencing: **traction is half the
+score and must be onchain**, and **the streaming-token model decays without a
+holder flywheel** (Pump.fun livestream data: ~20% of such coins down >90% from
+peak, 34% down 70–90%). The plan's Phase D answers both — file the paper record
+onchain, and choose the coin's flywheel before launch.
+
+Status: Phase B engineering is merged; the two-browser hearing test is unproven
+and `LIVEKIT_*` is unset. That is the only critical path until it passes.
+Phases 0 (coin), C (marathon, build-in-public) and D (traction) have not
+started.
+
+## Closed: Stocklana (September 2026)
 
 Stocklana remains the Jesse/Solana milestone, confirmed submission deadline **September 25, 2026 at 16:00 ET / 20:00 UTC / 21:00 BST**. The four-engineer build brief is digested in [History](docs/HISTORY.md). The integrated desk now has real xStock/Jupiter paper, dual-env-gated Jupiter live settle, ConvAI and Room/Compact presentation. Do not collapse the house into a desk-first or chain-first selector: the foyer remains offering-led, and `/?desk=jesse&view=room` is the Stocklana judge deep link (`/?desk=jesse` remains valid). House presence grammar (ring first, blank slip until intent, one line foot) is shared across foyer, Hetty, and Jesse — see the Stocklana digest in [History](docs/HISTORY.md). Bounty scope is settled (2026-09-17): main track primary, Pyth secondary, PreStocks sanctioned as an additional secondary on Jesse's desk; Clawpump, Tessera, and Meteora-DBC-as-primary are declined — rationale and constraints live in the build plan's contest-focus section.
 

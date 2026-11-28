@@ -87,6 +87,12 @@ module.exports = {
         ELEVENLABS_AGENT_GENERAL_HELPER: env.ELEVENLABS_AGENT_GENERAL_HELPER || '',
         ELEVENLABS_AGENT_TOUR_MASTER: env.ELEVENLABS_AGENT_TOUR_MASTER || '',
 
+        // LiveKit (Hetty desk broadcast — Phase B)
+        LIVEKIT_URL: env.LIVEKIT_URL || '',
+        LIVEKIT_API_KEY: env.LIVEKIT_API_KEY || '',
+        LIVEKIT_API_SECRET: env.LIVEKIT_API_SECRET || '',
+        NEXT_PUBLIC_HETTY_BROADCAST: env.NEXT_PUBLIC_HETTY_BROADCAST || 'false',
+
         // Payments
         PAYMENT_RECEIVER: env.PAYMENT_RECEIVER || '',
         FACILITATOR_PRIVATE_KEY: env.FACILITATOR_PRIVATE_KEY || '',

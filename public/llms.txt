@@ -1,0 +1,31 @@
+# Claflin
+
+Claflin is the office above the pit — a private trading desk for Coinbase
+Tokenized Stocks on the Base network, operated by voice. Hetty, the broker on
+duty, answers a direct line and can draft, quote and file paper trades with
+you. Nothing on the desk signs or moves funds; execution is the caller's
+signature alone.
+
+Claflin is a non-US product by design. It does not enable trading for US users.
+
+## Machine-readable surface
+
+Agents and integrations should use the JSON API, not the page:
+
+- `GET /api/desk/manifest` — endpoint directory with parameter and auth notes
+- `GET /api/stocks/marks` — the tape of tokenized stock marks on Base
+- `GET /api/stocks/quote?instrumentId=&side=&amount=&unit=` — read-only venue estimate
+- `POST /api/paper` — file a paper (simulated) trade record
+- `POST /api/hetty/session?transport=webrtc` — ConvAI credentials for a voice session with Hetty (`{ conversationToken }`; WebSocket variant returns `{ signedUrl }`)
+- `POST /api/hetty/livekit-token` — LiveKit JWT mint (host opens a room, observer joins subscribe-only)
+- `GET /api/hetty/presence` — whether a broadcast is live right now
+
+Read endpoints and the mints work anonymously under per-IP budgets.
+`Authorization: Bearer <token>` binds transcripts to a signed-in account.
+
+## Live broadcast wire
+
+A host broadcast republishes Hetty's voice into a LiveKit room as the
+`hetty-voice` audio track and mirrors scene state on the `hetty-desk` data
+channel as `{ v: 1, ... }` messages (contract: lib/hetty/broadcast-state.ts).
+Observers join with an observer token: subscribe-only, audio plus state.

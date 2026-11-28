@@ -43,8 +43,11 @@ export async function POST(req: NextRequest): Promise<Response> {
     return busyResponse('Too many call requests. Please wait a moment.');
   }
 
-  const apiKey = process.env.ELEVENLABS_API_KEY;
-  const agentId = process.env.ELEVENLABS_AGENT_HETTY;
+  /* Stocks Maxxing sprint: Hetty lives on the Creator-plan account (the Pro
+     key is exhausted and its subscription cancels 2026-11-29). Prefer the
+     sprint vars; fall back to the deployment defaults. */
+  const apiKey = process.env.ELEVENLABS_API_KEY_CREATOR || process.env.ELEVENLABS_API_KEY;
+  const agentId = process.env.ELEVENLABS_AGENT_HETTY_CREATOR || process.env.ELEVENLABS_AGENT_HETTY;
   if (!apiKey || !agentId) {
     return Response.json({ error: 'not_connected', message: 'Hetty’s line is not connected on this deployment.' }, { status: 503, headers });
   }
