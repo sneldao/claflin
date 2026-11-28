@@ -240,7 +240,7 @@ journey on X throughout the season and tag @buildonbase."
 | @feeldotcash (Feel.cash) | "Where stocks meet internet culture" — stock-paired coins, 24/7 trading | Direct launch partner; tag at coin launch and marathon |
 | @o1_exchange | Stock-linked products on o1 Terminal (already quoted Base's announcement) | Agent-trading angle; our `/api/desk/manifest` + ConvAI mint is the machine-readable hook |
 | @bankrbot (Bankr) | Agents that trade tokenized stocks via X commands | Agentic Stock Finance track; our agent-facing API maps to their flows |
-| @clanker / clanker.world, Hydropump (Hydrex), Sento, BaseStonk, @xStocksFi | Launchpad/agent ecosystem content | Secondary tags at launch; don't over-tag (2–3 relevant accounts per post) |
+| @clanker / clanker.world, Hydropump (Hydrex), Sento, BaseStonk, @xStocksFi | Launchpad/agent ecosystem content | Secondary tags at launch; don't over-tag (2–3 relevant accounts per post). **Update 2026-11-28:** Clanker and Sento joined as official partners mid-season (@buildonbase, Nov 24) — Clanker's partner prizes are **$1,750 best stock meme + $1,750 best onchain programmable stock market**, i.e. meme/programmatic categories, not a stock-paired launch track |
 
 **Retweet-worthy checklist per post:** one clear idea in the first line ·
 video clip attached (our fal pipeline) · a number (holders, minutes, volume) ·
@@ -825,6 +825,7 @@ activity, and match it to the submission without taking our word for it.
 | 2026-11-28 | Phase B integration bugs fixed: proxy route allowlist + CSP LiveKit origin | The hearing test caught both — `/api/hetty/livekit-token` and `/api/hetty/presence` were 404 behind `proxy.ts`, and `connect-src` refused the house room's `wss://*.livekit.cloud` |
 | 2026-11-28 | Adopt fal.ai for **offline** media only: social clips, Loom b-roll, late-joiner recap lipsync, coin art, 3D props | Pay-per-use with free queue time makes a few dollars of video go far, and build-in-public is 25% of the score; real-time WMA/photoreal stays post-submission so it cannot risk the hearing test |
 | 2026-11-28 | Ship the **pre-trade risk receipt** (`components/desk/RiskReceipt.tsx`) on both the Hetty and Jesse slips after the hearing test passed | Dual-use: satisfies the Dev3pack in-window feature requirement (note in `docs/DESKS.md`) and lifts the Base submission's product score (25% weight) under the safety-first evidence-brokerage pitch; binds quote + evidence + venue/rail + mode + timestamps + review state, machine-readable via `data-receipt-id`/`data-mode`/`data-review-state` |
+| 2026-11-28 | Launch venue stays **Feel.cash**, not Clanker/Stonks/Hydropump — re-confirmed after Clanker + Sento joined as partners (Nov 24) | Clanker's partner prizes ($1,750 stock meme + $1,750 programmable stock market) reward categories, not launch venues, and a Clanker coin is the pump.fun streamer-coin decay pattern with no holder flywheel; Feel.cash's stock-paired coin with cash creator fees + holder stock rewards is the native countermeasure, sits in the Meme & Community Economies track, and partner prizes stack with the track prize (Rules §8). Stonks Exchange's $25k bounty wants coins launched *on* Stonks — flag at submit time whether a Feel.cash launch also qualifies, but don't move the launch for it |
 
 ## Key references
 
