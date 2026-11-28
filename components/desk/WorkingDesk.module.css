@@ -2213,6 +2213,27 @@ dialog.drawerPanel::backdrop { background: var(--scrim-focus); }
 .quoteReviewRow dt { color: var(--desk-paper-muted); letter-spacing: .05em; margin: 0; }
 .quoteReviewRow dd { margin: 0; color: inherit; text-align: right; font-family: var(--font-mono), monospace; }
 .quoteReviewRow:nth-child(-n+2) dd { font-size: 16px; }
+.riskReceipt {
+  margin: 14px 0 0;
+  padding: 10px 0;
+  border-top: 1px dashed var(--desk-paper-rule);
+  border-bottom: 1px dashed var(--desk-paper-rule);
+  display: grid;
+  gap: 8px;
+  font: 11px/1.6 var(--font-mono), monospace;
+  color: var(--desk-paper-ink);
+}
+.riskReceiptHead, .riskReceiptFoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
+.riskReceiptTitle { font: 10px/1.4 var(--font-body), sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--desk-paper-muted); }
+.riskStamp { padding: 1px 7px; border: 1px solid var(--desk-paper-muted); border-radius: 2px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; transform: rotate(-2deg); }
+.riskStamp[data-mode='live'] { background: var(--desk-brass); border-color: var(--desk-brass); color: var(--desk-deep); }
+.riskStamp[data-state='lapsed'] { border-color: #8a2b1d; color: #8a2b1d; }
+.riskReceiptId { color: var(--desk-paper-muted); font-size: 10px; }
+.riskRows { display: grid; gap: 4px; margin: 0; }
+.riskRow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.riskRow dt { margin: 0; color: var(--desk-paper-muted); }
+.riskRow dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.riskRow dd code { font: inherit; }
 .slipSuperseded {
   list-style: none;
   margin: 12px 0 0;
@@ -2260,6 +2281,8 @@ dialog.drawerPanel::backdrop { background: var(--scrim-focus); }
   .slipConsent { font-size: 14px; }
   .liveMeta { font-size: 14px; }
   .quoteReviewRow dd, .slipProv, .liveMeta, .authLabel { min-width: 0; overflow-wrap: anywhere; }
+  .riskRow { flex-direction: column; gap: 0; }
+  .riskRow dd { text-align: left; }
   .ticket input, .ticket select, .jesseCommandBar input { font-size: 16px; min-height: 44px; }
   .amountChip, .amountChips button, .slipActions .secondary, .receiptTools .secondary, .presentationButton, .signalDismiss { min-height: 44px; }
   .ticket .primary, .ticket .secondary { font-size: 14px; }

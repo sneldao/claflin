@@ -29,6 +29,7 @@ import { WrittenSlip } from './WrittenSlip';
 import { ReceiptPortrait } from './ReceiptPortrait';
 import { getHouseDesk } from '@/lib/house';
 import { QuoteReview } from './QuoteReview';
+import { RiskReceipt } from './RiskReceipt';
 import { SignalCaption } from './SignalCaption';
 import { HETTY_VOCAB, slipOneLine, slipSentence, slipValidity, draftComplete } from '@/lib/desk/written-slip';
 import type { SlipProvenance } from '@/lib/desk/slip-provenance';
@@ -825,6 +826,21 @@ export const TradeTicket = memo(function TradeTicket({
             slippage={liveMode
               ? 'Network fees apply; see the live proposal'
               : 'Not applied to paper records'}
+          />
+          <RiskReceipt
+            quote={quote}
+            mode={liveMode ? 'live' : 'paper'}
+            reviewState={validity?.state === 'lapsed' ? 'lapsed' : 'under-review'}
+            validitySeconds={validity?.secondsLeft ?? null}
+            venue={`Aerodrome · Base · chain ${quote.chainId}`}
+            rail={quote.poolAddress}
+            blockRef={`block ${quote.blockNumber}`}
+            evidence={[
+              quote.reference.status === 'observed' && quote.reference.priceUsdPerToken
+                ? { label: `Reference · ${quote.reference.source}`, value: `$${quote.reference.priceUsdPerToken} per token` }
+                : { label: 'Reference', value: quote.reference.status },
+              { label: 'Pool fee', value: 'included in quote' },
+            ]}
           />
           <SignalCaption captionKey="fuseDrain" />
           {liveMode ? (

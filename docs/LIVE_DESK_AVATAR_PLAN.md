@@ -411,7 +411,9 @@ house, $0/min, and can *walk to the evidence board* — a video head can't.
 ## Phase B — The house goes live
 
 *2026-11-28 status: provisioning done, two integration bugs found and fixed,
-hearing test in progress — see "Hearing test log" below.*
+**hearing test PASSED** (two browsers, host republish → observer hears) — see
+"Hearing test log" below. Next: flip `NEXT_PUBLIC_HETTY_BROADCAST=true` in
+production, then the Feel.cash coin launch and marathon dry run.*
 
 - [x] LiveKit Cloud account + room model (project `nuncio`, Build plan —
       2/5,000 participant-min used; Ship upgrade still required before the
@@ -446,9 +448,8 @@ hearing test in progress — see "Hearing test log" below.*
       - `{v:1,t:'line'}` carries the broker's spoken line, agent speech
         only — no role field exists, so the caller's words structurally
         cannot cross; bounded at 600 chars, oversized/empty refused
-      - still owed: a live hearing test — the agent-room side of the
-        adapter is verified live (token, `getRoom()`, a live subscribed
-        agent audio track); the republish into our room is not yet heard
+      - hearing test **passed 2026-11-28**: republish into the own room +
+        a listener hearing it, verified in two browsers (see the log)
 - [x] Observer mode: join room, subscribe audio, apply data-channel
       state to a locally-rendered scene; read-only — no client tools
       - `lib/hetty/observe.ts` joins with the subscribe-only token and
@@ -505,7 +506,7 @@ hearing test in progress — see "Hearing test log" below.*
         saying so, 'disconnected' is the line going out from under it,
         and the observer's bar says which
 
-### Hearing test log — 2026-11-28 (in progress)
+### Hearing test log — 2026-11-28 (**PASSED**)
 
 Environment: dev server `localhost:3100` with `NEXT_PUBLIC_HETTY_BROADCAST=true`,
 LiveKit project `nuncio` (keys verified: `ListRooms` 200), ElevenLabs
@@ -534,12 +535,14 @@ Observed working: ring → host joins `hetty-<uuid>` room → ConvAI webrtc sess
 connects (`/api/hetty/session?transport=webrtc` mints a conversation token) →
 Hetty speaks her opening (captions + `CONNECTED`) → `/api/hetty/presence`
 reports `open` with the room; agent-room and house-room signal sockets stay up
-(verified 240 s stable when the host tab is foregrounded). Observer join +
-audio-signal measurement: **in progress** — earlier attempts were defeated by
-the host tab being backgrounded when the observer tab opened (the session drops
-within ~20 s; keeping the host foregrounded via CDP fixes it). Lesson for the
-marathon: the host must stay foregrounded, or the session watchdog/heartbeat
-must be made background-proof.
+(verified 240 s stable when the host tab is foregrounded).
+
+**Result 2026-11-28: PASSED** — two-browser test (host republish → observer
+hears Hetty's voice in the house room). The critical path is cleared; the next
+step after the in-window Dev3pack feature (risk receipt, shipped) is flipping
+`NEXT_PUBLIC_HETTY_BROADCAST=true` in production. Standing lesson for the
+marathon: the host tab must stay foregrounded (hiding it hangs up the call by
+design — mic privacy), or the session watchdog must be made background-proof.
 
 ## Broadcast transport — cost, free tiers, and self-hosting
 
@@ -821,6 +824,7 @@ activity, and match it to the submission without taking our word for it.
 | 2026-11-28 | Ship the machine-readable surface (`/llms.txt`, `GET /api/desk/manifest`) | Agents are first-class users (and the Agentic Stock Finance track rewards it); the `{v:1}` broadcast wire contract was already machine-readable |
 | 2026-11-28 | Phase B integration bugs fixed: proxy route allowlist + CSP LiveKit origin | The hearing test caught both — `/api/hetty/livekit-token` and `/api/hetty/presence` were 404 behind `proxy.ts`, and `connect-src` refused the house room's `wss://*.livekit.cloud` |
 | 2026-11-28 | Adopt fal.ai for **offline** media only: social clips, Loom b-roll, late-joiner recap lipsync, coin art, 3D props | Pay-per-use with free queue time makes a few dollars of video go far, and build-in-public is 25% of the score; real-time WMA/photoreal stays post-submission so it cannot risk the hearing test |
+| 2026-11-28 | Ship the **pre-trade risk receipt** (`components/desk/RiskReceipt.tsx`) on both the Hetty and Jesse slips after the hearing test passed | Dual-use: satisfies the Dev3pack in-window feature requirement (note in `docs/DESKS.md`) and lifts the Base submission's product score (25% weight) under the safety-first evidence-brokerage pitch; binds quote + evidence + venue/rail + mode + timestamps + review state, machine-readable via `data-receipt-id`/`data-mode`/`data-review-state` |
 
 ## Key references
 

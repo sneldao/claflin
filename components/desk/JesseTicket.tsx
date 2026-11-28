@@ -17,9 +17,10 @@ import { WrittenSlip } from './WrittenSlip';
 import { ReceiptPortrait } from './ReceiptPortrait';
 import { getHouseDesk } from '@/lib/house';
 import { QuoteReview } from './QuoteReview';
+import { RiskReceipt, type RiskReceiptEvidence } from './RiskReceipt';
 import { GapStrip } from './GapStrip';
 import { SignalCaption } from './SignalCaption';
-import type { JesseDraft, JesseIntent, MarketComparison } from '@/lib/solana/contracts';
+import type { JesseDraft, JesseIntent, MarketComparison, SolanaPaperEstimate } from '@/lib/solana/contracts';
 import type { SlipProvenance } from '@/lib/desk/slip-provenance';
 import type { SupersededSlip } from '@/lib/desk/superseded';
 import { draftComplete, JESSE_VOCAB, slipOneLine, slipValidity } from '@/lib/desk/written-slip';
@@ -63,6 +64,26 @@ function intentFromDraft(draft: {
     return { instrumentId: draft.instrumentId as JesseIntent['instrumentId'], side: 'sell', unit: 'scaled-token', amount: draft.amount };
   }
   return null;
+}
+
+/** Evidence rows for the pre-trade risk receipt: the stock reference the mark
+ *  was priced against (gap included when comparable), plus venue cost terms. */
+function jesseReceiptEvidence(q: SolanaPaperEstimate, mark: DeskMark | null): RiskReceiptEvidence[] {
+  const rows: RiskReceiptEvidence[] = [];
+  const ref = mark?.stockReference;
+  if (ref) {
+    const gap = ref.differenceBps != null && ref.differenceBps !== '' ? ` · gap ${ref.differenceBps} bps` : '';
+    const halt = ref.halted ? ' · HALTED' : '';
+    rows.push({ label: `Stock ref · ${ref.source}`, value: `$${ref.priceUsd}${gap}${halt}` });
+  } else {
+    rows.push({ label: 'Stock ref', value: 'unavailable' });
+  }
+  rows.push(q.feeBps !== null
+    ? { label: 'Venue fee', value: `${q.feeBps} bps` }
+    : { label: 'Venue fee', value: 'unavailable' });
+  rows.push({ label: 'Slippage tolerance', value: `${q.slippageBps} bps` });
+  if (q.priceImpactPercent !== null) rows.push({ label: 'Price impact', value: `${q.priceImpactPercent}%` });
+  return rows;
 }
 
 export const JesseTicket = memo(function JesseTicket({
@@ -300,6 +321,16 @@ export const JesseTicket = memo(function JesseTicket({
             slippage={liveMode && liveAvailable
               ? `${q.slippageBps} bps quote tolerance; network fees apply — see the live proposal`
               : `${q.slippageBps} bps quote tolerance; paper record does not execute`}
+          />
+          <RiskReceipt
+            quote={q}
+            mode={liveMode && liveAvailable ? 'live' : 'paper'}
+            reviewState={validity.state === 'lapsed' ? 'lapsed' : 'under-review'}
+            validitySeconds={validity.secondsLeft}
+            venue={`Jupiter · Solana ${q.network}`}
+            rail={q.router}
+            blockRef={`slot ${q.scaling.observedSlot}`}
+            evidence={jesseReceiptEvidence(q, mark)}
           />
           {liveAvailable && (
             <div className={styles.liveBox}>

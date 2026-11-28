@@ -122,6 +122,26 @@ Session mint: `POST /api/desk/jesse/session`. Call surface: [`JesseCall`](../com
 
 Jesse has a second carrier too: `JesseCallAssemblyAI` runs the same prompt and client tools on AssemblyAI's Voice Agent API (see `ASSEMBLYAI_VOICE_AGENT.md`; `?line=` per visit, `NEXT_PUBLIC_JESSE_VOICE` per deployment). On an unpinned visit, a carrier that cannot open the line hands the pending ring to the other once — establishment failures only, never mid-call or mic denial; a pinned `?line=` never swaps.
 
+### Dev3pack candidate note — assessed 2026-11-28
+
+Time-boxed submission context only; this is not a product-status change. Event facts verified from the Dev3pack dashboard/email on 2026-11-28: submissions close **29 Nov 2026, 07:00 UTC**; required assets are a public repository, a live URL, and a demo video of **3 minutes maximum**; open source is mandatory; prior work is allowed when the project is Solana-related and **at least one feature is added during the hackathon**; partner tracks should only be claimed when the sponsor technology is actually used. Relevant prize context: the main Solana award is a **$5,000 prize split**, Best DeFi is **$250**, and the ElevenLabs award is credit/perk value rather than cash.
+
+Judge entry remains the Jesse Room deep link: `https://claflin.trustfall.xyz/?desk=jesse&view=room`. Checked 2026-11-28: the production Room URL returned HTTP 200, `POST /api/desk/jesse/session` returned HTTP 200, and `POST /api/desk/jesse/voice/token` returned HTTP 200. A fresh end-to-end voice/video pass is still required before submission.
+
+Honest track fit:
+
+- **Main Solana** — core fit through Backed xStocks, Jupiter Metis quotes, Solana wallet signing, and desk evidence.
+- **Best DeFi App** — plausible if the video shows a real financial workflow rather than only a persona demo.
+- **ElevenLabs** — plausible because the ConvAI line is a primary interface, not a narration bolt-on.
+- **Agentic** — only if framed precisely: Jesse can interpret instructions and call bounded browser tools, but cannot custody keys or sign. Do not overclaim autonomy.
+- **Not native:** Pollar, Byte, Firecrawl, Supabase, and Solana Mobile unless a real integration ships inside the window.
+
+The preferred in-window feature should strengthen the core desk rather than add a sponsor decal: a compact pre-trade evidence/risk receipt that binds the quote, reference evidence, venue/rail, mode (paper/live), timestamp, and explicit review state into the filed artefact. A Firecrawl evidence refresh is optional only if it is genuinely load-bearing for issuer/product evidence and does not displace that core feature.
+
+**Landed 2026-11-28 (in-window): the pre-trade risk receipt ships as `components/desk/RiskReceipt.tsx`**, mounted under the quote review on both the Hetty (Base) and Jesse (Solana) written slips. It binds instruction (spend → receive), venue + chain, rail (pool address / router mint, shortened with the full value in `title`), chain reference (Base block / Solana slot), evidence rows (stock reference price + gap bps + halt flag on Jesse; Chainlink reference on Hetty; venue fee, slippage tolerance, price impact on Jesse), quoted time, validity window with seconds remaining, a PAPER/LIVE mode stamp, an explicit review-state stamp (under review / lapsed), and the quote id. The block is semantic (`<dl>` rows) with `data-receipt-id` / `data-mode` / `data-review-state` attributes so agents reading the desk get the same machine-readable receipt a person sees.
+
+Submission gate: fresh video under 3 minutes; visible in-window feature; live production URL; public repo; explicit paper-versus-live distinction; no mock fills, invented Pyth numbers, or implied live access. Because voice-first tokenized-stock trading is a crowded Solana hackathon pattern, the pitch should be **safety-first evidence brokerage**: AI drafts and explains, the person reviews, keys stay with the person, and evidence remains inspectable.
+
 ### Known limits
 
 - Venue-duplex-derived marks feed the same tape/wire/take/gap-strip as the evidence panel (adapter in `lib/trading/adapters/jupiter-marks.ts`)
