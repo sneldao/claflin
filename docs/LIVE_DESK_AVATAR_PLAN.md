@@ -544,6 +544,20 @@ step after the in-window Dev3pack feature (risk receipt, shipped) is flipping
 marathon: the host tab must stay foregrounded (hiding it hangs up the call by
 design — mic privacy), or the session watchdog must be made background-proof.
 
+**Production flip 2026-11-28 20:50 UTC: DONE and verified live.** VPS:
+`LIVEKIT_*` + `ELEVENLABS_*_CREATOR` + `NEXT_PUBLIC_HETTY_BROADCAST=true` in
+`/opt/claflin/.env.hetzner`, PM2 whitelist synced (the Creator keys were
+missing from the whitelist — prod would have fallen back to the exhausted Pro
+key), `pm2 restart claflin --update-env`, fresh `make deploy`. Vercel:
+`NEXT_PUBLIC_HETTY_BROADCAST=true` as a Production **Config** env var
+(Secret type rejects `NEXT_PUBLIC_` keys) + redeploy of main (`95e7c64`
+Ready). Prod hearing test: ring on `claflin.trustfall.xyz/?desk=hetty&view=room`
+→ room `hetty-<uuid>` open, `presence` → `{"state":"open"}`; observer tab in a
+**separate task space** (same-space tabs background the host and the room dies
+— keep host and observer in different spaces/windows) clicked LISTEN →
+`listening: 1`, live `MediaStreamTrack` (`readyState: "live"`, unmuted, playing)
++ broker lines streaming over the data channel. Room closed after the test.
+
 ## Broadcast transport — cost, free tiers, and self-hosting
 
 The architecture is already the cheapest shape available: **only the broker's
