@@ -249,6 +249,62 @@ Base-blue square or ticker visual as the thumbnail · non-US framing where
 relevant · no "vote for us" bait (community-vote prize is earned by journey
 posts, not asks).
 
+## Research pass 6 — 2026-11-28: in-app image/video patterns, viral hooks, engagement loops
+
+Sources: 8 Tavily deep queries on 2026 in-app media patterns.
+
+**What's emergent in 2026:**
+- **Interactive/branching video for onboarding** (hotspots, choose-your-path,
+  in-video checks) beats passive tours — demos where the user explores, and
+  flows that adapt to role/experience.
+- **Personalized share cards are the top viral hook** (Wrapped-style): one
+  genuine share beats ten invite prompts; K-factor math favors short cycle
+  time and shareable *moments*, not prompts. AI recap videos ("2026 in
+  numbers" — never the trademarked name) are now cheap to produce and are
+  "a conversation starter."
+- **Mobile short-form rules:** >75% of video views are mobile, ~85% muted →
+  captions/on-screen text are mandatory; sweet spot 21–34 s (Reels 15–30 s);
+  <90 s holds ~50% retention; first line of caption is the feed hook; feeds
+  preload the next 2–3 clips ("look-ahead") but that costs bandwidth — cap it
+  on mobile data.
+- **Social proof / live activity in fintech:** presence indicators and
+  *verified-live* activity (Robinhood Social shows onchain-verified trades as
+  they happen; tickers in posts open positions) build trust at the decision
+  point — for us, onchain-verifiable paper records and the live room presence
+  are exactly this.
+- **Async video with a thumbnail** (Loom-style) in notifications/email drives
+  return opens; fintech push works best as **open loops** (expiring offers,
+  "tap to reveal"), not closed messages.
+- **Gamification that fits finance:** progress indicators ("Step 2 of 4"),
+  first-transaction celebration, streaks — subtle, never casino-like.
+
+**Applied to Claflin (desktop + mobile):**
+
+*Viral hooks:*
+1. **Auto-generated share card per filed paper record** — the desk slip + the
+   numbers + a Hetty line + the room link, rendered via the fal pipeline
+   (nano-banana-pro with the slip as reference). This is the Wrapped-style
+   shareable moment; one "Post" button ships it. (Build next.)
+2. Audience **Post button** (shipped) — the broadcast link as a shareable moment.
+3. **Season recap video** for the Loom/submission: tape + marks + lipsynced
+   Hetty recap via fal ("the desk's 2026 in numbers") — the conversation-starter
+   artifact judges can watch in 60 s.
+
+*Engagement loops:*
+4. **Guided in-scene onboarding tour** with hotspots (the room already has
+   `walk_room`/`move_to`) — interactive tour instead of a passive video;
+   progress indicator on the ticket ("step 2 of 4" pattern).
+5. **Presence as social proof:** foyer lamp + listener count (shipped), plus a
+   "tape" strip of recent broadcasts; paper records are onchain-verifiable —
+   the judges' 50% traction hook lives here too.
+6. **First-filing celebration** (commemorative desk slip exists) + holder-count
+   milestones triggering broker call-outs during the marathon (Phase C).
+7. **Push/email with video thumbnail** for "the desk is live" — an open loop
+   ("the room closes at …"), thumbnail from the fal pipeline.
+8. Mobile media rules for any in-app feed: muted autoplay + burned captions
+   (we have both), 15–30 s clips, look-ahead preload capped on cellular,
+   thumb-zone actions, reduced-motion respected (already in the scene contract).
+
 ## Architecture (target)
 
 ```
