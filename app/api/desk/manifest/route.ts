@@ -28,6 +28,7 @@ const manifest = {
     'POST /api/hetty/livekit-token': 'Mint a short-lived LiveKit JWT. `{ role: "host" }` opens a fresh room `{ url, token, room }`; `{ role: "observer", room }` joins subscribe-only. The room name is the broadcast link.',
     'GET /api/hetty/presence': 'Live broadcast state: `{ state: "live" | "closed" | "unknown", rooms?, audience? }`.',
     'POST /api/hetty/transcript': 'Store a call transcript. Requires `Authorization: Bearer <token>`.',
+    'POST /api/desk/share-card': 'Render a shareable 1:1 card for a filed paper record (fal, server-side). Body { symbol, side, input, output, recordedAt, recordId } → { imageUrl }. Rate-limited; 503 when FAL_KEY is unset.',
     'GET /api/desk/manifest': 'This document.',
   },
   broadcastWire: {

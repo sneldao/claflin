@@ -281,10 +281,13 @@ Sources: 8 Tavily deep queries on 2026 in-app media patterns.
 **Applied to Claflin (desktop + mobile):**
 
 *Viral hooks:*
-1. **Auto-generated share card per filed paper record** — the desk slip + the
-   numbers + a Hetty line + the room link, rendered via the fal pipeline
-   (nano-banana-pro with the slip as reference). This is the Wrapped-style
-   shareable moment; one "Post" button ships it. (Build next.)
+1. **Auto-generated share card per filed paper record** — ✅ BUILT
+   2026-11-28: `POST /api/desk/share-card` (fal nano-banana-pro, server-side
+   `FAL_KEY`, rate-limited, prompt logged) + **Share card** button on every
+   record in the archive; opens a prefilled X post with the card, the desk
+   link and `#StocksMaxxing @buildonbase`. Test render:
+   `generated-media/sharecard_test.png` (cashtag + side/amount → output +
+   "SIMULATION, NOT A POSITION" + Base square + ticker tape + Hetty).
 2. Audience **Post button** (shipped) — the broadcast link as a shareable moment.
 3. **Season recap video** for the Loom/submission: tape + marks + lipsynced
    Hetty recap via fal ("the desk's 2026 in numbers") — the conversation-starter

@@ -55,6 +55,7 @@ export function proxy(request: NextRequest) {
     '/api/stocks/marks',
     '/api/desk',
     '/api/desk/manifest',
+    '/api/desk/share-card',
     '/api/dictation',
     '/api/hetty/session',
     '/api/hetty/transcript',
