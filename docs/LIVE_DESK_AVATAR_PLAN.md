@@ -722,6 +722,34 @@ Aspect rotation 9:16 / 1:1 / 16:9; lengths 5–15 s; the Loom gets the long cut.
 Measure per-clip views/engagement/link-clicks and let the numbers pick the
 next batch's format — the loop feeds itself.
 
+**Copy direction 2026-11-28 (owner feedback: no advertorials).** Lead with a
+quoted line the video actually says (audio and text must match — transcribe
+new clips with AssemblyAI before writing copy around them), then the reader
+benefit (check her work / you hold the keys / it's gone when it's gone), then
+one question. No feature lists. @trustfallxyz is a fresh **umbrella** account
+shared across trustfall projects: house-of-brands voice, one "room" per
+project per week, cross-promote only when relevant. 2026 algo: engagement
+gates non-follower reach — post daily, reply to 5–10 niche accounts, author
+answers in-thread, no "vote for us".
+
+**Post 1 (2026-11-28, live):** first video post on `@trustfallxyz` (see the
+profile; the status id is in the session journal) —
+video `hetty_punch1.mp4` (Hetty: *"I don't do tips. I do receipts."*) + copy
+*"'I don't do tips. I do receipts.' An AI broker, live in a room. She drafts
+the trade, you hold the keys — every quote ships with its receipt: price,
+evidence, venue, time. Check her work. What's on your ticket? @buildonbase"*;
+room link posted as a follow-up tweet (reply modal flaked in headless — retry
+reply-via-UI later). Clip transcripts on file: `hetty_talking.mp4` = "Claflin,
+Hetty speaking. The on-chain book is open. What would you like to put on the
+ticket?"; `hetty_talking_tape.mp4` = "Word of the trade: the tape. It is the
+record of what actually happened. Everything else is commentary."
+
+**Feedback loop (2026-11-28):** replies and quote-posts on desk tweets are
+product input — legitimate, specific feedback gets logged here and considered
+for the roadmap (e.g. a requested feature that also serves the Base product
+score). Check notifications daily during the sprint; ignore spam/engagement
+bait. Log format: date · account · ask · decision (ship / roadmap / no).
+
 **Storage (see OPERATIONS.md "Media storage"):** originals and derived assets
 live in a Hetzner Object Storage bucket (S3 API), not on the app server and
 not in git beyond tiny brand files in `public/`; the marathon tape is
