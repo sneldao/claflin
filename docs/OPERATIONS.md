@@ -302,6 +302,17 @@ commented block for the production host. The sprint's ElevenLabs traffic uses
 `ELEVENLABS_API_KEY_CREATOR` (Creator-plan account; the Pro key is exhausted
 and cancels 2026-11-29).
 
+*2026-11-28 (production flip):* `LIVEKIT_*` + `ELEVENLABS_*_CREATOR` +
+`NEXT_PUBLIC_HETTY_BROADCAST=true` are set on the VPS (`/opt/claflin/.env.hetzner`,
+PM2 whitelist synced, `pm2 restart claflin --update-env`) and the flag is a
+Vercel Production env var (Config type) with a redeploy of `main`. Verified on
+prod: `POST /api/hetty/livekit-token {"role":"host"}` → 200 with
+`wss://nuncio-*.livekit.cloud` room + JWT; observer on a closed room → 409
+`room_not_open`; `GET /api/hetty/presence` → `{"state":"closed"}`. Note:
+`/api/*` on `claflin.trustfall.xyz` is proxied to the VPS (`API_PROXY_TARGET`),
+so the LiveKit secrets only need to exist on the VPS — but the PM2 whitelist
+must name them or they are silently dropped.
+
 **Plan for the sprint: LiveKit Cloud, Ship ($50/mo).** Build's free 5,000
 WebRTC minutes is a hard cap; a 12h room with 10 listeners is ~7,920
 participant-minutes. Ship includes 150,000, 1,000 concurrent, then
