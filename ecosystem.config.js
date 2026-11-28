@@ -71,7 +71,10 @@ module.exports = {
 
         // ElevenLabs
         ELEVENLABS_API_KEY: env.ELEVENLABS_API_KEY || '',
+        // Creator-plan sprint account (Pro key exhausted, cancels 2026-11-29) — preferred by the session route
+        ELEVENLABS_API_KEY_CREATOR: env.ELEVENLABS_API_KEY_CREATOR || '',
         ELEVENLABS_AGENT_HETTY: env.ELEVENLABS_AGENT_HETTY || '',
+        ELEVENLABS_AGENT_HETTY_CREATOR: env.ELEVENLABS_AGENT_HETTY_CREATOR || '',
         ELEVENLABS_AGENT_JESSE: env.ELEVENLABS_AGENT_JESSE || '',
         ELEVENLABS_VOICE_JESSE: env.ELEVENLABS_VOICE_JESSE || '',
         ELEVENLABS_AGENT_TENNIE: env.ELEVENLABS_AGENT_TENNIE || '',
