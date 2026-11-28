@@ -130,6 +130,12 @@
   outline-offset: 2px;
 }
 
+/* Secondary action next to the primary one (e.g. Post beside Listen). */
+.ghost {
+  margin-left: 0;
+  opacity: 0.85;
+}
+
 /* Host strip — sits under the line's controls, never over the call button. */
 .share {
   padding: 0.6rem 0.75rem;

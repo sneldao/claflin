@@ -591,3 +591,38 @@ Implementation notes from the 2026-09-05 `feat/desk-immersion-quest` pass: revie
 Related: [UX](UX.md) owns the desk interaction contract; the spatial-room
 work in progress is tracked in
 [LIVE_DESK_AVATAR_PLAN](LIVE_DESK_AVATAR_PLAN.md).
+
+### Media storage (2026-11-28)
+
+Generated and recorded media does **not** live on the app server and is not
+committed to git (beyond tiny brand files in `public/`):
+
+- **One bucket:** Hetzner Object Storage, S3-compatible (`claflin-media`).
+  Cheap, versioned, reachable from both the Hetzner box and scripts. Keys are
+  server-side (`S3_*` env, never `NEXT_PUBLIC_*`); social assets get
+  public-read so X/Loom can hotlink them; anything private (marathon tape
+  until published) is served by presigned URL.
+- **Layout:** `social/<yyyy-mm-dd>/<asset>.<ext>` (fal outputs, prompts and
+  seeds logged beside them), `loom/`, `tape/<room-id>.mp4` (LiveKit egress
+  recording of the house room — enabled per marathon), `recaps/` (lipsynced
+  late-joiner segments generated from tape audio via fal).
+- **Marathon tape:** LiveKit Cloud egress (room composite or audio-only) →
+  S3 bucket; that recording is both the build-in-public recap source and the
+  input for fal lipsync recaps.
+- **Retention:** originals kept through the contest (12 Dec 2026) plus 30
+  days; derived clips re-derivable from seeds, so only originals are
+  load-bearing.
+
+### App flow improvements (2026-11-28, shipped with 8e256e9 + follow-up)
+
+- Late joiners get the broker's **last spoken line replayed on join**
+  (`lib/hetty/broadcast.ts` re-sends the last `line` state on
+  `ParticipantConnected`) — mid-sentence catch-up is now a wire feature.
+- **Post-to-X buttons** on the audience bar and the host's share strip
+  (prefilled `#StocksMaxxing @buildonbase` + room link) — the broadcast
+  itself is the viral loop.
+- Foyer fallback image is `priority` (it was the LCP element).
+- Mic permission is pre-flighted inside the ring gesture (earlier commit).
+- Known behavior to revisit for the marathon: hiding the host tab ends the
+  call by design (mic privacy). For a 12 h broadcast the host must stay
+  foregrounded, or that policy needs a broadcast-aware exception.

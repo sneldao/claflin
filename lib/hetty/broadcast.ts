@@ -88,11 +88,25 @@ export async function openHostBroadcast(ticket: BroadcastTicket): Promise<HostBr
   /* The house room holds observers and nothing else — the agent lives in its
      own room — so remote participants are exactly the audience. */
   const audienceListeners = new Set<(count: number) => void>();
+  /* The broker's last spoken line, replayed to each newcomer on join so a late
+     listener lands mid-sentence instead of on silence — catch-up is a wire
+     feature, not a UI hope. */
+  let lastLine: BroadcastState | null = null;
   const announceAudience = () => {
     const count = out.remoteParticipants.size;
     audienceListeners.forEach(listener => listener(count));
   };
-  out.on(livekit.RoomEvent.ParticipantConnected, announceAudience);
+  const onParticipantConnected = () => {
+    announceAudience();
+    if (lastLine) {
+      try {
+        void out.localParticipant
+          .publishData(encodeBroadcastState(lastLine), { reliable: true, topic: BROADCAST_TOPIC })
+          .catch(() => undefined);
+      } catch { /* a newcomer who misses the line gets the next one */ }
+    }
+  };
+  out.on(livekit.RoomEvent.ParticipantConnected, onParticipantConnected);
   out.on(livekit.RoomEvent.ParticipantDisconnected, announceAudience);
 
   const publishAudio = async (track: RemoteTrack | undefined): Promise<void> => {
@@ -147,6 +161,7 @@ export async function openHostBroadcast(ticket: BroadcastTicket): Promise<HostBr
   };
 
   const send = (state: BroadcastState): void => {
+    if (state.t === 'line') lastLine = state;
     try {
       void out.localParticipant
         .publishData(encodeBroadcastState(state), { reliable: true, topic: BROADCAST_TOPIC })

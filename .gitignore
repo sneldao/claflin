@@ -85,3 +85,4 @@ public/audio/*.wav
 .aider*
 .deploy
 .room-budget/
+generated-media/

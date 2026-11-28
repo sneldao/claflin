@@ -157,6 +157,17 @@ export function DeskAudience() {
       <button type="button" className={styles.action} onClick={action.run} disabled={phase === 'connecting'}>
         {action.label}
       </button>
+      <button
+        type="button"
+        className={`${styles.action} ${styles.ghost}`}
+        onClick={() => {
+          const link = audienceLinkFor(room, window.location.origin);
+          const text = encodeURIComponent(`Listening to the Claflin desk live — Hetty, AI broker on Base. ${link} #StocksMaxxing @buildonbase`);
+          window.open(`https://x.com/intent/tweet?text=${text}`, '_blank', 'noopener');
+        }}
+      >
+        Post
+      </button>
       {(phase === 'live' || phase === 'blocked') && line && (
         <p className={styles.caption} key={line}><span className={styles.captionSpeaker}>Hetty</span>{line}</p>
       )}
@@ -202,6 +213,16 @@ export function DeskAudienceShare({ room, listening }: { room: string; listening
         />
         <button type="button" className={styles.action} onClick={() => void copy()}>
           {copied ? 'Copied' : 'Copy'}
+        </button>
+        <button
+          type="button"
+          className={`${styles.action} ${styles.ghost}`}
+          onClick={() => {
+            const text = encodeURIComponent(`The Claflin desk is live — Hetty, AI broker on Base, open room: ${link} #StocksMaxxing @buildonbase`);
+            window.open(`https://x.com/intent/tweet?text=${text}`, '_blank', 'noopener');
+          }}
+        >
+          Post
         </button>
       </div>
     </div>

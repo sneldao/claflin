@@ -149,6 +149,106 @@ the Agentic Stock Finance track): ship `/llms.txt` + `GET /api/desk/manifest`
 (describing the JSON API, the `{v:1}` broadcast wire contract, roles and
 budgets). Done 2026-11-28 — see "Machine-readable surface" in OPERATIONS.md.
 
+## Research pass 4 — 2026-11-28: what a fal API key unlocks for this sprint
+
+fal.ai in Nov 2026: one key reaches 1,000+ hosted models (image: FLUX / Nano
+Banana 2 & Pro / GPT Image 2; video: Wan 2.6, Seedance 2.0 fast, Kling 3.0,
+Veo 3.1, MiniMax H3 Max, Happy Horse 1.1; audio/TTS incl. Kokoro; 3D: SAM-3D;
+real-time world models over WebRTC on dedicated H100 via **WMA** —
+StreamDiffusionV2 live video restyle, Moshi full-duplex voice). Billing is
+pay-per-use: per-second video / per-image / per-megapixel, **queue time and
+server errors free**, no subscription, spend limits + off-peak batching.
+Reference prices: H3 Max lip-sync $0.05/s 480p · $0.08/s 768p · $0.16/s 1080p
+(a 5 s 768p clip ≈ $0.40); TTS from $0.02/1k chars; Nano Banana 2 $0.08/img,
+Pro $0.15/img; SAM-3D $0.02/gen (GLB + PLY).
+
+Mapped to Claflin (cost-ordered, gated on the hearing test for anything live):
+
+| Use | fal model | Cost guide | Sprint slot |
+| --- | --- | --- | --- |
+| X / build-in-public short clips of Hetty & the tape (25% of the score; short video + founder-led content is what performs in 2026) | Wan 2.6 / Seedance 2.0 fast i2v from scene renders | ~$0.40 per 5 s @768p | **Now** — does not touch the live path |
+| Submission Loom b-roll: camera moves over the 3D desk, market-weather inserts | Wan 2.6 i2v | ~$5–20 per minute of b-roll | Now (submission mechanics require the Loom) |
+| Lipsynced Hetty portrait for the Loom intro + **late-joiner recaps** (republished marathon audio → portrait video; solves mid-sentence catch-up) | `minimax/h3-max/lip-sync/image-to-video`, Happy Horse 1.1 for native-audio clips | $0.08–0.16/s | Loom now; recaps after hearing test |
+| Feel.cash coin art: cover/thumbnail with a consistent character via reference images (≤5 people / 14 refs) | Nano Banana Pro / GPT Image 2 edit | $0.15/img | Phase 0 coin launch |
+| Desk props from concept art straight into three.js | SAM-3D objects → GLB | $0.02/gen | Scene richness, any time |
+| Real-time photoreal avatar over WebRTC (the Simli alternative) | fal WMA (StreamDiffusionV2) on dedicated H100 | GPU-hour rate, not per-second | **Post-submission only** — realtime path must not risk the sprint |
+
+Rules: key lives server-side only (`FAL_KEY`, never `NEXT_PUBLIC_*` — same
+whitelist trap as LiveKit); generation runs as scripts/queue jobs with spend
+limits, outputs land in `public/` or the promo pipeline; fal TTS is *not* the
+live voice (ElevenLabs ConvAI owns that) — fal voice is for offline readbacks
+only.
+
+**Executed 2026-11-28** (key in `.env.local` as `FAL_KEY`, gitignored;
+placeholders in both example env files; runner: `scripts/fal-gen.mjs`
+`<model_id> <payload> <out>` → queue submit + poll + download into
+`generated-media/`, itself gitignored — originals move to the media bucket).
+First batch, ~$3–5 total:
+
+| file | model | notes |
+| --- | --- | --- |
+| `hetty_portrait.png` | nano-banana-pro | photoreal reference portrait (brand anchor) |
+| `hetty_stylized.png` | nano-banana-pro edit | animated-film restyle — **use this for motion** |
+| `coin_cover.png` | nano-banana-pro (ref: portrait) | 1:1 coin art, CLAFLIN rim + ticker tape |
+| `hetty_vertical.png` | nano-banana-pro (ref: stylized) | 9:16 X key art |
+| `hetty_line.mp3` | `fal-ai/elevenlabs/tts/eleven-v3` (voice 21m00Tcm4TlvDq8ikWAM) | Hetty's opening line, her actual voice |
+| `hetty_intro_5s.mp4` | `bytedance/seedance-2.0/fast/image-to-video` | 5 s 720p motion clip |
+| `hetty_talking.mp4` | `fal-ai/sync-lipsync/v3/image-to-video` | stylized portrait + her voice line, lipsynced |
+| `hetty_vertical_5s.mp4` | seedance fast i2v | 9:16 vertical clip |
+
+Pipeline lessons: (1) animating a **photoreal face trips fal's content
+policy** — motion/lipsync must run on the stylized character (also matches the
+VRM scene); (2) "no billing definition" means the model id is wrong — list
+priced ids via `GET /api/models?limit=200&page=N` with the key; (3) Kling
+lipsync wants a `video_url`, use `sync-lipsync/v3/image-to-video` for
+still+audio; (4) chain fal-hosted URLs (image → video → audio) so no local
+upload is needed.
+
+**Round 2 (2026-11-28, brand + research-aligned):** `base_square_5s.mp4`
+(Base-Square key art animated — hackathon iconography), `cashtag_nvda.png` +
+`cashtag_nvda_5s.mp4` (cashtag + green number clip — the X-algo "one number"
+format), `hetty_tape_line.mp3` + `hetty_talking_tape.mp4` ("word of the trade:
+the tape" lipsynced in her voice — explainer format from the calendar),
+`hetty_169_keyart.png` + `hetty_169_intro_5s.mp4` (16:9 Loom intro, candlestick
+wall behind the desk). All motion/lipsync on the stylized character per the
+content-policy lesson.
+
+## Research pass 5 — 2026-11-28: theme, iconography, and the sponsor map
+
+**The theme.** Stocks Maxxing celebrates "the next generation of tokenized
+stock products on Base" — the meme layer is the *maxxing* lineage
+(looksmaxxing → number-go-up self-optimization): broker/pit imagery, ticker
+tape, bulls and bears, candlesticks, cashtags. Base's own iconography is **The
+Square — white on Base Blue #0000FF** (brand kit at github.com/base/brand-kit);
+the quest page pairs it with price-ticker visuals. Claflin's
+office-above-the-pit + brass banker's lamp + ticker tape is already native to
+this iconography; generated key art now includes a Base-Square variant
+(`generated-media/base_square_keyart.png`). Posts should carry cashtag-style
+tickers ($NVDAc, $SPYX) — X renders cashtags natively in 2026.
+
+**Judging (Base's own X post + rules):** 50% traction = real usage **verified
+onchain** · 25% product = utility, creativity, execution · 25% build-in-public
+— and the $6k build-in-public winner is **community-voted**: "share your
+journey on X throughout the season and tag @buildonbase."
+
+**Sponsor / retweet map (who amplifies what):**
+
+| Account | Amplifies | How we align |
+| --- | --- | --- |
+| @buildonbase, @base | Build-in-public journey posts tagging @buildonbase; quest announcements | Insight-first posts, link in the reply, specific numbers (X's 2026 algo: numbers lift reply rate ~1.21×; tight-constraint questions drive replies; video > image; no engagement bait) |
+| @Stonks_Exchange | Coins launched on Stonks Exchange **paired with Coinbase tokenized stocks only**, with holder rewards — **$25K bounty: $15K matching holder rewards 1:1 + $10K** more | Our Feel.cash coin + holder stock rewards is exactly their thesis; tag them at launch |
+| @feeldotcash (Feel.cash) | "Where stocks meet internet culture" — stock-paired coins, 24/7 trading | Direct launch partner; tag at coin launch and marathon |
+| @o1_exchange | Stock-linked products on o1 Terminal (already quoted Base's announcement) | Agent-trading angle; our `/api/desk/manifest` + ConvAI mint is the machine-readable hook |
+| @bankrbot (Bankr) | Agents that trade tokenized stocks via X commands | Agentic Stock Finance track; our agent-facing API maps to their flows |
+| @clanker / clanker.world, Hydropump (Hydrex), Sento, BaseStonk, @xStocksFi | Launchpad/agent ecosystem content | Secondary tags at launch; don't over-tag (2–3 relevant accounts per post) |
+
+**Retweet-worthy checklist per post:** one clear idea in the first line ·
+video clip attached (our fal pipeline) · a number (holders, minutes, volume) ·
+link in the reply, not the main tweet · tag @buildonbase + one partner ·
+Base-blue square or ticker visual as the thumbnail · non-US framing where
+relevant · no "vote for us" bait (community-vote prize is earned by journey
+posts, not asks).
+
 ## Architecture (target)
 
 ```
@@ -517,6 +617,41 @@ pipe for the same `{v:1}` messages.
       marathon recap; $6k build-in-public prize is a parallel goal
 - [ ] Submission write-up for the track
 
+### Social content framework (2026-11-28)
+
+Audience/stakeholders: Base-ecosystem users curious about tokenized stocks
+(non-US), the Stocks Maxxing judges, the Feel.cash partner, and future coin
+holders. 2026 research says: short vertical clips and founder-led posts beat
+long streams; educational narrative beats hype; every post ties back to the
+token's purpose; clips beat static.
+
+**Quality rubric — a clip ships only if all five hold:**
+1. *Real product, not vibes* — shows an actual desk action (voice exchange,
+   estimate, paper filing, coin launch), never a bare render.
+2. *Hook in the first 1–2 s* (a spoken line or a number on screen).
+3. *Facts from our own API* — any price shown comes from `/api/stocks/marks`,
+   and the non-US framing appears where relevant (FAQ exclusion).
+4. *Brand-consistent* — same character via fal reference images (≤5 people);
+   captions always burned in (most watch muted); one CTA per clip (listen
+   link, coin, or the submission form).
+5. *Curated, not firehosed* — every asset passes the rubric before posting;
+   prompts, seeds and model IDs are logged per asset so anything can be
+   regenerated or defended to a judge.
+
+**Variation — a rotating format calendar, tied to sprint milestones:**
+demo clips (desk working) · "word of the trade" explainers (we already have
+`share_desk_note` / `explain_concept` copy) · market-reaction clips from live
+marks · behind-the-build (hearing test, fal pipeline) · marathon moments.
+Aspect rotation 9:16 / 1:1 / 16:9; lengths 5–15 s; the Loom gets the long cut.
+Measure per-clip views/engagement/link-clicks and let the numbers pick the
+next batch's format — the loop feeds itself.
+
+**Storage (see OPERATIONS.md "Media storage"):** originals and derived assets
+live in a Hetzner Object Storage bucket (S3 API), not on the app server and
+not in git beyond tiny brand files in `public/`; the marathon tape is
+recorded by LiveKit egress straight into the same bucket and is also the
+source audio for late-joiner recap lipsync.
+
 ## Phase D — traction the judges can verify
 
 50% of the score is verified onchain usage, and the record is the product's own
@@ -626,6 +761,7 @@ activity, and match it to the submission without taking our word for it.
 | 2026-11-28 | Mic permission is pre-flighted at ring time, not mid-call | The browser prompt is one-time per origin, but a mid-session failure wastes a house room; the `getUserMedia` probe runs inside the ring click and a refusal ends the ring cleanly |
 | 2026-11-28 | Ship the machine-readable surface (`/llms.txt`, `GET /api/desk/manifest`) | Agents are first-class users (and the Agentic Stock Finance track rewards it); the `{v:1}` broadcast wire contract was already machine-readable |
 | 2026-11-28 | Phase B integration bugs fixed: proxy route allowlist + CSP LiveKit origin | The hearing test caught both — `/api/hetty/livekit-token` and `/api/hetty/presence` were 404 behind `proxy.ts`, and `connect-src` refused the house room's `wss://*.livekit.cloud` |
+| 2026-11-28 | Adopt fal.ai for **offline** media only: social clips, Loom b-roll, late-joiner recap lipsync, coin art, 3D props | Pay-per-use with free queue time makes a few dollars of video go far, and build-in-public is 25% of the score; real-time WMA/photoreal stays post-submission so it cannot risk the hearing test |
 
 ## Key references
 
