@@ -32,6 +32,24 @@ upload tooling exists (see docs/OPERATIONS.md "Media storage").
 |---|---|---|---|
 | `halley-rmg-bhc2734.jpg` | Commons `File:Edmond Halley, 1656-1742, Astronomer Royal RMG BHC2734.tiff` (Royal Museums Greenwich, Thomas Murray portrait), 2048px-scale master from the 4816×5870 TIFF | PD | PRIMARY. Pre-photography era — a painting is the period-correct treatment. Color original; grade to the house B&W/sepia treatment at compose time. |
 
+## Per-character tape-card canon
+
+Epithet and lens language come from `lib/desk/broker-voice.ts` (the product
+canon — do not paraphrase); wall colors measured from the product card
+posters in `public/media/`. Tape numerals are decorative chalk fractions, never real marks.
+
+| character | wall | epithet caption | tape motto |
+|---|---|---|---|
+| jesse | `#243025` | "the Boy Plunger" | `TIMING FIRST ·· STORY SECOND ·· 64⅜ 112½ 31¼` |
+| hetty | `#1d2832` | "the Witch of Wall Street" | `DOWNSIDE FIRST ·· CONVICTION SECOND ·· 12,400 8,150 41,600` |
+| tennie | `#1b261d` | "the Lady Broker" | `THREE TAPES SIDE BY SIDE ·· NEVER BLENDED ·· 28⅝ 41¾ 17½` |
+| halley | `#141c21` | "the Comet Caller" | `MIND THE MINT ·· WAIT OUT THE CURVE ·· 1682 1758 1835` |
+
+Halley's numerals are the comet years — 1682 the sighting, 1758 the
+predicted return, 1835 the next — not prices; the tape is decorative either
+way. Captions are lowercase italic Fraunces with curly quotes, as shipped
+in the first Hetty clip.
+
 ## Rules of the library
 
 1. Masters are never edited in place — crops, grades and restoration passes

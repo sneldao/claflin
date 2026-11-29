@@ -801,6 +801,30 @@ every asset must steep the audience in that period. Rules:
    `docs/CHARACTER_CANON.md`. Never generate a character face from
    scratch when a master exists; derivatives record their pipeline.
 
+**Post 3 (2026-11-29, live):** Tennie's debut on `@trustfallxyz` — status
+id `2127080036004200486` — video `generated-media/tennie_tape_card.mp4`
+(960x540, tape-card treatment) + copy *"'They meant the laugh. I kept the
+book open.' Tennie Claflin opened the first brokerage women ran on Wall
+Street — and let clients read their own book. This house carries her name.
+Who should get to read the tape? Her desk:
+claflin.trustfall.xyz/?desk=tennie&view=room"*. No hackathon tags — a pure
+lore/brand post for feed variety. First end-to-end validation of the canon
+library: Bradley & Rulofson master cropped to the portrait derivative,
+lipsynced raw (no restoration needed — the scan is that good), composed
+with her canon wall `#1b261d`, epithet and tape. AssemblyAI transcript
+verified verbatim before copy was written.
+
+**Media hosting (2026-11-29):** pipeline lesson — fal's lipsync rejects
+data: URIs and cannot fetch wikimedia upload URLs, and `rest.fal.run` is
+unreachable from this network, so derivatives need durable public hosting.
+Created **`github.com/sneldao/claflin-media`** (public): the canon masters,
+production derivatives and PROVENANCE.md live there, and
+`raw.githubusercontent.com` URLs work as fal inputs. This is the interim
+canonical store until the `claflin-media` Hetzner bucket is provisioned
+(keys do not exist server-side yet — the bucket design in OPERATIONS.md is
+aspirational, not implemented). Large videos stay out of the product repo;
+the media repo is the archive.
+
 **Feedback loop (2026-11-28):** replies and quote-posts on desk tweets are
 product input — legitimate, specific feedback gets logged here and considered
 for the roadmap (e.g. a requested feature that also serves the Base product
