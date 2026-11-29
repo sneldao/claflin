@@ -43,7 +43,7 @@ const manifest = {
     network: 'solana:devnet',
     source: 'programs/claflin-receipt/src/lib.rs',
     framework: 'vanilla Rust solana-program',
-    boundary: 'Evidence only: files owner-signed paper receipt hashes and metadata. It does not custody funds, route orders, or execute trades.',
+    boundary: 'Evidence only: files owner-signed paper receipt hashes and metadata, and lets the owner strike a receipt with a tombstone timestamp (the filing and the strike both remain on-chain). It does not custody funds, route orders, or execute trades.',
   },
   agentVoice: {
     how: 'POST /api/hetty/session?transport=webrtc → drive the conversation with @elevenlabs/client (conversationToken, connectionType "webrtc"), or embed the signedUrl over WebSocket.',

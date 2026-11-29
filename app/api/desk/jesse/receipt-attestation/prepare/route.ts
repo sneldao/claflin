@@ -17,7 +17,7 @@ export async function POST(req: Request): Promise<Response> {
   }
   const payload = body as Record<string, unknown>;
   try {
-    const prepared = await prepareReceiptAttestation({ input: payload.input, wallet: payload.wallet });
+    const prepared = await prepareReceiptAttestation({ input: payload.input, wallet: payload.wallet, action: payload.action });
     return Response.json(prepared, { headers });
   } catch (error) {
     const known = error instanceof TradingError;

@@ -27,6 +27,8 @@ SKIP_PATTERNS=(
   "docs/VOICE.md"
   "docs/HISTORY.md"
   "lib/eligibility.ts"
+  # Public Solana program id only — same false-positive class as the mints.
+  "scripts/smoke-receipt-revocation.mts"
   # Public Solana token mint addresses (base58, 32-byte keys) trip the
   # generic 40+ pattern — they are public identifiers, not secrets.
   "lib/solana/catalog.ts"

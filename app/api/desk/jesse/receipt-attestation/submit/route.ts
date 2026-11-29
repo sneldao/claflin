@@ -20,6 +20,7 @@ export async function POST(req: Request): Promise<Response> {
     const result = await submitReceiptAttestation({
       input: payload.input,
       wallet: payload.wallet,
+      action: payload.action,
       signedTransactionBase64: payload.signedTransactionBase64,
     });
     return Response.json(result, { headers });

@@ -10,6 +10,7 @@ import {
 } from '../lib/solana/receipt-attestation-shared.ts';
 import {
   buildReceiptAttestationInstruction,
+  buildReceiptRevocationInstruction,
   hashReceiptAttestation,
 } from '../lib/solana/receipt-attestation-server.ts';
 
@@ -101,5 +102,30 @@ describe('jesse receipt attestation', () => {
     assert.equal(built.instruction.keys[2]!.pubkey.toBase58(), SystemProgram.programId.toBase58());
     assert.deepEqual([...built.data.subarray(8, 40)], [...Buffer.from(hashReceiptAttestation(input).hex, 'hex')]);
     assert.equal(built.data[40], 0);
+  });
+
+  it('builds the revocation instruction the onchain Rust parser accepts', () => {
+    const owner = new PublicKey('11111111111111111111111111111111');
+    const input = receiptAttestationInputFromPaper(record());
+    const built = buildReceiptRevocationInstruction(input, owner);
+    // sha256("global:revoke_receipt")[..8] — must stay in lockstep with REVOKE_RECEIPT_DISCRIMINATOR in the Rust program.
+    assert.deepEqual([...built.data.subarray(0, 8)], [245, 11, 73, 75, 81, 145, 168, 220]);
+    assert.equal(built.data.length, 40);
+    assert.deepEqual([...built.data.subarray(8, 40)], [...Buffer.from(hashReceiptAttestation(input).hex, 'hex')]);
+    assert.equal(built.instruction.programId.toBase58(), RECEIPT_ATTESTATION_PROGRAM_ID);
+    assert.equal(built.instruction.keys.length, 2);
+    assert.equal(built.instruction.keys[0]!.pubkey.toBase58(), built.receiptPda.toBase58());
+    assert.equal(built.instruction.keys[0]!.isWritable, true);
+    assert.equal(built.instruction.keys[1]!.pubkey.toBase58(), owner.toBase58());
+    assert.equal(built.instruction.keys[1]!.isSigner, true);
+  });
+
+  it('derives the same receipt PDA for filing and revocation', () => {
+    const owner = new PublicKey('11111111111111111111111111111111');
+    const input = receiptAttestationInputFromPaper(record());
+    const filing = buildReceiptAttestationInstruction(input, owner);
+    const revocation = buildReceiptRevocationInstruction(input, owner);
+    assert.equal(filing.receiptPda.toBase58(), revocation.receiptPda.toBase58());
+    assert.equal(filing.receiptHash.toString('hex'), revocation.receiptHash.toString('hex'));
   });
 });

@@ -17,16 +17,23 @@ import styles from './WorkingDesk.module.css';
 
 type Phase = 'idle' | 'connecting' | 'preparing' | 'signing' | 'submitting' | 'confirmed' | 'failed';
 
+interface StoredAttestation extends SubmittedReceiptAttestation {
+  revocation?: {
+    signature: string;
+    explorerUrl: string;
+  };
+}
+
 function storageKey(recordId: string): string {
   return `claflin.receipt-attestation.v1.jesse.${recordId}`;
 }
 
-function loadStored(recordId: string): SubmittedReceiptAttestation | null {
+function loadStored(recordId: string): StoredAttestation | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(storageKey(recordId));
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<SubmittedReceiptAttestation>;
+    const parsed = JSON.parse(raw) as Partial<StoredAttestation>;
     if (
       typeof parsed.signature === 'string'
       && typeof parsed.receiptPda === 'string'
@@ -34,7 +41,7 @@ function loadStored(recordId: string): SubmittedReceiptAttestation | null {
       && typeof parsed.explorerUrl === 'string'
       && typeof parsed.accountExplorerUrl === 'string'
     ) {
-      return parsed as SubmittedReceiptAttestation;
+      return parsed as StoredAttestation;
     }
   } catch { /* absent or malformed evidence is simply not presented */ }
   return null;
@@ -48,7 +55,7 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
   const [account, setAccount] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [note, setNote] = useState<string | null>(null);
-  const [stored, setStored] = useState<SubmittedReceiptAttestation | null>(null);
+  const [stored, setStored] = useState<StoredAttestation | null>(null);
 
   useEffect(() => {
     setStored(loadStored(record.id));
@@ -61,40 +68,47 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
     });
   }, [wallet]);
 
+  const runAction = useCallback(async (action: 'file' | 'revoke') => {
+    if (!wallet) return null;
+    let address = wallet.getAccount()?.address ?? null;
+    if (!address) {
+      setPhase('connecting');
+      await wallet.connect();
+      address = wallet.getAccount()?.address ?? null;
+      setAccount(address);
+    }
+    if (!address) throw new Error('Connect a Solana wallet before signing the attestation.');
+
+    const input = receiptAttestationInputFromPaper(record);
+    setPhase('preparing');
+    const prepareResponse = await fetch('/api/desk/jesse/receipt-attestation/prepare', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input, wallet: address, action }),
+    });
+    const prepared = await prepareResponse.json() as PreparedReceiptAttestation & { message?: string };
+    if (!prepareResponse.ok) throw new Error(prepared.message ?? 'Could not prepare the devnet attestation.');
+
+    setPhase('signing');
+    const signed = await wallet.signTransaction(base64ToBytes(prepared.transactionBase64));
+
+    setPhase('submitting');
+    const submitResponse = await fetch('/api/desk/jesse/receipt-attestation/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input, wallet: address, action, signedTransactionBase64: bytesToBase64(signed) }),
+    });
+    const submitted = await submitResponse.json() as SubmittedReceiptAttestation & { message?: string };
+    if (!submitResponse.ok) throw new Error(submitted.message ?? 'Could not submit the devnet attestation.');
+    return submitted;
+  }, [wallet, record]);
+
   const attest = useCallback(async () => {
     if (!wallet || stored) return;
     setNote(null);
     try {
-      let address = wallet.getAccount()?.address ?? null;
-      if (!address) {
-        setPhase('connecting');
-        await wallet.connect();
-        address = wallet.getAccount()?.address ?? null;
-        setAccount(address);
-      }
-      if (!address) throw new Error('Connect a Solana wallet before signing the attestation.');
-
-      const input = receiptAttestationInputFromPaper(record);
-      setPhase('preparing');
-      const prepareResponse = await fetch('/api/desk/jesse/receipt-attestation/prepare', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input, wallet: address }),
-      });
-      const prepared = await prepareResponse.json() as PreparedReceiptAttestation & { message?: string };
-      if (!prepareResponse.ok) throw new Error(prepared.message ?? 'Could not prepare the devnet attestation.');
-
-      setPhase('signing');
-      const signed = await wallet.signTransaction(base64ToBytes(prepared.transactionBase64));
-
-      setPhase('submitting');
-      const submitResponse = await fetch('/api/desk/jesse/receipt-attestation/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input, wallet: address, signedTransactionBase64: bytesToBase64(signed) }),
-      });
-      const submitted = await submitResponse.json() as SubmittedReceiptAttestation & { message?: string };
-      if (!submitResponse.ok) throw new Error(submitted.message ?? 'Could not submit the devnet attestation.');
+      const submitted = await runAction('file');
+      if (!submitted) return;
       window.localStorage.setItem(storageKey(record.id), JSON.stringify(submitted));
       setStored(submitted);
       setPhase('confirmed');
@@ -103,7 +117,27 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
       setPhase('failed');
       setNote(error instanceof Error ? error.message : 'Receipt attestation failed.');
     }
-  }, [wallet, stored, record]);
+  }, [wallet, stored, record, runAction]);
+
+  const revoke = useCallback(async () => {
+    if (!wallet || !stored || stored.revocation) return;
+    setNote(null);
+    try {
+      const submitted = await runAction('revoke');
+      if (!submitted) return;
+      const next: StoredAttestation = {
+        ...stored,
+        revocation: { signature: submitted.signature, explorerUrl: submitted.explorerUrl },
+      };
+      window.localStorage.setItem(storageKey(record.id), JSON.stringify(next));
+      setStored(next);
+      setPhase('confirmed');
+      setNote('Attestation struck on Solana devnet. The filing and the strike both stay visible on-chain.');
+    } catch (error) {
+      setPhase('failed');
+      setNote(error instanceof Error ? error.message : 'Attestation revocation failed.');
+    }
+  }, [wallet, stored, record, runAction]);
 
   const busy = phase === 'connecting' || phase === 'preparing' || phase === 'signing' || phase === 'submitting';
 
@@ -128,13 +162,35 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
         </div>
       )}
       {stored && (
-        <p className={styles.liveMeta} role="status">
-          Attested on devnet · hash <code>{stored.receiptHash.slice(0, 12)}…</code>
-          {' · '}
-          <a href={stored.explorerUrl} target="_blank" rel="noreferrer">transaction ↗</a>
-          {' · '}
-          <a href={stored.accountExplorerUrl} target="_blank" rel="noreferrer">receipt account ↗</a>
-        </p>
+        <>
+          <p className={styles.liveMeta} role="status">
+            {stored.revocation ? 'Struck on devnet' : 'Attested on devnet'} · hash <code>{stored.receiptHash.slice(0, 12)}…</code>
+            {' · '}
+            <a href={stored.explorerUrl} target="_blank" rel="noreferrer">filing ↗</a>
+            {stored.revocation && (
+              <>
+                {' · '}
+                <a href={stored.revocation.explorerUrl} target="_blank" rel="noreferrer">strike ↗</a>
+              </>
+            )}
+            {' · '}
+            <a href={stored.accountExplorerUrl} target="_blank" rel="noreferrer">receipt account ↗</a>
+          </p>
+          {!stored.revocation && (
+            <>
+              <p className={styles.liveMeta}>
+                Filed in error or superseded? Striking writes a tombstone timestamp into the same receipt
+                account. The original filing and the strike both stay visible on-chain, and this exact
+                receipt can never be re-filed.
+              </p>
+              <div className={styles.slipActions}>
+                <button type="button" className={styles.secondary} disabled={busy} onClick={() => { void revoke(); }}>
+                  {busy ? 'Striking…' : 'Strike this copy'}
+                </button>
+              </div>
+            </>
+          )}
+        </>
       )}
       {note && <p className={styles.notice} role="status">{note}</p>}
     </section>

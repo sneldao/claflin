@@ -13,6 +13,7 @@ import {
   canonicalJson,
   RECEIPT_ATTESTATION_PROGRAM_ID,
   receiptAttestationInputSchema,
+  type ReceiptAttestationAction,
   type ReceiptAttestationInput,
   type PreparedReceiptAttestation,
   type SubmittedReceiptAttestation,
@@ -99,13 +100,58 @@ export function buildReceiptAttestationInstruction(input: ReceiptAttestationInpu
   };
 }
 
+export function buildReceiptRevocationInstruction(input: ReceiptAttestationInput, owner: PublicKey): {
+  instruction: TransactionInstruction;
+  data: Buffer;
+  receiptPda: PublicKey;
+  receiptHash: Buffer;
+} {
+  const hash = hashReceiptAttestation(input);
+  const pda = receiptPda(owner, hash.bytes);
+  const data = Buffer.concat([
+    anchorDiscriminator('revoke_receipt'),
+    hash.bytes,
+  ]);
+  return {
+    receiptHash: hash.bytes,
+    receiptPda: pda,
+    data,
+    instruction: new TransactionInstruction({
+      programId: PROGRAM_ID,
+      data,
+      keys: [
+        { pubkey: pda, isSigner: false, isWritable: true },
+        { pubkey: owner, isSigner: true, isWritable: false },
+      ],
+    }),
+  };
+}
+
+function buildForAction(
+  action: ReceiptAttestationAction,
+  input: ReceiptAttestationInput,
+  owner: PublicKey,
+): ReturnType<typeof buildReceiptAttestationInstruction> {
+  return action === 'revoke'
+    ? buildReceiptRevocationInstruction(input, owner)
+    : buildReceiptAttestationInstruction(input, owner);
+}
+
+function parseAction(action: unknown): ReceiptAttestationAction {
+  if (action === undefined || action === null) return 'file';
+  if (action === 'file' || action === 'revoke') return action;
+  throw new TradingError('invalid_action', 'Action must be "file" or "revoke".', 422);
+}
+
 export async function prepareReceiptAttestation(args: {
   input: unknown;
   wallet: unknown;
+  action?: unknown;
 }): Promise<PreparedReceiptAttestation> {
   const input = parseInput(args.input);
   const owner = assertWallet(args.wallet);
-  const built = buildReceiptAttestationInstruction(input, owner);
+  const action = parseAction(args.action);
+  const built = buildForAction(action, input, owner);
   const latest = await connection().getLatestBlockhash('confirmed');
   const message = new TransactionMessage({
     payerKey: owner,
@@ -116,6 +162,7 @@ export async function prepareReceiptAttestation(args: {
   return {
     network: 'solana:devnet',
     programId: RECEIPT_ATTESTATION_PROGRAM_ID,
+    action,
     receiptPda: built.receiptPda.toBase58(),
     receiptHash: built.receiptHash.toString('hex'),
     transactionBase64: Buffer.from(transaction.serialize()).toString('base64'),
@@ -126,6 +173,7 @@ export async function prepareReceiptAttestation(args: {
 function verifySignedAttestation(args: {
   input: ReceiptAttestationInput;
   owner: PublicKey;
+  action: ReceiptAttestationAction;
   signedTransactionBase64: string;
 }): VersionedTransaction {
   let signed: VersionedTransaction;
@@ -134,7 +182,7 @@ function verifySignedAttestation(args: {
   } catch {
     throw new TradingError('invalid_transaction', 'Signed transaction could not be decoded.', 422);
   }
-  const built = buildReceiptAttestationInstruction(args.input, args.owner);
+  const built = buildForAction(args.action, args.input, args.owner);
   const message = signed.message;
   const keys = message.staticAccountKeys;
   if (!keys[0]?.equals(args.owner)) {
@@ -146,11 +194,10 @@ function verifySignedAttestation(args: {
   const ix = message.compiledInstructions[0]!;
   const program = keys[ix.programIdIndex];
   const accounts = ix.accountKeyIndexes.map((index) => keys[index]);
+  const expected = built.instruction.keys;
   const valid = program?.equals(PROGRAM_ID)
-    && accounts.length === 3
-    && accounts[0]?.equals(built.receiptPda)
-    && accounts[1]?.equals(args.owner)
-    && accounts[2]?.equals(SystemProgram.programId)
+    && accounts.length === expected.length
+    && expected.every((key, index) => accounts[index]?.equals(key.pubkey))
     && Buffer.from(ix.data).equals(built.data);
   if (!valid) {
     throw new TradingError('transaction_mismatch', 'Signed transaction does not match the reviewed receipt attestation.', 422);
@@ -164,16 +211,19 @@ function verifySignedAttestation(args: {
 export async function submitReceiptAttestation(args: {
   input: unknown;
   wallet: unknown;
+  action?: unknown;
   signedTransactionBase64: unknown;
 }): Promise<SubmittedReceiptAttestation> {
   const input = parseInput(args.input);
   const owner = assertWallet(args.wallet);
+  const action = parseAction(args.action);
   if (typeof args.signedTransactionBase64 !== 'string' || args.signedTransactionBase64.length < 32) {
     throw new TradingError('invalid_transaction', 'Missing signed transaction.', 422);
   }
   const signed = verifySignedAttestation({
     input,
     owner,
+    action,
     signedTransactionBase64: args.signedTransactionBase64,
   });
   const rpc = connection();
@@ -196,6 +246,7 @@ export async function submitReceiptAttestation(args: {
   const pda = receiptPda(owner, hash.bytes);
   return {
     signature,
+    action,
     receiptPda: pda.toBase58(),
     receiptHash: hash.hex,
     explorerUrl: `https://solscan.io/tx/${signature}?cluster=devnet`,

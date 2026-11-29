@@ -100,9 +100,12 @@ export function canonicalJson(value: unknown): string {
   return `{${entries.join(',')}}`;
 }
 
+export type ReceiptAttestationAction = 'file' | 'revoke';
+
 export interface PreparedReceiptAttestation {
   network: typeof RECEIPT_ATTESTATION_NETWORK;
   programId: string;
+  action: ReceiptAttestationAction;
   receiptPda: string;
   receiptHash: string;
   transactionBase64: string;
@@ -111,6 +114,7 @@ export interface PreparedReceiptAttestation {
 
 export interface SubmittedReceiptAttestation {
   signature: string;
+  action: ReceiptAttestationAction;
   receiptPda: string;
   receiptHash: string;
   explorerUrl: string;
