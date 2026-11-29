@@ -795,6 +795,11 @@ every asset must steep the audience in that period. Rules:
    the Jesse tape card.
 5. *Voice*: always the desk's own ElevenLabs voice; transcribe with
    AssemblyAI before writing copy (unchanged).
+6. *Masters*: canonical archival sources live in the character canon
+   library — `generated-media/canon/<character>/` locally, mirrored at
+   `snel-bot:claflin-media-canon/`, provenance and usage rules in
+   `docs/CHARACTER_CANON.md`. Never generate a character face from
+   scratch when a master exists; derivatives record their pipeline.
 
 **Feedback loop (2026-11-28):** replies and quote-posts on desk tweets are
 product input — legitimate, specific feedback gets logged here and considered
