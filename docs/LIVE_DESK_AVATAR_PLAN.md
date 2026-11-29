@@ -744,6 +744,24 @@ Hetty speaking. The on-chain book is open. What would you like to put on the
 ticket?"; `hetty_talking_tape.mp4` = "Word of the trade: the tape. It is the
 record of what actually happened. Everything else is commentary."
 
+**Post 2 (2026-11-29, live):** Solana-focused Jesse shoutout on
+`@trustfallxyz` (status id `2127020326693528009`) — video
+`generated-media/jesse_talking.mp4` (928x1152, 4.7 s, lipsynced) + copy
+*"'You hold the keys. I write the receipt. Solana keeps it.' Every order at
+Jesse's desk ends in a receipt filed on @solana — yours to verify, yours to
+strike. What should a broker's receipt prove? A @dev3pack build — try it:
+claflin.trustfall.xyz/?desk=jesse&view=room"*. Tags @solana and @dev3pack
+(the hackathon's global account; @dev3pack_ve is the Venezuela chapter).
+Pipeline: portrait `generated-media/jesse_stylized.png` via
+`fal-ai/nano-banana-pro` (stylized Pixar-world Jesse — pinstripe vest,
+bakelite phone, brass banker's lamp, receipt-tape machine; consistent with
+the Hetty visual world), voice line via `fal-ai/elevenlabs/tts/eleven-v3`
+(Jesse voice `nPczCjzI2devNBz1zQrb`), lipsync via
+`fal-ai/sync-lipsync/v3/image-to-video`. AssemblyAI transcript of the audio:
+"You hold the keys, I write the receipt, Solana keeps it." — matches the
+quoted copy verbatim. The "yours to strike" line references the post-window
+receipt-revocation feature (commit `34b3605`).
+
 **Feedback loop (2026-11-28):** replies and quote-posts on desk tweets are
 product input — legitimate, specific feedback gets logged here and considered
 for the roadmap (e.g. a requested feature that also serves the Base product
