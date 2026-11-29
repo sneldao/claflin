@@ -86,3 +86,9 @@ public/audio/*.wav
 .deploy
 .room-budget/
 generated-media/
+
+# Solana program build artifacts
+/target/
+.anchor/
+
+/programs/claflin-receipt/target/

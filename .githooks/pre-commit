@@ -49,6 +49,15 @@ SKIP_PATTERNS=(
   # Kept in its own module so HouseFoyer (which carries the auth/wallet chip)
   # stays secret-scanned; only this public-identifier file is exempt.
   "components/desk/foyer-receipts.ts"
+  # Dev3pack evidence cites public Solana program ids, account ids and
+  # transaction signatures. These are identifiers a judge must copy, not keys.
+  "README.md"
+  "public/llms.txt"
+  "app/api/desk/manifest/route.ts"
+  "lib/solana/receipt-attestation-shared.ts"
+  # Rust dependency checksums are public lockfile integrity hashes, like the
+  # already-exempt package/pnpm lockfiles.
+  "programs/claflin-receipt/Cargo.lock"
 )
 
 # ─────────────────────────────────────────────

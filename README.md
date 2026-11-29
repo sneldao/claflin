@@ -14,6 +14,31 @@ Claflin is the institution. A desk combines a broker, mandate, settlement rail, 
 
 **Engineers:** the Stocklana build brief is digested in [History](docs/HISTORY.md); [Desks](docs/DESKS.md) owns current Jesse capabilities and remaining Pyth/live-release limits. [Product](docs/PRODUCT.md) records Room/Compact as view choices over the same work.
 
+## Dev3pack Solana evidence
+
+This checkout is suitable for a transparent pre-existing-project submission. Before the hackathon window, Jesse already had the voice desk, real Jupiter/xStock estimates, browser-local paper records, and the gated live-settle path. During the window Claflin added the pre-trade risk receipt (commit `299ad14`) and the owner-signed Solana receipt-attestation path below.
+
+- **Live demo:** [`https://claflin.trustfall.xyz/?desk=jesse&view=room`](https://claflin.trustfall.xyz/?desk=jesse&view=room)
+- **Solana program:** `C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj` on devnet — vanilla Rust (`solana-program`), source in `programs/claflin-receipt/src/lib.rs`
+- **Program data:** `55MjNFv37Wm3fKDuFt51SXHreDJyeZsNBxWnvhDCHLxW`
+- **Latest deploy/upgrade signature:** [`4uXfRuxF7G62C7dt8Kpd2KNoXpfAnmEj8nw6Y8XnWt1rYyR6ogr7BYSPzEg1E1Sg4k4ULDZdeTyZXES48YHj2goJ`](https://solscan.io/tx/4uXfRuxF7G62C7dt8Kpd2KNoXpfAnmEj8nw6Y8XnWt1rYyR6ogr7BYSPzEg1E1Sg4k4ULDZdeTyZXES48YHj2goJ?cluster=devnet)
+- **Smoke attestation:** transaction [`2wQCoyKExHQdqJmsxoXrKjh87EhhmtvZZFzpLHJK4ad4jEea8N9co5X1AbNECibfcrqhnBVGXU5Q62MgeHxCtSTQ`](https://solscan.io/tx/2wQCoyKExHQdqJmsxoXrKjh87EhhmtvZZFzpLHJK4ad4jEea8N9co5X1AbNECibfcrqhnBVGXU5Q62MgeHxCtSTQ?cluster=devnet), receipt account [`CEzUjxyPru1cgBguaGsVCHwQSgXqddP4ayDjCxAtuVyA`](https://solscan.io/account/CEzUjxyPru1cgBguaGsVCHwQSgXqddP4ayDjCxAtuVyA?cluster=devnet)
+
+The program is product-native evidence, not a decorative counter: after a client files a Jesse paper record, the receipt view can prepare a canonical hash of that reviewed receipt’s economic and evidence terms, ask the connected Solana wallet to sign one devnet transaction, verify the signed message server-side, and file a receipt PDA seeded by owner + receipt hash. The account stores the owner, hash, paper/live mode, timestamp, venue, instrument and quote id. It never holds tokens, routes an order, or executes a trade; the xStock quote itself remains a Solana mainnet venue estimate.
+
+Build the program with Solana platform tools v1.58 or newer:
+
+```bash
+cargo-build-sbf \
+  --manifest-path programs/claflin-receipt/Cargo.toml \
+  --sbf-out-dir target/deploy \
+  --tools-version v1.58
+```
+
+The web app does not need local Solana tools. `SOLANA_DEVNET_RPC_URL` may override the default public devnet RPC for the prepare/submit routes.
+
+Suggested sub-three-minute demo path: open Jesse Room, instruct “buy 10 USDC of NVDAx”, show the real Jupiter quote and risk receipt, file the paper record, sign the optional devnet attestation, then show the transaction/receipt account and the Rust source. Voice the same instruction through ElevenLabs if the demo starts with the receiver already live; do not spend time re-explaining setup.
+
 ## One front door
 
 `/` is Claflin's front door. A fresh visit opens the foyer and house book; a chosen or remembered desk then puts the ticket or the line first, with the room around it. No welcome wizard, broker questionnaire, ratings, automatic microphone request, wallet bootstrapping, or chain picker precedes the work.
@@ -80,7 +105,7 @@ Public marketplace APIs (`/api/agents` and descendants, `/api/ratings`, `/api/sd
 | Indicative tape marks (Chainlink on Base; Jupiter venue-duplex marks on Solana — reference, never offers) | `lib/trading/marks.ts`, `lib/trading/marks-shared.ts`, `lib/trading/useReferenceMarks.ts`, `lib/trading/adapters/jupiter-marks.ts` |
 | Market clock, broker voice and the ring-on-arrival line | `lib/market-clock.ts`, `lib/use-market-clock.ts`, `lib/desk/broker-voice.ts`, `lib/desk/broker-take.ts`, `lib/trading/line-signal.ts`, `components/desk/BrokerLine.tsx` |
 | House presence grammar (blotter hearables, blank slip, receiver, room clock, shared copy) | `components/desk/BlotterHearables.tsx`, `components/desk/ReceiverShell.tsx`, `components/desk/RoomMarketClock.tsx`, `lib/desk/ui-copy.ts` |
-| Solana instruments, estimates, paper and live evidence | `lib/solana/` |
+| Solana instruments, estimates, paper, receipt attestation and live evidence | `lib/solana/`, `programs/claflin-receipt/` |
 | Meteora DBC launch desk (paper-first; tracker token, quote catalog, Pyth anchor, curve estimates) | `lib/meteora/`, `components/desk/HalleyDeskSurface.tsx`, `app/api/desk/halley/estimate/route.ts` |
 | Shared draft/review transitions and local persistence | `lib/trading/workflow.ts`, `lib/trading/paper-records.ts` |
 | Live execution journal (approvals, submitted/confirmed swaps) | `lib/trading/live-journal.ts`, `lib/trading/useLiveJournal.ts`, `lib/trading/useDeskExecution.ts` |

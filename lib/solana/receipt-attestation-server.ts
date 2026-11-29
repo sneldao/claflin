@@ -1,0 +1,204 @@
+import { createHash } from 'node:crypto';
+import {
+  Connection,
+  PublicKey,
+  SystemProgram,
+  TransactionInstruction,
+  TransactionMessage,
+  VersionedTransaction,
+} from '@solana/web3.js';
+import { z } from 'zod';
+import { decodeBase58 } from './catalog';
+import {
+  canonicalJson,
+  RECEIPT_ATTESTATION_PROGRAM_ID,
+  receiptAttestationInputSchema,
+  type ReceiptAttestationInput,
+  type PreparedReceiptAttestation,
+  type SubmittedReceiptAttestation,
+} from './receipt-attestation-shared';
+import { TradingError } from '../trading/domain';
+
+const PROGRAM_ID = new PublicKey(RECEIPT_ATTESTATION_PROGRAM_ID);
+const DEVNET_RPC_URL = process.env.SOLANA_DEVNET_RPC_URL ?? 'https://api.devnet.solana.com';
+const MODE_PAPER = 0;
+
+const walletSchema = z.string().min(32).max(44).refine((value) => decodeBase58(value)?.length === 32, 'Invalid Solana wallet');
+
+function connection(): Connection {
+  return new Connection(DEVNET_RPC_URL, 'confirmed');
+}
+
+function assertWallet(wallet: unknown): PublicKey {
+  const parsed = walletSchema.safeParse(wallet);
+  if (!parsed.success) throw new TradingError('invalid_wallet', 'A valid Solana wallet address is required.', 422);
+  return new PublicKey(parsed.data);
+}
+
+function parseInput(input: unknown): ReceiptAttestationInput {
+  try {
+    return receiptAttestationInputSchema.parse(input);
+  } catch {
+    throw new TradingError('invalid_receipt', 'The receipt attestation payload is invalid.', 422);
+  }
+}
+
+export function hashReceiptAttestation(input: ReceiptAttestationInput): { hex: string; bytes: Buffer } {
+  const bytes = createHash('sha256').update(canonicalJson(input), 'utf8').digest();
+  return { hex: bytes.toString('hex'), bytes };
+}
+
+function anchorDiscriminator(instruction: string): Buffer {
+  return createHash('sha256').update(`global:${instruction}`).digest().subarray(0, 8);
+}
+
+function borshString(value: string): Buffer {
+  const bytes = Buffer.from(value, 'utf8');
+  const length = Buffer.alloc(4);
+  length.writeUInt32LE(bytes.length, 0);
+  return Buffer.concat([length, bytes]);
+}
+
+function receiptPda(owner: PublicKey, receiptHash: Buffer): PublicKey {
+  const [pda] = PublicKey.findProgramAddressSync(
+    [Buffer.from('receipt'), owner.toBuffer(), receiptHash],
+    PROGRAM_ID,
+  );
+  return pda;
+}
+
+export function buildReceiptAttestationInstruction(input: ReceiptAttestationInput, owner: PublicKey): {
+  instruction: TransactionInstruction;
+  data: Buffer;
+  receiptPda: PublicKey;
+  receiptHash: Buffer;
+} {
+  const hash = hashReceiptAttestation(input);
+  const pda = receiptPda(owner, hash.bytes);
+  const data = Buffer.concat([
+    anchorDiscriminator('file_receipt'),
+    hash.bytes,
+    Buffer.from([MODE_PAPER]),
+    borshString('jupiter'),
+    borshString(input.instrumentId),
+    borshString(input.recordId),
+  ]);
+  return {
+    receiptHash: hash.bytes,
+    receiptPda: pda,
+    data,
+    instruction: new TransactionInstruction({
+      programId: PROGRAM_ID,
+      data,
+      keys: [
+        { pubkey: pda, isSigner: false, isWritable: true },
+        { pubkey: owner, isSigner: true, isWritable: true },
+        { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      ],
+    }),
+  };
+}
+
+export async function prepareReceiptAttestation(args: {
+  input: unknown;
+  wallet: unknown;
+}): Promise<PreparedReceiptAttestation> {
+  const input = parseInput(args.input);
+  const owner = assertWallet(args.wallet);
+  const built = buildReceiptAttestationInstruction(input, owner);
+  const latest = await connection().getLatestBlockhash('confirmed');
+  const message = new TransactionMessage({
+    payerKey: owner,
+    recentBlockhash: latest.blockhash,
+    instructions: [built.instruction],
+  }).compileToV0Message();
+  const transaction = new VersionedTransaction(message);
+  return {
+    network: 'solana:devnet',
+    programId: RECEIPT_ATTESTATION_PROGRAM_ID,
+    receiptPda: built.receiptPda.toBase58(),
+    receiptHash: built.receiptHash.toString('hex'),
+    transactionBase64: Buffer.from(transaction.serialize()).toString('base64'),
+    lastValidBlockHeight: Number(latest.lastValidBlockHeight),
+  };
+}
+
+function verifySignedAttestation(args: {
+  input: ReceiptAttestationInput;
+  owner: PublicKey;
+  signedTransactionBase64: string;
+}): VersionedTransaction {
+  let signed: VersionedTransaction;
+  try {
+    signed = VersionedTransaction.deserialize(Buffer.from(args.signedTransactionBase64, 'base64'));
+  } catch {
+    throw new TradingError('invalid_transaction', 'Signed transaction could not be decoded.', 422);
+  }
+  const built = buildReceiptAttestationInstruction(args.input, args.owner);
+  const message = signed.message;
+  const keys = message.staticAccountKeys;
+  if (!keys[0]?.equals(args.owner)) {
+    throw new TradingError('wallet_mismatch', 'Signed transaction fee payer does not match the connected wallet.', 422);
+  }
+  if (message.compiledInstructions.length !== 1) {
+    throw new TradingError('transaction_mismatch', 'Signed transaction must contain exactly one receipt attestation instruction.', 422);
+  }
+  const ix = message.compiledInstructions[0]!;
+  const program = keys[ix.programIdIndex];
+  const accounts = ix.accountKeyIndexes.map((index) => keys[index]);
+  const valid = program?.equals(PROGRAM_ID)
+    && accounts.length === 3
+    && accounts[0]?.equals(built.receiptPda)
+    && accounts[1]?.equals(args.owner)
+    && accounts[2]?.equals(SystemProgram.programId)
+    && Buffer.from(ix.data).equals(built.data);
+  if (!valid) {
+    throw new TradingError('transaction_mismatch', 'Signed transaction does not match the reviewed receipt attestation.', 422);
+  }
+  if (!signed.signatures[0]?.some((byte) => byte !== 0)) {
+    throw new TradingError('missing_signature', 'The wallet signature is missing.', 422);
+  }
+  return signed;
+}
+
+export async function submitReceiptAttestation(args: {
+  input: unknown;
+  wallet: unknown;
+  signedTransactionBase64: unknown;
+}): Promise<SubmittedReceiptAttestation> {
+  const input = parseInput(args.input);
+  const owner = assertWallet(args.wallet);
+  if (typeof args.signedTransactionBase64 !== 'string' || args.signedTransactionBase64.length < 32) {
+    throw new TradingError('invalid_transaction', 'Missing signed transaction.', 422);
+  }
+  const signed = verifySignedAttestation({
+    input,
+    owner,
+    signedTransactionBase64: args.signedTransactionBase64,
+  });
+  const rpc = connection();
+  let signature: string;
+  try {
+    signature = await rpc.sendRawTransaction(signed.serialize(), { skipPreflight: false, maxRetries: 3 });
+    const confirmation = await rpc.confirmTransaction(signature, 'confirmed');
+    if (confirmation.value.err) {
+      throw new TradingError('attestation_failed', `Devnet attestation failed: ${JSON.stringify(confirmation.value.err)}`, 502);
+    }
+  } catch (error) {
+    if (error instanceof TradingError) throw error;
+    throw new TradingError(
+      'attestation_unavailable',
+      error instanceof Error ? `Devnet attestation submit failed: ${error.message}` : 'Devnet attestation submit failed.',
+      503,
+    );
+  }
+  const hash = hashReceiptAttestation(input);
+  const pda = receiptPda(owner, hash.bytes);
+  return {
+    signature,
+    receiptPda: pda.toBase58(),
+    receiptHash: hash.hex,
+    explorerUrl: `https://solscan.io/tx/${signature}?cluster=devnet`,
+    accountExplorerUrl: `https://solscan.io/account/${pda.toBase58()}?cluster=devnet`,
+  };
+}

@@ -18,6 +18,7 @@ import { ReceiptPortrait } from './ReceiptPortrait';
 import { getHouseDesk } from '@/lib/house';
 import { QuoteReview } from './QuoteReview';
 import { RiskReceipt, type RiskReceiptEvidence } from './RiskReceipt';
+import { JesseReceiptAttestation } from './JesseReceiptAttestation';
 import { GapStrip } from './GapStrip';
 import { SignalCaption } from './SignalCaption';
 import type { JesseDraft, JesseIntent, MarketComparison, SolanaPaperEstimate } from '@/lib/solana/contracts';
@@ -241,6 +242,7 @@ export const JesseTicket = memo(function JesseTicket({
           receiptExtra={
             <>
               <p className={styles.quoteBoundary} role="status">{filed.acknowledgement}<span>{filed.place} {filed.boundary}</span></p>
+              {record && <JesseReceiptAttestation record={record} />}
               {gapTake && <p className={styles.receiptTake}>{gapTake}</p>}
               {record?.comparison ? (
                 <>

@@ -2,7 +2,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { NextRequest } from 'next/server';
-import { POST, livekitRoomName, mintLivekitToken } from '../app/api/hetty/livekit-token/route.ts';
+import { POST } from '../app/api/hetty/livekit-token/route.ts';
+import { livekitRoomName } from '../lib/hetty/room-name.ts';
+import { mintLivekitToken } from '../lib/hetty/livekit-token.ts';
 
 function post(ip: string, body?: unknown): NextRequest {
   return new NextRequest('http://localhost:3000/api/hetty/livekit-token', {

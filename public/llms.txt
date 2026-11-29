@@ -8,6 +8,11 @@ signature alone.
 
 Claflin is a non-US product by design. It does not enable trading for US users.
 
+Jesse receipt attestations use the vanilla-Rust Solana devnet program
+`C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj`. They are evidence records only:
+the program stores an owner-signed receipt hash, mode, timestamp, venue, instrument
+and quote id. It does not custody funds or execute trades.
+
 ## Machine-readable surface
 
 Agents and integrations should use the JSON API, not the page:
@@ -16,6 +21,8 @@ Agents and integrations should use the JSON API, not the page:
 - `GET /api/stocks/marks` — the tape of tokenized stock marks on Base
 - `GET /api/stocks/quote?instrumentId=&side=&amount=&unit=` — read-only venue estimate
 - `POST /api/paper` — file a paper (simulated) trade record
+- `POST /api/desk/jesse/receipt-attestation/prepare` — build an unsigned Solana devnet receipt-attestation transaction for a Jesse paper receipt
+- `POST /api/desk/jesse/receipt-attestation/submit` — verify and relay the wallet-signed attestation transaction
 - `POST /api/hetty/session?transport=webrtc` — ConvAI credentials for a voice session with Hetty (`{ conversationToken }`; WebSocket variant returns `{ signedUrl }`)
 - `POST /api/hetty/livekit-token` — LiveKit JWT mint (host opens a room, observer joins subscribe-only)
 - `GET /api/hetty/presence` — whether a broadcast is live right now

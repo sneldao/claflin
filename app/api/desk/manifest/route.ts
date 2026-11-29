@@ -29,12 +29,21 @@ const manifest = {
     'GET /api/hetty/presence': 'Live broadcast state: `{ state: "live" | "closed" | "unknown", rooms?, audience? }`.',
     'POST /api/hetty/transcript': 'Store a call transcript. Requires `Authorization: Bearer <token>`.',
     'POST /api/desk/share-card': 'Render a shareable 1:1 card for a filed paper record (fal, server-side). Body { symbol, side, input, output, recordedAt, recordId } → { imageUrl }. Rate-limited; 503 when FAL_KEY is unset.',
+    'POST /api/desk/jesse/receipt-attestation/prepare': 'Build an unsigned Solana devnet receipt-attestation transaction for a canonical Jesse paper-receipt payload. The connected wallet still signs; the server never sees keys.',
+    'POST /api/desk/jesse/receipt-attestation/submit': 'Verify that the signed transaction matches the reviewed receipt payload, then relay it to Solana devnet and return the signature/PDA.',
     'GET /api/desk/manifest': 'This document.',
   },
   broadcastWire: {
     transport: 'LiveKit data channel, reliable, topic "hetty-desk"',
     contract: '{ v: 1, … } — see lib/hetty/broadcast-state.ts',
     note: 'Observers join with the observer token and subscribe to the host-published "hetty-voice" audio track plus this data channel. The agent\'s own room is never exposed.',
+  },
+  solanaReceiptAttestation: {
+    programId: 'C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj',
+    network: 'solana:devnet',
+    source: 'programs/claflin-receipt/src/lib.rs',
+    framework: 'vanilla Rust solana-program',
+    boundary: 'Evidence only: files owner-signed paper receipt hashes and metadata. It does not custody funds, route orders, or execute trades.',
   },
   agentVoice: {
     how: 'POST /api/hetty/session?transport=webrtc → drive the conversation with @elevenlabs/client (conversationToken, connectionType "webrtc"), or embed the signedUrl over WebSocket.',

@@ -1,7 +1,7 @@
-import { createHmac } from 'node:crypto';
 import { busyResponse, clientKeyFromRequest, keyedBudget, requestBudget } from '@/lib/trading/http';
 import { accountFromRequest } from '@/lib/auth';
 import { isLivekitRoomName, livekitRoomName } from '@/lib/hetty/room-name';
+import { mintLivekitToken, type LivekitRole } from '@/lib/hetty/livekit-token';
 import {
   HOST_IDENTITY_PREFIX,
   OBSERVER_IDENTITY_PREFIX,
@@ -50,8 +50,6 @@ export const dynamic = 'force-dynamic';
  * AccessToken with roomJoin + publish/subscribe + data grants.
  */
 
-export type LivekitRole = 'host' | 'observer';
-
 /** Host rings are the rare, privileged event. */
 const hostInstanceBudget = requestBudget(12);
 const hostAnonIpBudget = keyedBudget(3);
@@ -70,50 +68,6 @@ const observerUserBudget = keyedBudget(20);
 function observerCap(): number {
   const raw = Number(process.env.HETTY_OBSERVER_CAP);
   return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 48;
-}
-
-/* Room names live in lib/hetty/room-name.ts so the audience client applies
-   exactly the same check the server does. Re-exported here because this
-   route is where the pattern is enforced and where the tests look. */
-export { livekitRoomName, isLivekitRoomName } from '@/lib/hetty/room-name';
-
-function base64url(input: Buffer): string {
-  return input.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-export function mintLivekitToken(args: {
-  apiKey: string;
-  apiSecret: string;
-  identity: string;
-  room: string;
-  role: LivekitRole;
-  ttlSeconds?: number;
-  nowSeconds?: number;
-}): string {
-  const ttl = args.ttlSeconds ?? 600;
-  const now = args.nowSeconds ?? Math.floor(Date.now() / 1000);
-  const canPublish = args.role === 'host';
-  const header = base64url(Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
-  const payload = base64url(
-    Buffer.from(
-      JSON.stringify({
-        iss: args.apiKey,
-        sub: args.identity,
-        iat: now,
-        nbf: now,
-        exp: now + ttl,
-        video: {
-          roomJoin: true,
-          room: args.room,
-          canPublish,
-          canSubscribe: true,
-          canPublishData: canPublish,
-        },
-      }),
-    ),
-  );
-  const signature = base64url(createHmac('sha256', args.apiSecret).update(`${header}.${payload}`).digest());
-  return `${header}.${payload}.${signature}`;
 }
 
 type ParsedAsk =
