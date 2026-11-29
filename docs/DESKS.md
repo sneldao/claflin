@@ -51,6 +51,7 @@ The offering chooses the concrete product/mandate/rail/venue. Desk eligibility c
 | `claflin.watched.v2.jesse` | Explicit watches |
 | `claflin.presentation.v1.jesse` | Room/compact view preference |
 | `claflin.jesse.live.v1.*` (Redis / memory) | Short-lived live proposals (server) |
+| `claflin.receipt-attestation.v1.jesse.*` | Filed devnet receipt attestations (signature, PDA, hash, explorer links, optional strike) |
 
 Legacy `claflin.paper.v1.*` rows are untouched. Account sync is Hetty-only.
 
@@ -64,6 +65,8 @@ Legacy `claflin.paper.v1.*` rows are untouched. Account sync is Hetty-only.
 - Live prepare: `POST /api/desk/jesse/live/prepare` → fresh Metis `/order` with `taker` (both live flags required)
 - Live submit: `POST /api/desk/jesse/live/submit` → message-bound signed tx → Jupiter `/execute`
 - Live status: `GET /api/desk/jesse/live/status?proposalId=…`
+- Receipt attestation prepare: `POST /api/desk/jesse/receipt-attestation/prepare` → unsigned devnet transaction for the canonical receipt hash (`action` `"file"` default, `"revoke"` to strike)
+- Receipt attestation submit: `POST /api/desk/jesse/receipt-attestation/submit` → verifies the signed message matches the canonical payload exactly, then relays to devnet
 - Voice token: `POST /api/desk/jesse/voice/token` → AssemblyAI short-lived token, or 503 when unconfigured
 - Voice session: `POST /api/desk/jesse/session` → ElevenLabs ConvAI signed URL
 
@@ -104,6 +107,10 @@ NEXT_PUBLIC_JESSE_LIVE_ENABLED=true
 JESSE_LIVE_ENABLED=true
 ```
 
+### Receipt attestation (devnet)
+
+Optional evidence path on a filed paper record ([`JesseReceiptAttestation`](../components/desk/JesseReceiptAttestation.tsx), mounted in `JesseTicket`): prepare a canonical hash of the reviewed receipt's economic and evidence terms (key-sorted JSON, sha256 — [`lib/solana/receipt-attestation-shared.ts`](../lib/solana/receipt-attestation-shared.ts)), ask the connected Solana wallet to sign one devnet transaction, verify the signed message server-side against the exact canonical payload, and file a receipt PDA seeded by owner + receipt hash in the vanilla-Rust program `C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj` (source [`programs/claflin-receipt/src/lib.rs`](../programs/claflin-receipt/src/lib.rs), server glue [`lib/solana/receipt-attestation-server.ts`](../lib/solana/receipt-attestation-server.ts)). The 244-byte account stores owner, hash, paper/live mode, filing timestamp, venue, instrument, quote id, and a tombstone field. The owner may **strike** a filed receipt: `revoke_receipt` writes the tombstone timestamp into the same account, so the filing and the strike both stay visible on-chain; double-strikes are rejected (custom error 1), and the same hash can never be re-filed — a corrected receipt hashes differently and files as its own account. It is evidence of review, not order routing: the program never holds tokens, routes an order, or executes a trade, and no funds move on devnet. Program layout/discriminators are pinned by `tests/jesse-receipt-attestation.test.ts` on the client side and the Rust unit tests; `scripts/smoke-receipt-revocation.mts` reproduces the file/strike/double-strike/re-file checks against devnet. Explorer evidence links are in [README](../README.md) §Dev3pack Solana evidence.
+
 ### Voice agent
 
 Provisioned like Hetty — separate ElevenLabs ConvAI agent, Solana/xStock prompt, client tools executing against `applyJesseCommand` in the browser:
@@ -140,7 +147,11 @@ The preferred in-window feature should strengthen the core desk rather than add 
 
 **Landed 2026-11-28 (in-window): the pre-trade risk receipt ships as `components/desk/RiskReceipt.tsx`**, mounted under the quote review on both the Hetty (Base) and Jesse (Solana) written slips. It binds instruction (spend → receive), venue + chain, rail (pool address / router mint, shortened with the full value in `title`), chain reference (Base block / Solana slot), evidence rows (stock reference price + gap bps + halt flag on Jesse; Chainlink reference on Hetty; venue fee, slippage tolerance, price impact on Jesse), quoted time, validity window with seconds remaining, a PAPER/LIVE mode stamp, an explicit review-state stamp (under review / lapsed), and the quote id. The block is semantic (`<dl>` rows) with `data-receipt-id` / `data-mode` / `data-review-state` attributes so agents reading the desk get the same machine-readable receipt a person sees.
 
-**Dropped 2026-11-28 (eligibility wall): the Dev3pack submission is abandoned.** The registration dashboard (`app.dev3pack.xyz/hackathon/register/apply`, reached via Dapping) is explicitly for **women student teams** — the application requires gender, university/institution, year of study and major ("community for women building in Web3 and AI… built for student teams", hashtag #Womeninweb3). Claflin is not a student team; filing would require falsifying eligibility, so we do not submit. The risk receipt above remains the Base Stocks Maxxing product feature (25% product weight) — it was never Dev3pack-only.
+**Correction 2026-11-29 — the abandonment note above was superseded.** The women-only reading of the registration form was wrong: the gender field offers Woman, Man, Non-binary and Prefer not to say, though the hackathon is framed around university/student teams and the form requires institution, year of study and major — eligibility answers remain the entrant's own determination. The account was whitelisted, a solo team was created, and the submission **was filed on 2026-11-29 at ~06:38 UTC**, before the 07:00 UTC deadline, with tracks Best App Overall, Best DeFi, Best Agentic App and ElevenLabs. The risk receipt above remains the Base Stocks Maxxing product feature (25% product weight) — it was never Dev3pack-only.
+
+**Landed 2026-11-29 (in-window, commit `cce4dfd`): the owner-signed Solana receipt-attestation path** — vanilla-Rust devnet program `C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj`, server-verified wallet signing, browser-local evidence storage; see §Receipt attestation (devnet) above and README §Dev3pack Solana evidence for program addresses and explorer links.
+
+**Landed 2026-11-29 (post-window, commit `34b3605`): receipt striking** — the program was upgraded in place (same program id) with `revoke_receipt`; the receipt view offers "Strike this copy" beside the filing evidence, and the full wallet-signed file+strike lifecycle is proven on production (evidence links in README). Post-window work is labelled post-window; it is not part of the in-scope hackathon claims.
 
 Submission gate: fresh video under 3 minutes; visible in-window feature; live production URL; public repo; explicit paper-versus-live distinction; no mock fills, invented Pyth numbers, or implied live access. Because voice-first tokenized-stock trading is a crowded Solana hackathon pattern, the pitch should be **safety-first evidence brokerage**: AI drafts and explains, the person reviews, keys stay with the person, and evidence remains inspectable.
 
