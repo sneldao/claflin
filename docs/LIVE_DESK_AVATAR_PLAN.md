@@ -745,22 +745,56 @@ ticket?"; `hetty_talking_tape.mp4` = "Word of the trade: the tape. It is the
 record of what actually happened. Everything else is commentary."
 
 **Post 2 (2026-11-29, live):** Solana-focused Jesse shoutout on
-`@trustfallxyz` (status id `2127020326693528009`) — video
-`generated-media/jesse_talking.mp4` (928x1152, 4.7 s, lipsynced) + copy
-*"'You hold the keys. I write the receipt. Solana keeps it.' Every order at
-Jesse's desk ends in a receipt filed on @solana — yours to verify, yours to
-strike. What should a broker's receipt prove? A @dev3pack build — try it:
-claflin.trustfall.xyz/?desk=jesse&view=room"*. Tags @solana and @dev3pack
-(the hackathon's global account; @dev3pack_ve is the Venezuela chapter).
-Pipeline: portrait `generated-media/jesse_stylized.png` via
-`fal-ai/nano-banana-pro` (stylized Pixar-world Jesse — pinstripe vest,
-bakelite phone, brass banker's lamp, receipt-tape machine; consistent with
-the Hetty visual world), voice line via `fal-ai/elevenlabs/tts/eleven-v3`
-(Jesse voice `nPczCjzI2devNBz1zQrb`), lipsync via
-`fal-ai/sync-lipsync/v3/image-to-video`. AssemblyAI transcript of the audio:
-"You hold the keys, I write the receipt, Solana keeps it." — matches the
-quoted copy verbatim. The "yours to strike" line references the post-window
+`@trustfallxyz` — status id `2127030947740631319` — video
+`generated-media/jesse_tape_card.mp4` (960x540, 4.7 s, the archival
+tape-card treatment) + copy *"'You hold the keys. I write the receipt.
+Solana keeps it.' Every order at Jesse's desk ends in a receipt filed on
+@solana — yours to verify, yours to strike. What should a broker's receipt
+prove? A @dev3pack build — try it: claflin.trustfall.xyz/?desk=jesse&view=room"*.
+Tags @solana and @dev3pack (the hackathon's global account; @dev3pack_ve is
+the Venezuela chapter). AssemblyAI transcript of the audio: "You hold the
+keys, I write the receipt, Solana keeps it." — matches the quoted copy
+verbatim. The "yours to strike" line references the post-window
 receipt-revocation feature (commit `34b3605`).
+
+History of this post: the first version (status id `2127020326693528009`)
+shipped a Pixar-style generated Jesse — off-canon, since deleted and
+reposted in the archival treatment per the character canon below. The
+Pixar-generation pipeline produced `jesse_stylized.png` /
+`jesse_talking.mp4` — retired, non-canon, kept on disk only as a record of
+what not to do.
+
+**Character representation canon (2026-11-29, locked after the Pixar
+misfire).** The characters are the house's dead namesakes, represented by
+**real public-domain archival photographs** mounted as evidence — never
+modern animation. Pixar/cartoon/CGI-stylized characters are off-canon for
+this project: the ethos is the archival world of 1870–1930 Wall Street, and
+every asset must steep the audience in that period. Rules:
+
+1. *Source images*: public-domain archival photographs only, provenance
+   recorded (Commons file name). Hetty: `hetty-loc.jpg` (seated portrait).
+   Jesse: Ticker Magazine frontal portrait (`File:Jesse Livermore.png`,
+   PD) restored/upscaled via `fal-ai/nano-banana-pro/edit` — restoration of
+   a real photograph is honest; fabrication is not. The winfactory broker
+   card assets (`entries/claflin-broker-cards/project/*/assets/`) are the
+   source of truth.
+2. *Treatment*: framed portrait on the character's wall, serif italic
+   epithet caption, scrolling ticker tape — same composition as the foyer
+   cards. Reusable composer: `scripts/tape-card-compose.sh`.
+3. *Per-character canon*: Jesse — ink-green wall `#16211a`, epithet "the
+   Boy Plunger", tape "TIMING FIRST ·· STORY SECOND ·· 64⅜ 112½ 31¼".
+   Hetty — navy wall, epithet "the Witch of Wall Street", tape "DOWNSIDE
+   FIRST ·· CONVICTION SECOND ·· 12,400 8,150 41,600". Palette: ink
+   `#16211a`, paper `#e7dfc9`, brass `#c5ac78`, paper-ink `#27362b`; type
+   Fraunces + IBM Plex Mono (OFL).
+4. *Motion*: product cards keep faces still ("objects move, faces never
+   do" — winfactory locked direction). Social clips MAY lipsync the
+   archival portrait (`fal-ai/sync-lipsync/v3/image-to-video` passes
+   black-and-white historical figures even though photoreal modern faces
+   trip fal's filter) — established by the shipped Hetty punch clips and
+   the Jesse tape card.
+5. *Voice*: always the desk's own ElevenLabs voice; transcribe with
+   AssemblyAI before writing copy (unchanged).
 
 **Feedback loop (2026-11-28):** replies and quote-posts on desk tweets are
 product input — legitimate, specific feedback gets logged here and considered
