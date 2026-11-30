@@ -134,6 +134,19 @@ Still open before any live ticket:
 
 **Exit evidence:** authorized transactions reconcile to venue/chain evidence and actual balances. Paper or testnet success alone does not establish live readiness.
 
+## 4a. Standing instructions — design direction recorded (not scheduled)
+
+**Written 2026-11-30.** A standing instruction — a client-signed, explicitly bounded instruction enforced mechanically onchain while the client is away — is recorded as design direction: product meaning in [docs/PRODUCT.md](docs/PRODUCT.md) §standing-instructions, mechanism review (Reactive Network) in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §standing-instruction-enforcement. It answers a structural hole the house canon already names: tokenized stocks trade around the clock, the client does not, and every consequential step of the current loop requires the client present.
+
+Sequencing is strict and not negotiable:
+
+- **It follows §4.** Enforcement is execution; there is no protective exit on a position the desk cannot yet take. Nothing here reorders the live-trading release gates.
+- **It completes L2, never replaces L1.** It is the enforcement arm of the staged bounded-delegation authority tier — eligibility surfaces, per-desk release gates, and the voice-never-signs rule apply unchanged.
+- **The gating design question is custody**, not the reactive contract: enforcement can only act on assets the mechanism can reach. Mandate-scoped contract account versus bounded pre-authorization is unresolved and must be answered before any build, with the client-facing consequence ("what am I delegating?") in plain language.
+- **The trigger question is harder than it looks.** Reactive contracts subscribe to events, and weekend feed staleness is a non-event; the mechanism review in ARCHITECTURE names this as the hardest open problem.
+
+The Reactive Omni Buildathon (submissions close 2026-12-05) is the occasion this design was written down, not a commitment to enter; the live sprint remains Stocks Maxxing through 12 Dec. If a buildathon proof is ever attempted, it is a mechanism proof on a testnet (Base Sepolia is the only Lasna path relevant to the house) — a real Robinhood Chain standing instruction is a mainnet commitment, since Lasna has no Robinhood path. Neither is currently scheduled.
+
 ## 5. Add supporting depth and specialist desks
 
 Research, reviewed market letters, saved interests and explainable adaptation support trade discovery and understanding. They are not required reading before a direct instruction. Avoid a CMS, infinite news feed or autonomous thematic basket project ahead of reliable trading.

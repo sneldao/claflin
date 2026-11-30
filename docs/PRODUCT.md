@@ -21,6 +21,7 @@ The canonical product cutover was approved 2026-09-05 and the old onboarding/dir
 - **2026-09-23** — house presence grammar (voice-first Room, blank slip until intent, shared line foot); lean desk, one boundary per decision point (91ce5d6); "bringing the house to life" approved — the foundation stays, its tone does not.
 - **2026-09-24** — the foyer is the line: the first screen is a working dealer turret, not a description of voice trading.
 - **2026-10** — desk canon ratified as the source of desk product identity; surface-consistency rules ratified 2026-10-12.
+- **2026-11-30** — standing instructions recorded as design direction: the instruction that keeps its own hours.
 
 ### Governing decision and central idea
 
@@ -178,6 +179,27 @@ Authority is earned through a visible record — useful reasoning, reproducible 
 | Return | Review verified orders/positions, resume a pending intent, or place the next intended trade. | Fresh account data; no manufactured current holdings. |
 
 A transcript is supporting evidence, not a substitute for a structured paper instruction. Payment for a conversation is never evidence that a paper trade was recorded, and neither is evidence of a real-market order. A shared `?intent=` link prefills a draft on the recipient's desk; it does not copy a record, a position, or an approval.
+
+### Standing instructions — the instruction that keeps its own hours
+
+**Status:** design direction, written 2026-11-30. **Nothing in this section is built.** No contract, no flag, no surface exists. The mechanism review lives in [ARCHITECTURE](ARCHITECTURE.md) §standing-instruction-enforcement; sequencing lives in [ROADMAP](../ROADMAP.md). This section owns what the thing *means* as product.
+
+**The structural gap.** The primary loop is synchronous: express intent → quote → review → authorize → execute → verify. Every consequential step requires the client present and awake. But the house's own first principle is that tokenized stocks trade onchain around the clock while the exchange sleeps — spreads widen after hours, feeds quiet on weekends, and a token can move long before the underlying market reopens. The result is a hole in the product's shape: a client can file "get me out if the weekend feed goes stale" as a wish, but the condition will fire precisely when no client is present to authorize the exit. Today the desk can *discuss* protection and never *stand* it.
+
+**The concept.** A standing instruction is an instruction with a duration. The client authorizes it once, while awake, in explicit bounded terms — instrument, side, maximum size, trigger condition, expiry, revocation — and signs it with their own key in the usual on-screen ceremony. Thereafter enforcement is **mechanical**: an on-chain rule watches the named condition and, if it fires, executes exactly what the signed instruction says and nothing more. The house grammar already has the right shape for this — a brokerage has always distinguished the order you hand the clerk across the counter from the order you leave *on file* with the house.
+
+**What it is not.**
+
+- **Not the broker acting.** The AI drafts, explains, and reads back — the same as today. The signed instruction is the client's own words made durable; the mechanism that enforces it has no discretion, no model, no judgment. This is *more* conservative than the synchronous loop, not less: nothing autonomous is introduced, because nothing autonomous is given authority.
+- **Not a guarantee.** A protective exit instruction is an instruction, not a promise. Venue liquidity, oracle availability, chain liveness, and the instruction's own bounds decide what can actually happen when the trigger fires. The desk says so in plain language at filing time, and never describes a standing instruction as insurance.
+- **Not a custody change in disguise.** Enforcement can only act on assets the mechanism can reach. What that means for where assets sit is an open architectural question ([ARCHITECTURE](ARCHITECTURE.md) §standing-instruction-enforcement) — and whatever the answer, the client must be told what they are delegating, in plain terms, before filing.
+- **Not a relaxation of eligibility or review.** Restricted instruments keep their product-layer gates; a standing instruction in a restricted security is still activity in that security. Release gates in [RELEASE_VALIDATION](RELEASE_VALIDATION.md) apply unchanged.
+
+**The honesty rules that make it Claflin's.** Voice never signs — the mandate is signed once, on screen, while the client is present; the mechanism signs nothing, it merely invokes what was signed. Revocation is as easy as filing and always available while awake. Expiry is mandatory; no instruction is forever. Every enforcement produces verifiable chain evidence, which lands in the same ledger grammar as everything else the house files — the receipt is how the client learns what happened overnight, told truthfully, including when the answer is "the trigger fired and the exit could not complete."
+
+**Relationship to the authority model.** This is the enforcement completion of the staged **L2 — bounded delegation** tier in [Auth & access](#auth-and-access): L2 already contemplates the client signing a scoped policy once, with trades flowing within bounds. A standing instruction is that policy given a trigger and a mechanism. It never precedes L1 verification and never substitutes for it.
+
+**Sequence honesty.** A standing instruction is an execution capability. It cannot precede controlled live trading itself — there is no protective exit on a position the desk cannot yet take. It is recorded now because the design shapes what live execution should be *for*, not because it jumps the queue.
 
 ### The broker: presence before persona inventory
 
