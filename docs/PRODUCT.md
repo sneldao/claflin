@@ -21,7 +21,7 @@ The canonical product cutover was approved 2026-09-05 and the old onboarding/dir
 - **2026-09-23** — house presence grammar (voice-first Room, blank slip until intent, shared line foot); lean desk, one boundary per decision point (91ce5d6); "bringing the house to life" approved — the foundation stays, its tone does not.
 - **2026-09-24** — the foyer is the line: the first screen is a working dealer turret, not a description of voice trading.
 - **2026-10** — desk canon ratified as the source of desk product identity; surface-consistency rules ratified 2026-10-12.
-- **2026-11-30** — standing instructions recorded as design direction: the instruction that keeps its own hours.
+- **2026-11-30** — standing instructions recorded as design direction: the instruction that keeps its own hours, with dated positioning and competitive evidence; sequencing recorded as an open question in [ROADMAP](../ROADMAP.md) §4a.
 
 ### Governing decision and central idea
 
@@ -199,7 +199,37 @@ A transcript is supporting evidence, not a substitute for a structured paper ins
 
 **Relationship to the authority model.** This is the enforcement completion of the staged **L2 — bounded delegation** tier in [Auth & access](#auth-and-access): L2 already contemplates the client signing a scoped policy once, with trades flowing within bounds. A standing instruction is that policy given a trigger and a mechanism. It never precedes L1 verification and never substitutes for it.
 
-**Sequence honesty.** A standing instruction is an execution capability. It cannot precede controlled live trading itself — there is no protective exit on a position the desk cannot yet take. It is recorded now because the design shapes what live execution should be *for*, not because it jumps the queue.
+**Sequence honesty.** A standing instruction is an execution capability, recorded now because the design shapes what live execution should be *for*. Whether it must *follow* discretionary live trading or may instead be the safest first form of it is a genuinely open sequencing question — owned by [ROADMAP](../ROADMAP.md) §4a, informed by the competitive evidence below.
+
+**Positioning and competitive landscape — dated desk research, 2026-11-30.** Volumes, features and launch dates below are as-published on that date and decay quickly; recheck before relying on any single fact. This evidence informs direction; it is not part of the shipped product and claims nothing about what exists in the tree.
+
+The finding that organizes the field: the design combines five properties — **spot tokenized equities** (ownership, not leverage), **self-custodied enforcement**, **consumer voice/AI drafting**, **standing protective authority**, and **market-hours-native triggers** — and no observed competitor covers more than two of the five.
+
+| Category | Representatives | What they have today | What they lack |
+|---|---|---|---|
+| Custodial brokerages | Kraken Pro xStocks; Robinhood app + Cortex; Webull Vega | Trailing stops and take-profit on stock tokens (Kraken); full order types plus a conversational AI that executes user-initiated trades (Cortex, Gold-tier, rolled out Q1 2026); voice order entry (Webull) | Custody surrendered; enforcement is a black box; nothing verifiable onchain; Cortex executes user-initiated orders only — no standing authority; no plain-language bounded mandate |
+| Equity perps venues | trade.xyz (Hyperliquid), Ostium, Variational | Native stop-loss/take-profit; enormous 24/7 equity volume (trade.xyz crossed $100B cumulative by March 2026) | Synthetic leveraged positions for active traders — a different user. **Never frame against perps**; they are proof of demand for the exposure, not competition for the client |
+| Self-custody conditional orders | CoW Protocol Programmatic Order Framework; Gelato / Chainlink Automation underneath | The closest existing primitive: signed-once, mechanically enforced, non-custodial stop-losses executing on onchain conditions | Crypto-native pro infrastructure; no consumer surface, no voice/AI drafting, no market-hours semantics (crypto has no sessions), not wired to stock tokens |
+| AI execution assistants | HeyElsa, Bankr, Griffain, heyAura; Magnifi/Walnut on the TradFi side | Natural-language execution across chains; agent wallets; approval-based investing through linked brokerages | All synchronous ask-then-execute — precisely the structural hole the standing instruction answers; authority is broadly delegated rather than bounded; none touch equities-as-ownership |
+| Telegram trading bots | Banana Gun, Maestro, Trojan | Limit orders, trailing stops, DCA at huge retail volume (Banana Gun: ~8.5M lifetime trades) | Hot-key custody in a chat server; memecoin-sniping audience. Commercial proof that retail pays for conditional automation — nothing more |
+| Reactive Network ecosystem | Coinstancy, Lambda | Working reactive-contract integrations (portfolio rebalancing, hedging) | DeFi portfolio infrastructure; nothing consumer-facing, nothing in equities. Reactive's own Robinhood integration post names weekend feed-gap protection and agent exposure limits as desired use cases — unclaimed as of this review |
+
+**Differentiation, ranked by defensibility:**
+
+1. **Market-hours-native semantics — the genuinely unique asset.** The triggers are expressed in terms no crypto-native system understands and no TradFi system needs: feed staleness, session state, venue-versus-reference divergence, weekend exposure. The evidence layer for these triggers already exists — Tennie's desk computes the issuer/onchain/venue three-way tape and labels the gap today.
+2. **The bounded-mandate trust posture.** Signed once while awake, mechanically enforced, never exceeded, always revocable, verifiable onchain. Against custodial venues: no black box. Against AI assistants: the AI never gains authority — a feature users increasingly understand. Against bots: no keys in someone else's server.
+3. **Voice-drafted plain-language surface.** A conversation that produces a mandate readable in English — not a transcription layer over a trade ticket. A thin moat alone (Webull already ships voice order entry); defensible only in combination.
+4. **Evidence-first receipts.** Every enforcement produces chain evidence in the ledger grammar; no competitor treats verifiability as a product feature.
+
+**Honest weaknesses, same evidence:**
+
+- **Custody friction.** Kraken's trailing stop works on assets already sitting at Kraken — zero setup. Enforcement here requires assets the mechanism can reach (the custody question in [ARCHITECTURE](ARCHITECTURE.md) §standing-instruction-enforcement), and every step of deposit friction is a conversion leak the custodial competitor does not have.
+- **The mechanism is commoditizable.** CoW, Gelato, or another Reactive builder could ship a stock-token stop-loss; the moat is the relationship, the semantics, and ecosystem position — not the code.
+- **Robinhood is vertically integrating** toward exactly this user: Cortex conversational execution today, and they own the issuance. The durable segment is the self-custody client who explicitly does not want the walled garden — the same client Robinhood Chain's permissionless design is betting on.
+
+**Positioning rule that follows.** The product is the *protection layer for people who own tokenized stocks* — the desk that stands your order while you sleep. The frame is the custodial black box versus your own signed instruction, verifiable onchain. Never a trading tool, never leveraged exposure, never framed against perp venues or bots.
+
+**Timing pressure is real.** Tokenized equities grew from roughly $1B to somewhere in the $3–5B range during 2026 with 5–6.3M holders; Nasdaq's SEC-approved 23/5 trading launches 2026-12-06 and NYSE/DTCC tokenization programs are in motion. The market-hours gap is a temporary structural feature — years, not decades. Whoever owns the mental category "protection for tokenized stock holders" while the gap is widest keeps the relationship after it narrows.
 
 ### The broker: presence before persona inventory
 
