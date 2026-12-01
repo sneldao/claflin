@@ -825,6 +825,25 @@ canonical store until the `claflin-media` Hetzner bucket is provisioned
 aspirational, not implemented). Large videos stay out of the product repo;
 the media repo is the archive.
 
+**Post 4 (2026-12-01, live):** Halley's debut on `@trustfallxyz` — status
+id `2127769572321423460` — video `generated-media/halley_tape_card.mp4` +
+copy *"'I called a comet home. I can wait out a curve.' Halley priced
+annuities from burial records, then called the comet's return. His desk
+gives a token an observed opening — not a price it must follow. What should
+a launch open at?"* — desk link posted as a threaded reply (the reply modal
+worked this time, unlike post 1). Completes the four-character debut set.
+Pipeline firsts: a **painted portrait** lipsyncs cleanly (RMG Murray
+portrait, sepia-graded at input per the archival treatment — derivative
+`canon/halley/halley-sepia-crop.png`); AssemblyAI transcript verified
+verbatim. Durability fix: overnight /tmp purge took the composition fonts —
+Fraunces italic + IBM Plex Mono now live in the claflin-media repo `fonts/`
+and locally at `~/.claflin/fonts/`; `scripts/tape-card-compose.sh` updated
+accordingly. Engagement check before posting: posts 2-3 at 7-8 views each,
+no replies — fresh-account baseline, no feedback to log. Note: umbrella
+account also carries non-Claflin trustfall content (Clawdy posts) — the
+house-of-brands pattern working as designed; Claflin keeps its one-room
+cadence.
+
 **Feedback loop (2026-11-28):** replies and quote-posts on desk tweets are
 product input — legitimate, specific feedback gets logged here and considered
 for the roadmap (e.g. a requested feature that also serves the Base product

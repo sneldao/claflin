@@ -31,6 +31,7 @@ upload tooling exists (see docs/OPERATIONS.md "Media storage").
 | file | source | license | notes |
 |---|---|---|---|
 | `halley-rmg-bhc2734.jpg` | Commons `File:Edmond Halley, 1656-1742, Astronomer Royal RMG BHC2734.tiff` (Royal Museums Greenwich, Thomas Murray portrait), 2048px-scale master from the 4816×5870 TIFF | PD | PRIMARY. Pre-photography era — a painting is the period-correct treatment. Color original; grade to the house B&W/sepia treatment at compose time. |
+| `halley-sepia-crop.png` | Derivative of the RMG master (crop + sepia grade, ffmpeg colorchannelmixer, 2026-12-01) | PD underlying | LIPSYNC INPUT — validated: painted portraits animate cleanly when pre-graded. |
 
 ## Per-character tape-card canon
 

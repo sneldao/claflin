@@ -18,7 +18,7 @@ set -euo pipefail
 
 PORTRAIT="$1"; AUDIO="$2"; CAPTION="$3"; TAPE_TEXT="$4"; WALL="$5"; OUT="$6"
 
-FONT_DIR=/tmp/claflin-fonts
+FONT_DIR="$HOME/.claflin/fonts"
 WF_FONTS="$HOME/Dev/winfactory/entries/claflin-broker-cards/project/jesse/assets/fonts"
 if [ ! -f "$FONT_DIR/Fraunces-Italic-var.ttf" ] && [ -d "$WF_FONTS" ]; then
   mkdir -p "$FONT_DIR"
