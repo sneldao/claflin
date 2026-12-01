@@ -844,6 +844,17 @@ account also carries non-Claflin trustfall content (Clawdy posts) — the
 house-of-brands pattern working as designed; Claflin keeps its one-room
 cadence.
 
+**Post 5 (2026-12-01, live):** First desk-in-action clip — status id
+`2127799670583828540` — video `generated-media/jesse_desk_in_action.mp4`,
+desk link in threaded reply. New format: real product footage (cut from the
+Dev3pack capture, `artifacts/dev3pack/claflin-demo-nocaptions.mp4` 4.5-29.3s)
+with four separately-generated ElevenLabs narration beats placed at scene
+times (v1-v4 in generated-media/demo_v*.mp3) and Plex Mono captions burned
+at matching times. This is the "real product, not vibes" format — distinct
+from the tape-card lore format. Dev3pack results note: global top 10 and
+regional winners announced around Breakpoint London; no evidence Claflin
+placed in any track.
+
 **Feedback loop (2026-11-28):** replies and quote-posts on desk tweets are
 product input — legitimate, specific feedback gets logged here and considered
 for the roadmap (e.g. a requested feature that also serves the Base product
