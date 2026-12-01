@@ -855,6 +855,19 @@ from the tape-card lore format. Dev3pack results note: global top 10 and
 regional winners announced around Breakpoint London; no evidence Claflin
 placed in any track.
 
+**Reply pass 1 (2026-12-01, live):** First community-engagement round — four
+replies, per the framework's reply-habit rule. Style per owner direction:
+compliment specific to their build, collaboration/co-promotion hook, no
+secret-sauce probing. Targets: `@Carita_Emelie` (kwuo — fellow
+Solana+ElevenLabs voice build, offered boost), `@tobi_lay` (Argentina winner,
+cross-promotion offer), `@wicked_devss` (offline phone-call agentic payments,
+cross-posting offer), `@RWAWatchCN` (xStocks/Ondo executable-quote analysis —
+deepest niche alignment; offered our live on-chain vs stock-ref spread
+observations as input to their coverage). Follow-up: check for responses in
+tomorrow's engagement pass; `@RWAWatchCN` is the highest-value relationship
+if it responds. Browser lesson: status pages can render two articles — scope
+reply-button clicks to the first article via DOM.
+
 **Feedback loop (2026-11-28):** replies and quote-posts on desk tweets are
 product input — legitimate, specific feedback gets logged here and considered
 for the roadmap (e.g. a requested feature that also serves the Base product
