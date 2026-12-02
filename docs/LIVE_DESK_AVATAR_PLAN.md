@@ -855,6 +855,37 @@ from the tape-card lore format. Dev3pack results note: global top 10 and
 regional winners announced around Breakpoint London; no evidence Claflin
 placed in any track.
 
+**Posts 6-7 (2026-12-02, live):** Partner-strategy content, first round.
+Post 6 — status id `2128181151454076966` — the first *desk tape* observation:
+real spread data pulled from the production marks API during market hours
+(NVDAx/AAPLx/TSLAx vs Backed ref, three timestamps nine minutes apart,
+capturing a genuine AAPLx flip from −6.6bps discount to +16.3 premium and
+back). Rendered as an archival tape card (HTML screenshot pipeline,
+`generated-media/tape-card/tape-observation.html` — reusable franchise
+template). Tags `@xStocksFi`, asks "which one is the price?" Post 7 — the
+attestation thread, status id `2128181989140513170`, seven posts — tombstone
+design, invariants, the two solscan proofs, 234-line program source, tags
+`@solana` in post 1 only.
+
+**Browser automation lessons (costly, now documented):**
+1. X's thread composer paginates posts and behaves erratically under
+   automation — text silently lost. Do not use it. Reply-chaining works.
+2. NEVER target chain replies via `with_replies` ordering: it is not
+   chronological — high-engagement posts (the security monolith post) float
+   above newer ones. The entire first chain attempt misrooted onto the
+   security post; all six stray replies were deleted and rebuilt correctly.
+3. On any post page, ancestors render ABOVE the focused post — never use
+   first-article selectors. Target articles by exact status-id match against
+   the time-link href.
+4. Always verify the reply modal's context text contains the parent's words
+   before typing. This check caught the second near-miss before it posted.
+5. Deletion verification: the "This post was deleted" state does not render
+   immediately after confirm — verify by revisiting the URL later; a deleted
+   post shows a doesn't-exist error.
+6. The account guard caught a live wrong-account state (`@persidiandotcom`)
+   before composing — the user runs several trustfall-project accounts in
+   the same browser. Verify before EVERY publish, no exceptions.
+
 **Reply pass 1 (2026-12-01, live):** First community-engagement round — four
 replies, per the framework's reply-habit rule. Style per owner direction:
 compliment specific to their build, collaboration/co-promotion hook, no
@@ -992,7 +1023,7 @@ activity, and match it to the submission without taking our word for it.
 | 2026-11-28 | Adopt fal.ai for **offline** media only: social clips, Loom b-roll, late-joiner recap lipsync, coin art, 3D props | Pay-per-use with free queue time makes a few dollars of video go far, and build-in-public is 25% of the score; real-time WMA/photoreal stays post-submission so it cannot risk the hearing test |
 | 2026-11-28 | Ship the **pre-trade risk receipt** (`components/desk/RiskReceipt.tsx`) on both the Hetty and Jesse slips after the hearing test passed | Dual-use: satisfies the Dev3pack in-window feature requirement (note in `docs/DESKS.md`) and lifts the Base submission's product score (25% weight) under the safety-first evidence-brokerage pitch; binds quote + evidence + venue/rail + mode + timestamps + review state, machine-readable via `data-receipt-id`/`data-mode`/`data-review-state` |
 | 2026-11-28 | Launch venue stays **Feel.cash**, not Clanker/Stonks/Hydropump — re-confirmed after Clanker + Sento joined as partners (Nov 24) | Clanker's partner prizes ($1,750 stock meme + $1,750 programmable stock market) reward categories, not launch venues, and a Clanker coin is the pump.fun streamer-coin decay pattern with no holder flywheel; Feel.cash's stock-paired coin with cash creator fees + holder stock rewards is the native countermeasure, sits in the Meme & Community Economies track, and partner prizes stack with the track prize (Rules §8). Stonks Exchange's $25k bounty wants coins launched *on* Stonks — flag at submit time whether a Feel.cash launch also qualifies, but don't move the launch for it |
-| 2026-11-28 | **Dev3pack submission abandoned — ineligible, do not file.** Sprint focus is 100% Base Stocks Maxxing | Registration dashboard (`app.dev3pack.xyz/hackathon/register/apply`) requires gender + university + year of study: the event is for women student teams (#Womeninweb3). Filing would falsify eligibility. The pre-trade risk receipt shipped 2026-11-28 remains the Base product feature (25% weight), not a Dev3pack asset |
+| 2026-11-28 | ~~**Dev3pack submission abandoned — ineligible, do not file.** Sprint focus is 100% Base Stocks Maxxing~~ (struck — superseded by the 2026-11-29 correction row below) | ~~Registration dashboard (`app.dev3pack.xyz/hackathon/register/apply`) requires gender + university + year of study: the event is for women student teams (#Womeninweb3). Filing would falsify eligibility. The pre-trade risk receipt shipped 2026-11-28 remains the Base product feature (25% weight), not a Dev3pack asset~~ |
 | 2026-11-29 | **Correction: Dev3pack submission was filed** — the row above is superseded | The women-only reading was wrong (the form's gender field includes Man/Non-binary/Prefer not to say; the event is still student-framed, so eligibility answers remained the entrant's own determination). A solo team was created and the entry submitted ~06:38 UTC, before the 07:00 UTC deadline, on four tracks (Overall, DeFi, Agentic, ElevenLabs) with the risk receipt and the owner-signed Solana receipt-attestation program as the in-window features — see `docs/DESKS.md` §Dev3pack and README §Dev3pack Solana evidence. Receipt striking landed post-window and is labelled as such |
 
 ## Key references
