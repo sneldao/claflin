@@ -31,6 +31,7 @@ const manifest = {
     'POST /api/desk/share-card': 'Render a shareable 1:1 card for a filed paper record (fal, server-side). Body { symbol, side, input, output, recordedAt, recordId } → { imageUrl }. Rate-limited; 503 when FAL_KEY is unset.',
     'POST /api/desk/jesse/receipt-attestation/prepare': 'Build an unsigned Solana devnet receipt-attestation transaction for a canonical Jesse paper-receipt payload. The connected wallet still signs; the server never sees keys.',
     'POST /api/desk/jesse/receipt-attestation/submit': 'Verify that the signed transaction matches the reviewed receipt payload, then relay it to Solana devnet and return the signature/PDA.',
+    'GET /api/desk/jesse/coingecko-proof?instrumentId=sol:<mint>': 'CoinGecko token-vs-RWA proof for one allowlisted xStock: coin aggregate (Solana mint verified), RWA tokenized aggregate, and the top Solana pool. Attribution: Data by CoinGecko API.',
     'GET /api/desk/manifest': 'This document.',
   },
   broadcastWire: {

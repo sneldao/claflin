@@ -60,6 +60,9 @@ SKIP_PATTERNS=(
   # Rust dependency checksums are public lockfile integrity hashes, like the
   # already-exempt package/pnpm lockfiles.
   "programs/claflin-receipt/Cargo.lock"
+  # Same class as lib/solana/catalog.ts: the xStock mint allowlist keys are
+  # public Solana token mint addresses, not secrets.
+  "lib/coingecko/jesse-proof.ts"
 )
 
 # ─────────────────────────────────────────────

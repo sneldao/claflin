@@ -12,6 +12,7 @@ import { EducationTopicTrigger } from './EducationTopic';
 import { MarketEvidence } from '../solana/MarketEvidence';
 import { PreStocksEvidence } from '../solana/PreStocksEvidence';
 import { VenueDuplexEvidence } from '../solana/VenueDuplexEvidence';
+import { CoingeckoProofEvidence } from '../solana/CoingeckoProofEvidence';
 import dynamic from 'next/dynamic';
 import { WrittenSlip } from './WrittenSlip';
 import { ReceiptPortrait } from './ReceiptPortrait';
@@ -634,6 +635,7 @@ function EvidenceModule({
         compareDisabled={compareDisabled}
       />
       <VenueDuplexEvidence instrumentId={instrumentId} />
+      <CoingeckoProofEvidence instrumentId={instrumentId} />
       <PreStocksEvidence />
       <p className={evidence.evidenceCaveat}>
         {EVIDENCE_DISCLAIMER}

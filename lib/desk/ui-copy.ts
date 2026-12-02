@@ -99,6 +99,35 @@ export const PYTH_PRO_ABOUT =
 export const VENUE_DUPLEX_ABOUT =
   'Backed or Jupiter stock reference vs Jupiter venue USD for the same mint.';
 
+export const COINGECKO_PROOF_ABOUT =
+  'CoinGecko coin aggregate and RWA tokenized aggregate vs the top Solana pool for the same mint.';
+
+export const COINGECKO_PROOF_TITLE = 'Independent check';
+
+/** Fixed left-to-right tape order under the spread track. */
+export const COINGECKO_TAPE_LABELS = {
+  rwa: 'RWA aggregate',
+  token: 'Token',
+  venue: 'Solana venue',
+} as const;
+
+/** One plain-language verdict for the spread — direction words only, no judgment. */
+export function coingeckoVerdict(bps: string): string {
+  const n = Number(bps);
+  if (!Number.isFinite(n) || n === 0) return 'Solana venue reads in line with the RWA aggregate.';
+  const magnitude = bps.replace(/^-/, '');
+  return n > 0
+    ? `Solana venue reads ${magnitude} bps above the RWA aggregate.`
+    : `Solana venue reads ${magnitude} bps below the RWA aggregate.`;
+}
+
+/** Stale banner for a served-through-throttling proof — age first, cause second. */
+export function coingeckoStaleLine(observedAt: number, now = Date.now()): string {
+  const mins = Math.max(0, Math.round((now - observedAt) / 60_000));
+  const age = mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : `${Math.floor(mins / 60)} h ago`;
+  return `Last good reading ${age} — provider throttled, refreshing.`;
+}
+
 export const PRESTOCKS_ABOUT =
   'Issuer mark vs token — PreStocks only; not the xStock paper ticket.';
 

@@ -2,11 +2,11 @@
 
 **Claflin is the voice-first trading desk for global investors who want to trade tokenized US stocks onchain.**
 
-The product spans multiple desks, mandates, venues, and settlement rails. Implementation status below describes this checkout: the foyer resolves a visitor instruction into concrete offerings, then opens only desks eligible for the selected product/rail/venue combination. Hetty covers Coinbase Tokenized Stocks on Base; Jesse covers Backed xStocks on Solana; Tennie covers Robinhood Stock Tokens on Robinhood Chain (paper-only); Halley prices Meteora DBC launches on Solana — a new tracker/exposure token quoted in USDC or a badged xStock, paper-only with no live launch path. Base has an env-gated wallet-authorized execution path; Jesse has paper filing plus a dual-env-gated live settle path. `/night-desk` redirects to `/?desk=jesse&view=room`. It does not establish the status of other branches or deployments.
+The product spans multiple desks, mandates, venues, and settlement rails. Implementation status below describes this checkout: the foyer resolves a visitor instruction into concrete offerings, then opens only desks eligible for the selected product/rail/venue combination. Hetty covers Coinbase Tokenized Stocks on Base; Jesse covers Backed xStocks on Solana; Tennie covers Robinhood Stock Tokens on Robinhood Chain (paper-only); Halley prices Meteora DBC launches on Solana — a new tracker/exposure token quoted in USDC or a badged xStock, paper-first with live launch behind dual flags (devnet-verified, no mainnet mint yet). Base has an env-gated wallet-authorized execution path; Jesse has paper filing plus a dual-env-gated live settle path. `/night-desk` redirects to `/?desk=jesse&view=room`. It does not establish the status of other branches or deployments.
 
 **A voice-first trading product expressed as a Deco-futurist brokerage house — the office above the pit.** Clients give an instruction to a house that keeps a record. Voice, research, publications and personalization support that job.
 
-Claflin is the institution. A desk combines a broker, mandate, settlement rail, venue, and capability policy; these are curated relationships, not an open marketplace. The house does not ask visitors to prefer a chain: an instruction resolves to concrete offerings, similar exposures on different rails remain distinct, and only eligible desks can open each offering. Hetty currently covers Coinbase Tokenized Stocks on Base; Jesse covers Backed xStocks on Solana; Tennie covers Robinhood Stock Tokens on Robinhood Chain as a paper-only desk; Halley is the Meteora launch desk on Solana — a tracker-token launch estimate (DBC curve → DAMM v2 migration), paper-only; Jay remains planned.
+Claflin is the institution. A desk combines a broker, mandate, settlement rail, venue, and capability policy; these are curated relationships, not an open marketplace. The house does not ask visitors to prefer a chain: an instruction resolves to concrete offerings, similar exposures on different rails remain distinct, and only eligible desks can open each offering. Hetty currently covers Coinbase Tokenized Stocks on Base; Jesse covers Backed xStocks on Solana; Tennie covers Robinhood Stock Tokens on Robinhood Chain as a paper-only desk; Halley is the Meteora launch desk on Solana — a tracker-token launch estimate (DBC curve → DAMM v2 migration), seated paper-first with live launch behind dual flags (devnet-verified, no mainnet mint yet); Jay remains planned.
 
 ## Desk views and Stocklana team handoff
 
@@ -14,9 +14,9 @@ Claflin is the institution. A desk combines a broker, mandate, settlement rail, 
 
 **Engineers:** the Stocklana build brief is digested in [History](docs/HISTORY.md); [Desks](docs/DESKS.md) owns current Jesse capabilities and remaining Pyth/live-release limits. [Product](docs/PRODUCT.md) records Room/Compact as view choices over the same work.
 
-## Dev3pack Solana evidence
+## Dev3pack Solana evidence (closed 2026-12-02, did not place)
 
-This checkout is suitable for a transparent pre-existing-project submission. Before the hackathon window, Jesse already had the voice desk, real Jupiter/xStock estimates, browser-local paper records, and the gated live-settle path. During the window Claflin added the pre-trade risk receipt (commit `299ad14`) and the owner-signed Solana receipt-attestation path below.
+Dev3pack is over and the entry did not place; what follows is the built evidence, retained as product infrastructure. This checkout was a transparent pre-existing-project submission. Before the hackathon window, Jesse already had the voice desk, real Jupiter/xStock estimates, browser-local paper records, and the gated live-settle path. During the window Claflin added the pre-trade risk receipt (commit `299ad14`) and the owner-signed Solana receipt-attestation path below.
 
 - **Live demo:** [`https://claflin.trustfall.xyz/?desk=jesse&view=room`](https://claflin.trustfall.xyz/?desk=jesse&view=room)
 - **Solana program:** `C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj` on devnet — vanilla Rust (`solana-program`), source in `programs/claflin-receipt/src/lib.rs`

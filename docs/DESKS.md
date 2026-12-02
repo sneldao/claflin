@@ -129,7 +129,7 @@ Session mint: `POST /api/desk/jesse/session`. Call surface: [`JesseCall`](../com
 
 Jesse has a second carrier too: `JesseCallAssemblyAI` runs the same prompt and client tools on AssemblyAI's Voice Agent API (see `ASSEMBLYAI_VOICE_AGENT.md`; `?line=` per visit, `NEXT_PUBLIC_JESSE_VOICE` per deployment). On an unpinned visit, a carrier that cannot open the line hands the pending ring to the other once — establishment failures only, never mid-call or mic denial; a pinned `?line=` never swaps.
 
-### Dev3pack candidate note — assessed 2026-11-28
+### Dev3pack — closed 2026-12-02, did not place (assessed 2026-11-28)
 
 Time-boxed submission context only; this is not a product-status change. Event facts verified from the Dev3pack dashboard/email on 2026-11-28: submissions close **29 Nov 2026, 07:00 UTC**; required assets are a public repository, a live URL, and a demo video of **3 minutes maximum**; open source is mandatory; prior work is allowed when the project is Solana-related and **at least one feature is added during the hackathon**; partner tracks should only be claimed when the sponsor technology is actually used. Relevant prize context: the main Solana award is a **$5,000 prize split**, Best DeFi is **$250**, and the ElevenLabs award is credit/perk value rather than cash.
 
@@ -153,12 +153,18 @@ The preferred in-window feature should strengthen the core desk rather than add 
 
 **Landed 2026-11-29 (post-window, commit `34b3605`): receipt striking** — the program was upgraded in place (same program id) with `revoke_receipt`; the receipt view offers "Strike this copy" beside the filing evidence, and the full wallet-signed file+strike lifecycle is proven on production (evidence links in README). Post-window work is labelled post-window; it is not part of the in-scope hackathon claims.
 
+**Outcome 2026-12-02 — closed, did not place.** The in-window work (risk receipt, receipt attestation) remains as current product infrastructure; the contest section above is record, not direction. Current focus is Stocks Maxxing (closes 12 Dec) with the Long Tail gate on 8 Dec — see [ROADMAP](../ROADMAP.md).
+
 Submission gate: fresh video under 3 minutes; visible in-window feature; live production URL; public repo; explicit paper-versus-live distinction; no mock fills, invented Pyth numbers, or implied live access. Because voice-first tokenized-stock trading is a crowded Solana hackathon pattern, the pitch should be **safety-first evidence brokerage**: AI drafts and explains, the person reviews, keys stay with the person, and evidence remains inspectable.
+
+### Long Tail — active pursuit 2026-12-02 (Solana focus; assessed 2026-12-02)
+
+Active Solana sprint; entry not yet submitted. Product change is authorized **only** for the Jesse evidence rail behind existing seams — no new surfaces. The Solana × CoinGecko hackathon (1–15 Dec) requires CoinGecko data core to the product. The recorded primary scope is a **CoinGecko evidence rail behind this desk's existing seams** — xStock token marks versus underlying equity reference with explicit staleness, feeding the evidence panel, risk-receipt evidence rows, and gap strip, with the required `Data by Coingecko API` attribution. It is a candidate precisely because it closes the standing gap named in Known limits below (Pyth Pro entitlement-dependent compare; venue duplex is free evidence, not an exchange print) — house infrastructure whether or not the contest is entered. Full facts, the Solana-first sequencing over Stocks Maxxing, declined alternatives (Halley surveillance), and the 8 Dec ship gate live in [ROADMAP](../ROADMAP.md) §Active opportunity. Authorization: build the rail behind the existing comparison/evidence seams only. The CoinGecko pre-flight is mandatory before any screen shows the data — `Data by CoinGecko API` attribution on every surface showing it, provider key in server env only (never `NEXT_PUBLIC_`, never in the client bundle), verified before ship.
 
 ### Known limits
 
 - Venue-duplex-derived marks feed the same tape/wire/take/gap-strip as the evidence panel (adapter in `lib/trading/adapters/jupiter-marks.ts`)
-- Pyth numerical compare needs the Lazer daemon writing the snapshot file (`PYTH_PRO_API_KEY`) — without snapshots the panel stays honest-unavailable
+- Pyth numerical compare needs the Lazer daemon writing the snapshot file (`PYTH_PRO_API_KEY`) — without snapshots the panel stays honest-unavailable. Status 2026-12-02: the 2026-09-21 All Access entitlement below is trial-scoped and treated as lapsed; no standing production entitlement is recorded in-repo, so the cold/unavailable panel is the expected standing state until a live entitlement plus a running daemon rewrite the snapshot file (liveness check: snapshot-file mtime, or `GET /api/desk/jesse/comparison` returning data vs `unavailable`)
 - Venue duplex is free evidence, not Pyth Pro quality or an exchange print
 - PreStocks is evidence-only — not filed as xStock paper
 - Live settle requires both flags; instruction-allowlist / wallet challenge auth from the full R2 plan are not yet complete
@@ -221,7 +227,7 @@ Conclusion: token feeds price **USD per raw token** → `tokenUnitBasis = 'usd-p
 
 ### Access / entitlement status
 
-- Trial key entitled **All Access** (excl. 24/7 Pyth Indices) through end of trial (Marc Tillement / Pyth, 2026-09-21).
+- Trial key entitled **All Access** (excl. 24/7 Pyth Indices) through end of trial (Marc Tillement / Pyth, 2026-09-21). **Status 2026-12-02: treated as lapsed** — no standing production entitlement is recorded in-repo; the comparison route serves honest-`unavailable` until a live entitlement plus a running daemon rewrite the snapshot file.
 - Daemon: `scripts/jesse-pyth-feed.ts` merges Lazer rows in memory and atomically flushes a host-local snapshot file (`/opt/claflin/state/pyth-snapshots.json`, override `PYTH_SNAPSHOT_FILE`) every 8s; the comparison route reads the file. No Redis in this path — it was moved off Upstash after per-row writes exhausted the shared free-tier request quota. Env: `PYTH_PRO_API_KEY` only.
 - Key is server-side only; never shipped to the browser.
 - Public credit: evidence panel links Pyth Pro with Stocklana thanks.
@@ -385,4 +391,4 @@ Tapping a preset inks the choice as caller-owned; a custom figure in Fine-tune r
 
 **Hetty — Base desk.** The first desk: Base trade rail, account sync, and the legacy desk documents Jesse deliberately does not load. Live-avatar/session work for the seated desks is planned separately in [docs/LIVE_DESK_AVATAR_PLAN.md](LIVE_DESK_AVATAR_PLAN.md); house context in [docs/README.md](README.md) and [docs/ARCHITECTURE.md](ARCHITECTURE.md).
 
-**Tennie — Robinhood Chain desk.** Third desk, marks-first on Robinhood Chain's keyless `/rhj` asset/price APIs plus onchain Chainlink feeds. Paper-only; eligibility is covered in [docs/PRODUCT.md](PRODUCT.md) (eligibility section). Her tape is the sharpest form of the house's around-the-clock fact — stock tokens trade while the underlying exchange sleeps — and Robinhood Chain is a Reactive Network mainnet origin+destination, the mechanism class reviewed for the standing-instruction design direction ([docs/PRODUCT.md](PRODUCT.md) §standing-instructions). That design is venue-independent and unbuilt; if it is ever built, its first home follows whichever desk ships controlled live execution, not this pointer.
+**Tennie — Robinhood Chain desk.** Third desk, marks-first on Robinhood Chain's keyless `/rhj` asset/price APIs plus onchain Chainlink feeds. Paper-only; eligibility is covered in [docs/PRODUCT.md](PRODUCT.md) (eligibility section). Her tape is the sharpest form of the house's around-the-clock fact — stock tokens trade while the underlying exchange sleeps — and Robinhood Chain is a Reactive Network mainnet origin+destination, the mechanism class reviewed for the standing-instruction design direction ([docs/PRODUCT.md](PRODUCT.md) §standing-instructions). That design is EVM-venue-scoped (Reactive origins/destinations; **no Solana path exists in the reviewed mechanism** — see [ARCHITECTURE](ARCHITECTURE.md) §standing-instruction-enforcement) and unbuilt; if it is ever built, its first home follows whichever desk ships controlled live execution, not this pointer.

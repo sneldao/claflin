@@ -13,7 +13,7 @@ The house's current product surface, architecture, and operations are documented
 | Stocklana (Jesse/Solana) | 2026-09-25, 16:00 ET | Jesse desk shipped; submission pack completed |
 | AssemblyAI Voice Agent Hackathon | 2026-09-30, 15:00 UTC | Submission pack completed; protocol-level safety patterns landed |
 | Crypto World's Fair | 2026-10-12, 11:59pm PT | One submission, three tracks (Solana + Base + Robinhood Chain); Tennie and Halley built |
-| Dev3pack Solana Global Hackathon | 2026-11-29, 07:00 UTC | Submitted ~06:38 UTC (four tracks: Overall, DeFi, Agentic, ElevenLabs); in-window: risk receipt + owner-signed receipt attestation on a vanilla-Rust devnet program; post-window: receipt striking + production wallet-signed proof; outcome pending |
+| Dev3pack Solana Global Hackathon | 2026-11-29, 07:00 UTC | Submitted ~06:38 UTC (four tracks: Overall, DeFi, Agentic, ElevenLabs); in-window: risk receipt + owner-signed receipt attestation on a vanilla-Rust devnet program; post-window: receipt striking + production wallet-signed proof; **closed 2026-12-02, did not place** |
 | Critical evaluation | ~October 2026 | One-time wedge-vs-vision critique; strategy findings below |
 | Streaming payments (Superfluid + WDK) | removed pre-x402 | Deleted as dead code; replaced by per-call x402 settlement |
 
