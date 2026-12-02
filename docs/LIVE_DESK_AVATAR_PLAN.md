@@ -7,11 +7,7 @@
 > the agent's room, a live agent audio track exists). Still unproven: the
 > republish into our room and a listener hearing it — that needs LiveKit
 > credentials and two browsers.
-> **2026-11-28:** `LIVEKIT_URL / LIVEKIT_API_KEY / LIVEKIT_API_SECRET` are not
-> set in the local env (and must be added to the `ecosystem.config.js`
-> whitelist for Hetzner). Provisioning them and passing the two-browser
-> hearing test is the sprint's only critical path; Phases 0, C and D have not
-> started.
+> **2026-12-02:** hearing test **passed 2026-11-28** (two browsers, host republish → observer hears; production flip done — see the hearing-test log below). `LIVEKIT_*` live in `/opt/claflin/.env.hetzner` + Vercel prod config. The critical path is now Phases 0 (coin), C (marathon, build-in-public) and D (traction); Ship ($50) upgrade still required before the marathon.
 > This doc tracks the experiment; checkboxes are the source of truth for
 > progress.
 > Phases A–D here are sprint-local to this experiment (unrelated to the
@@ -714,6 +710,32 @@ token's purpose; clips beat static.
    prompts, seeds and model IDs are logged per asset so anything can be
    regenerated or defended to a judge.
 
+**Visual-first publishing gate (2026-12-02, owner-directed — HARD RULE):**
+rules alone failed once already — the 2026-12-02 attestation thread shipped
+text-only despite the framework. The gate is therefore structural, not
+aspirational:
+
+*No post is composed without a media artifact attached.* Before any publish,
+all five checks must pass:
+1. Media attached (image or video — video preferred; X 2026 algo: video > image)
+2. Motion from the first frame if video — no static opens, no fade-in-from-black
+3. A hook in the first second — a number, a face, or a spoken line
+4. Captions burned in if any voice (most watch muted)
+5. House palette/type — archival world, Fraunces + Plex Mono, no exceptions
+
+A text-only post is a deliberate deviation the owner approves in writing,
+per post — never a default. Threads are not exempt: the first post carries
+media at minimum.
+
+**Template library (the reason discipline is cheap):** every recurring
+content type has a motion template built once, so each post costs minutes:
+| Format | Template | Status |
+|---|---|---|
+| Character tape-cards | `scripts/tape-card-compose.sh` | proven (posts 2-4) |
+| Desk-in-action demos | narrated screen capture (post 5 method) | proven |
+| Tape observations (data posts) | `scripts/tape-observation-compose.sh` | built 2026-12-02 |
+| Technical/evidence content | document-sequence style — NOT YET BUILT | next template |
+
 **Variation — a rotating format calendar, tied to sprint milestones:**
 demo clips (desk working) · "word of the trade" explainers (we already have
 `share_desk_note` / `explain_concept` copy) · market-reaction clips from live
@@ -1025,6 +1047,7 @@ activity, and match it to the submission without taking our word for it.
 | 2026-11-28 | Launch venue stays **Feel.cash**, not Clanker/Stonks/Hydropump — re-confirmed after Clanker + Sento joined as partners (Nov 24) | Clanker's partner prizes ($1,750 stock meme + $1,750 programmable stock market) reward categories, not launch venues, and a Clanker coin is the pump.fun streamer-coin decay pattern with no holder flywheel; Feel.cash's stock-paired coin with cash creator fees + holder stock rewards is the native countermeasure, sits in the Meme & Community Economies track, and partner prizes stack with the track prize (Rules §8). Stonks Exchange's $25k bounty wants coins launched *on* Stonks — flag at submit time whether a Feel.cash launch also qualifies, but don't move the launch for it |
 | 2026-11-28 | ~~**Dev3pack submission abandoned — ineligible, do not file.** Sprint focus is 100% Base Stocks Maxxing~~ (struck — superseded by the 2026-11-29 correction row below) | ~~Registration dashboard (`app.dev3pack.xyz/hackathon/register/apply`) requires gender + university + year of study: the event is for women student teams (#Womeninweb3). Filing would falsify eligibility. The pre-trade risk receipt shipped 2026-11-28 remains the Base product feature (25% weight), not a Dev3pack asset~~ |
 | 2026-11-29 | **Correction: Dev3pack submission was filed** — the row above is superseded | The women-only reading was wrong (the form's gender field includes Man/Non-binary/Prefer not to say; the event is still student-framed, so eligibility answers remained the entrant's own determination). A solo team was created and the entry submitted ~06:38 UTC, before the 07:00 UTC deadline, on four tracks (Overall, DeFi, Agentic, ElevenLabs) with the risk receipt and the owner-signed Solana receipt-attestation program as the in-window features — see `docs/DESKS.md` §Dev3pack and README §Dev3pack Solana evidence. Receipt striking landed post-window and is labelled as such |
+| 2026-12-02 | **Dev3pack closed — did not place.** Contest record only | In-window work (risk receipt, receipt attestation) stays as product infrastructure. Sprint focus is 100% Stocks Maxxing (closes 12 Dec); Long Tail entry gated on 8 Dec per ROADMAP §Candidate opportunity |
 
 ## Key references
 
