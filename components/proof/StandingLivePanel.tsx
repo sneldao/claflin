@@ -134,7 +134,7 @@ export function StandingLivePanel() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/standing-instruction', { cache: 'no-store' });
+      const response = await fetch('/standing-instruction/state', { cache: 'no-store' });
       if (!response.ok) throw new Error('unavailable');
       const body = await response.json() as StandingLiveResponse;
       setData(body);
