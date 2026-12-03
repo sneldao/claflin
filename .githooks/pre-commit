@@ -46,6 +46,11 @@ SKIP_PATTERNS=(
   "scripts/halley-devnet-launch.ts"
   # Same class: public mainnet/devnet USDC mints in the preset publish script.
   "scripts/halley-publish-presets.ts"
+  # Standing-instruction proof evidence cites public transaction hashes and
+  # commit-pinned repository URLs that judges must copy. They are identifiers,
+  # not keys; keep the exemption narrow rather than exempting the app surface.
+  "lib/proof/standing-instruction.ts"
+  "spikes/reactive-standing-instruction/SUBMISSION.md"
   # The prove-it drawer's receipts — public repository deep-links and the
   # published devnet tx signature already recorded in DESKS.md.
   # Kept in its own module so HouseFoyer (which carries the auth/wallet chip)

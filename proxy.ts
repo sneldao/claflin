@@ -65,6 +65,7 @@ export function proxy(request: NextRequest) {
     '/api/paper',
     '/api/funnel',
     '/api/eligibility',
+    '/api/standing-instruction',
     '/api/identity',
     '/api/webhooks/elevenlabs',
   ].some(path => route === path || route.startsWith(`${path}/`));

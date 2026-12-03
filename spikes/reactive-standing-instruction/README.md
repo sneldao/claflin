@@ -31,7 +31,7 @@ expiry, a beneficiary, and a client withdrawal path that is always open.
 | Reactive contract, staleness mandate | Lasna | `0x05C004366fc15a7D258D5d98c27cef2ea1F77c3D` |
 | Mandate vault, staleness mandate | Base Sepolia | `0x35F5af85D1A6a457e280fF231c0a7535a8d84B40` |
 
-Explorers: [Lasna](https://lasna.reactscan.net/), [Base Sepolia](https://sepolia.basescan.org/).
+Explorers: [Lasna](https://lasna.reactscan.net/), [Base Sepolia](https://sepolia.basescan.org/). The Claflin app carries the judge-facing evidence surface at `/standing-instruction` — static measured evidence plus read-only public testnet contract state. It is not a mandate-filing product surface.
 
 ## Results
 
@@ -128,4 +128,6 @@ git submodule update --init --recursive \
   spikes/reactive-standing-instruction/lib/reactive-lib-omni
 ```
 
-`deployments.json` records the addresses from this run.
+`deployments.json` records the addresses from this run. [SUBMISSION.md](SUBMISSION.md)
+preserves the public submission copy, judge checklist, and social/YouTube drafts without
+weakening the testnet-only scope.

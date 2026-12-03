@@ -182,7 +182,7 @@ A transcript is supporting evidence, not a substitute for a structured paper ins
 
 ### Standing instructions — the instruction that keeps its own hours
 
-**Status:** design direction, written 2026-11-30. **Nothing in this section is built.** No contract, no flag, no surface exists. The mechanism review lives in [ARCHITECTURE](ARCHITECTURE.md) §standing-instruction-enforcement; sequencing lives in [ROADMAP](../ROADMAP.md). This section owns what the thing *means* as product.
+**Status:** design direction, written 2026-11-30; testnet mechanism proof added 2026-12-03. **No product execution capability is built.** No custody decision, live filing path, or sequencing decision exists. The measured mechanism review lives in [ARCHITECTURE](ARCHITECTURE.md) §standing-instruction-enforcement; the proof evidence and clearly-labelled product-design preview live at `/standing-instruction`; sequencing lives in [ROADMAP](../ROADMAP.md). This section owns what the thing *means* as product.
 
 **The structural gap.** The primary loop is synchronous: express intent → quote → review → authorize → execute → verify. Every consequential step requires the client present and awake. But the house's own first principle is that tokenized stocks trade onchain around the clock while the exchange sleeps — spreads widen after hours, feeds quiet on weekends, and a token can move long before the underlying market reopens. The result is a hole in the product's shape: a client can file "get me out if the weekend feed goes stale" as a wish, but the condition will fire precisely when no client is present to authorize the exit. Today the desk can *discuss* protection and never *stand* it.
 
