@@ -109,10 +109,13 @@ The live threshold run: origin tx `0xe2bd7085…` at block 66871973, callback tx
 
 ## Reproduce
 
-The Foundry dependencies are pinned as git submodules. From a fresh clone:
+The Foundry dependencies are pinned as git submodules. The submitted revision is
+the `reactive-omni-2026` branch; its tip commit (`2fc7036`, see
+[the full submitted SHA](SUBMISSION.md#canonical-links)) is the normative
+evidence reference. Judges should reproduce from a fresh clone of that branch:
 
 ```bash
-git clone --recurse-submodules https://github.com/sneldao/claflin.git
+git clone --branch reactive-omni-2026 --recurse-submodules https://github.com/sneldao/claflin.git
 cd claflin/spikes/reactive-standing-instruction
 forge test                      # 10 local tests, no network
 PK=... bash script/deploy.sh    # deploy to Lasna + Base Sepolia
@@ -120,7 +123,8 @@ PK=... bash script/run-spike.sh # threshold case + latency + economics
 PK=... bash script/run-stale.sh # silence case (waits ~5 min)
 ```
 
-In an existing clone, fetch the pinned dependencies first:
+In an existing clone already checked out at the submitted revision, fetch the
+pinned dependencies first:
 
 ```bash
 git submodule update --init --recursive \

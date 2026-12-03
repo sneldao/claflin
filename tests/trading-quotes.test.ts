@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createQuoteService, type QuoteSnapshot } from '../lib/trading/quotes';
-import { parseIntent, parseAmount } from '../lib/trading/domain';
+import { parseIntent, parseAmount, PAPER_ASSUMPTIONS } from '../lib/trading/domain';
 import { getDeskInstrument, DESK_INSTRUMENTS } from '../lib/trading/catalog';
 
 const now = Date.UTC(2026, 8, 5, 12);
@@ -47,6 +47,7 @@ describe('quote estimates, not executions', () => {
     assert.equal(result.kind, 'estimate');
     assert.equal(result.mode, 'paper');
     assert.equal(result.liveExecutionEnabled, false);
+    assert.equal(result.assumptions, PAPER_ASSUMPTIONS);
     assert.equal(result.amountInRaw, '100000000');
     assert.equal(result.amountOutRaw, '43369593');
     assert.equal(result.outputAmount, '0.43369593');

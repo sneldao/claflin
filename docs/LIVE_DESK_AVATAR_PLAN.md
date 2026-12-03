@@ -8,6 +8,7 @@
 > republish into our room and a listener hearing it — that needs LiveKit
 > credentials and two browsers.
 > **2026-12-02:** hearing test **passed 2026-11-28** (two browsers, host republish → observer hears; production flip done — see the hearing-test log below). `LIVEKIT_*` live in `/opt/claflin/.env.hetzner` + Vercel prod config. The critical path is now Phases 0 (coin), C (marathon, build-in-public) and D (traction); Ship ($50) upgrade still required before the marathon.
+> **3 Dec sequencing:** Long Tail has the first ship decision on 8 Dec; Stocks Maxxing resumes only if there is time before 12 Dec. For a no-spend rehearsal, open Hetty's ticket, request a paper sell estimate, and read back the venue, size, timestamp and simulation label. Use the Reactive proof only to explain what bounded authority *would* add. For Phase D, retain a Base mainnet transaction link, UTC date and qualifying action per actual participant action; deduplicate hashes and keep paper filings, operator tests, views and Reactive callbacks out of the traction count. The rehearsal is product evidence, not traction. No change to the coin or marathon gates.
 > This doc tracks the experiment; checkboxes are the source of truth for
 > progress.
 > Phases A–D here are sprint-local to this experiment (unrelated to the
@@ -1048,6 +1049,7 @@ activity, and match it to the submission without taking our word for it.
 | 2026-11-28 | ~~**Dev3pack submission abandoned — ineligible, do not file.** Sprint focus is 100% Base Stocks Maxxing~~ (struck — superseded by the 2026-11-29 correction row below) | ~~Registration dashboard (`app.dev3pack.xyz/hackathon/register/apply`) requires gender + university + year of study: the event is for women student teams (#Womeninweb3). Filing would falsify eligibility. The pre-trade risk receipt shipped 2026-11-28 remains the Base product feature (25% weight), not a Dev3pack asset~~ |
 | 2026-11-29 | **Correction: Dev3pack submission was filed** — the row above is superseded | The women-only reading was wrong (the form's gender field includes Man/Non-binary/Prefer not to say; the event is still student-framed, so eligibility answers remained the entrant's own determination). A solo team was created and the entry submitted ~06:38 UTC, before the 07:00 UTC deadline, on four tracks (Overall, DeFi, Agentic, ElevenLabs) with the risk receipt and the owner-signed Solana receipt-attestation program as the in-window features — see `docs/DESKS.md` §Dev3pack and README §Dev3pack Solana evidence. Receipt striking landed post-window and is labelled as such |
 | 2026-12-02 | **Dev3pack closed — did not place.** Contest record only | In-window work (risk receipt, receipt attestation) stays as product infrastructure. Sprint focus is 100% Stocks Maxxing (closes 12 Dec); Long Tail entry gated on 8 Dec per ROADMAP §Candidate opportunity |
+| 2026-12-03 | Long Tail takes priority; this supersedes the 2 Dec focus note | Follow the [December handoffs](../ROADMAP.md#december-evidence-and-handoffs). Hetty remains the Base distribution experiment, not a second submission of the Reactive contracts. |
 
 ## Key references
 

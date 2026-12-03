@@ -1,10 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import {
-  coingeckoProofReasonSentence,
-  type CoingeckoProof,
-} from '@/lib/coingecko/jesse-proof';
+import type { CoingeckoProof } from '@/lib/coingecko/jesse-proof';
+import { coingeckoProofReasonSentence } from '@/lib/coingecko/proof-reasons';
 import { SOLANA_INSTRUMENTS } from '@/lib/solana/catalog';
 import {
   COINGECKO_PROOF_ABOUT,
