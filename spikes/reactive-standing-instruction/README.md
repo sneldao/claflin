@@ -1,13 +1,21 @@
-# Spike 2 — standing instruction on Reactive (Lasna + Base Sepolia)
+# Standing Instruction — a bounded mandate enforced on Reactive
 
 **Run 2026-12-03. Testnet only. Nothing here is a product, a live capability, or a
-decision about sequencing.** It is the second of the two gating spikes recorded in
-[ROADMAP §4a](../../ROADMAP.md): the mechanism proof, not the liquidity proof.
+decision about sequencing.** It is a mechanism proof for a standing instruction: an
+order the client signs once, in bounded terms, that a reactive contract enforces
+mechanically while the client is away.
 
-The question this spike was built to answer, in the design note's own words, was
-whether a reactive contract can watch a condition and act on it while the client is
-away — and what that costs. The 2026-11-30 review answered from documentation only.
-This run answers from a deployed mechanism.
+It was built for the Reactive Omni Buildathon, *Set It and Forget It* track, as the
+second of the two gating spikes recorded in [ROADMAP §4a](../../ROADMAP.md). The
+roadmap is prior design context; the contracts, tests, scripts, deployments, and
+measurements in this directory are the buildathon entry. The point is not another
+stop-loss: it is the **bounded mandate** — one direction, a size cap, an expiry,
+always-open client withdrawal — plus the answer to the part most stop-losses skip,
+what happens when the feed goes quiet.
+
+The question was whether a reactive contract can watch a condition and act on it
+while the client is away — and what that costs. This run answers from a deployed
+mechanism, not from documentation.
 
 ## What was actually run
 
@@ -101,13 +109,23 @@ The live threshold run: origin tx `0xe2bd7085…` at block 66871973, callback tx
 
 ## Reproduce
 
+The Foundry dependencies are pinned as git submodules. From a fresh clone:
+
 ```bash
-cd spikes/reactive-standing-instruction
+git clone --recurse-submodules https://github.com/sneldao/claflin.git
+cd claflin/spikes/reactive-standing-instruction
 forge test                      # 10 local tests, no network
 PK=... bash script/deploy.sh    # deploy to Lasna + Base Sepolia
 PK=... bash script/run-spike.sh # threshold case + latency + economics
 PK=... bash script/run-stale.sh # silence case (waits ~5 min)
 ```
 
-`deployments.json` records the addresses from this run. `lib/` is vendored
-(`reactive-lib-omni`, `forge-std`) and ignored by git.
+In an existing clone, fetch the pinned dependencies first:
+
+```bash
+git submodule update --init --recursive \
+  spikes/reactive-standing-instruction/lib/forge-std \
+  spikes/reactive-standing-instruction/lib/reactive-lib-omni
+```
+
+`deployments.json` records the addresses from this run.

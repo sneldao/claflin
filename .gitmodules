@@ -1,0 +1,6 @@
+[submodule "spikes/reactive-standing-instruction/lib/forge-std"]
+	path = spikes/reactive-standing-instruction/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std.git
+[submodule "spikes/reactive-standing-instruction/lib/reactive-lib-omni"]
+	path = spikes/reactive-standing-instruction/lib/reactive-lib-omni
+	url = https://github.com/Reactive-Network/reactive-lib-omni.git
