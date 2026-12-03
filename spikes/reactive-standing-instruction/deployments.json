@@ -1,0 +1,13 @@
+{
+  "network": "testnet only",
+  "reactive_chain": 5318007,
+  "origin_chain": 84532,
+  "venue": "0xd137e4892FA148115fEcCf6d12fD7fe4a8e2CBB9",
+  "stock": "0xA17d768c576f13c2072c393EED1B7238aa8d5d71",
+  "reactive": "0x0b7EdB1054217959551247D62b84636154eB6282",
+  "vault": "0xDa883f99D8085152117f4e05F19C823c6C932152",
+  "floor": "90000000000000000000",
+  "max_exit": "1000000000000000000",
+  "divergence_bps": 500,
+  "stale_after": 300
+}

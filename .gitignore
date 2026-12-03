@@ -92,3 +92,7 @@ generated-media/
 .anchor/
 
 /programs/claflin-receipt/target/
+
+# Foundry spike projects (vendored deps + build cache)
+spikes/**/lib/
+spikes/**/cache/
