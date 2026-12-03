@@ -32,9 +32,15 @@ function formatTime(value: unknown): string {
 }
 
 function mandateStatus(mandate: LiveMandateState): { label: string; tone: 'good' | 'warn' | 'done' } {
-  if (mandate.errors.length > 4) return { label: 'partially unavailable', tone: 'warn' };
+  if (mandate.reactive.fired === null || mandate.reactive.armed === null || mandate.vault.revoked === null) {
+    return { label: 'partially unavailable', tone: 'warn' };
+  }
   if (mandate.vault.revoked === true) return { label: 'withdrawn / revoked', tone: 'done' };
-  if (mandate.reactive.fired === true) return { label: 'fired exactly once', tone: 'done' };
+  if (mandate.reactive.fired === true) {
+    return mandate.vault.exitCount === '1'
+      ? { label: 'fired exactly once', tone: 'done' }
+      : { label: 'fired', tone: 'done' };
+  }
   if (mandate.reactive.armed === true) return { label: 'armed', tone: 'good' };
   return { label: 'disarmed', tone: 'done' };
 }
@@ -45,7 +51,11 @@ function FeedAge({ mandate, generatedAt }: { mandate: LiveMandateState; generate
   const age = Math.max(0, generatedAt - Number(raw));
   if (!Number.isFinite(age)) return <>unavailable</>;
   const minutes = Math.floor(age / 60);
-  return minutes < 1 ? <>{Math.floor(age)}s since last venue arrival</> : <>{minutes}m since last venue arrival</>;
+  if (minutes < 1) return <>{Math.floor(age)}s since last venue arrival</>;
+  if (minutes < 90) return <>{minutes}m since last venue arrival</>;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 36) return <>{hours}h since last venue arrival</>;
+  return <>{Math.floor(hours / 24)}d since last venue arrival</>;
 }
 
 function MandateCard({ mandate, generatedAt }: { mandate: LiveMandateState; generatedAt: number }) {
@@ -86,8 +96,16 @@ function MandateCard({ mandate, generatedAt }: { mandate: LiveMandateState; gene
           <dd>{asString(mandate.vault.exitCount) ?? 'unavailable'}</dd>
         </div>
         <div>
+          <dt>Vault token balance</dt>
+          <dd>{formatUnits(asString(mandate.vault.vaultTokenBalance))}</dd>
+        </div>
+        <div>
           <dt>Latest heartbeat staleness</dt>
           <dd>{asString(mandate.reactive.observedStaleness) ?? 'unavailable'}s</dd>
+        </div>
+        <div>
+          <dt>Expiry</dt>
+          <dd>{formatTime(mandate.vault.expiry)}</dd>
         </div>
       </dl>
 
@@ -165,6 +183,9 @@ export function StandingLivePanel() {
           </div>
           <p className={styles.liveTimestamp}>
             Read through the app server at {generated}. No wallet connected; no transaction can be sent from this panel.
+            Latest heartbeat staleness is the current measurement, not necessarily the trigger-time value. Positive
+            callback debt means future callbacks pause until reserves are replenished; it does not alter the completed
+            transaction evidence below.
           </p>
         </>
       ) : (

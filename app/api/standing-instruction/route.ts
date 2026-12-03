@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 /**
  * Read-only proof telemetry for the testnet standing-instruction spike. This
  * endpoint never signs or sends a transaction; it only performs eth_call and
- * net_version reads against public testnet RPCs. Every failure is reported as
+ * eth_chainId reads against public testnet RPCs. Every failure is reported as
  * unavailable rather than smoothed into a green state.
  */
 
@@ -193,9 +193,6 @@ async function readMandate(
   };
 }
 
-function reachable(result: PromiseSettledResult<number>, expected: number): boolean {
-  return result.status === 'fulfilled' && result.value === expected;
-}
 
 export async function GET(): Promise<Response> {
   const headers = { 'Cache-Control': 'no-store' };
