@@ -1,9 +1,21 @@
 # Claflin Roadmap
 
-**Updated: 2026-12-02.** Dev3pack is **closed, did not place** (see [HISTORY](docs/HISTORY.md)); its in-window work (risk receipt, receipt attestation) stays as product infrastructure. **Focus is Solana: Long Tail, the Solana × CoinGecko hackathon (closes 15 Dec), is the active pursuit** — see §Active opportunity below. Stocks Maxxing (closes 12 Dec, plan in [Live Desk Avatar](docs/LIVE_DESK_AVATAR_PLAN.md)) is secondary while the Solana rail ships; it resumes only if the Long Tail rail lands early. Entry decision gate for Long Tail: **8 Dec**. Halley's slip
+**Updated: 2026-12-03.** Long Tail is the primary sprint (8 Dec ship decision; 15 Dec deadline). Stocks Maxxing is secondary (12 Dec deadline). The Reactive entry is submitted and under review. Dev3pack is closed; its risk receipt and attestation remain product infrastructure. Halley's slip
 UX Phases 1–5 are landed and verified ([docs/DESKS.md §12](docs/DESKS.md)); 1,479 tests and typecheck clean. Feature repairs and validated small dependency updates are integrated on main; release limits are recorded in [docs/RELEASE_VALIDATION.md](docs/RELEASE_VALIDATION.md). World's Fair strategy remains one house across three ecosystem tracks (Solana + Base + Robinhood Chain); Tennie is the third desk via verified read-only inputs; Meteora/Halley remains a spike-gated Earn sidetrack add-on. The World's Fair plan is digested in [docs/HISTORY.md](docs/HISTORY.md). The old directory/onboarding product is retired. Claflin is a curated, trade-first brokerage house with one coherent client desk. There are no existing-user or collaborator requirements to preserve the former experience. Desk-slip provenance (belonging without fake equity) is sequenced in §6 and [docs/PRODUCT.md](docs/PRODUCT.md).
 
 [Product Direction](docs/PRODUCT.md) owns jobs, principles, and information hierarchy. [Architecture](docs/ARCHITECTURE.md) owns contracts and integration evidence. [Auth and access](docs/PRODUCT.md) owns identity tiers. This roadmap owns sequencing, known gaps, house-desk order, and release gates.
+
+## December evidence and handoffs
+
+Start with three client questions, not three versions of the same demo:
+
+| Question | What to show | What stays out of the claim |
+|---|---|---|
+| What price am I looking at? | **Long Tail:** [Jesse's desk](https://claflin.trustfall.xyz/?desk=jesse). The new CoinGecko panel compares an xStock, a tokenized-asset aggregate and a Solana pool. The ticket and Jupiter quote predate the entry. | A pool mark or total reserve is not a sized sell quote, a fill or an input to the deployed Reactive contracts. |
+| What can act while I am away? | **Reactive:** [Build 53152](https://dorahacks.io/build/53152) and its [submission record](spikes/reactive-standing-instruction/SUBMISSION.md). Keep `reactive-omni-2026` at `2fc7036`; develop on `main`. The commit pins the code, not the public RPC state. | Lasna and Base Sepolia, mock venue only. No Solana enforcement, custody decision or production promise. |
+| What did a client actually do? | **Stocks Maxxing:** [Hetty's plan](docs/LIVE_DESK_AVATAR_PLAN.md). Show a Base estimate and its risk receipt in the room. For traction, separately verify eligible, user-initiated Base transactions in the contest window. | A paper record is not a trade. Neither an observer, a social impression, a research quote nor a testnet callback counts as Base mainnet traction. |
+
+The shared research question is whether an exit of a *specified size* would even quote when the underlying market is closed. Use the weekday observation and weekend procedure in [§4a](#weekday-quote-baseline). Don't wire a market-data API to a signing path to make the demos look connected.
 
 ## Current product
 
@@ -83,13 +95,7 @@ and the contest happens to require precisely it. That is the alignment case.
 
 **Candidate scope, in order of preference:**
 
-1. **Jesse evidence rail (primary).** A CoinGecko adapter behind the existing
-   comparison/evidence seams: xStock token marks versus underlying equity
-   reference with explicit staleness, feeding the evidence panel, the risk
-   receipt's evidence rows, and the gap strip — with the required attribution
-   line. Small, verifiable, in-window, and core-strengthening. Track: trading &
-   financial markets. Do not also enter AI agents or analytics with the same
-   surface — the Stocks Maxxing research already warned against split focus.
+1. **Jesse evidence rail (primary).** `f7d16b5` added the independent-check panel to the existing ticket. Compare the mint-verified xStock token, CoinGecko's **tokenized** RWA aggregate (not a share price from an exchange), and the Solana pool. Do not credit the pre-existing receipt or gap strip with this new data unless it is actually wired there. Track: trading & financial markets.
 2. **Halley long-tail surveillance (thematically pure, larger).** The
    hackathon is named for the long tail of tokens, and Halley is the long-tail
    desk: GeckoTerminal reads of real Meteora DBC launches — curve progress,
@@ -106,9 +112,7 @@ and the contest happens to require precisely it. That is the alignment case.
 
 **Rail efficiency — landed 2026-12-02, follow-ups roadmapped.** The Analyst key buys 500 calls/min but only 500k credits/month, so the rail is tuned for call count: the three legs fetch in parallel, concurrent readers share one in-flight build, transient 429s/5xx serve the last good proof flagged stale rather than blanking the panel, and the route carries a shared 60s edge cache — roughly one origin proof per instrument per minute regardless of viewers. Still on the roadmap: pinning the mint check (it never changes; re-verify daily), per-leg TTLs (venue pools move in seconds, the RWA tokenized aggregate barely moves on weekends), a scheduled warmer fixing spend at a flat ceiling no matter the traffic, and a daily usage-meter read so overage ($0.0005/call past 500k) is seen before it is billed.
 
-**Decision gate (8 Dec).** Ship requires all three: (1) the Jesse rail is scoped to days, not weeks, against existing seams — CoinGecko adapter behind comparison/evidence, no new surfaces;
-(2) production attribution (`Data by CoinGecko API` on every surface showing it) and server-side key handling (`COINGECKO_API_KEY` server env only, never `NEXT_PUBLIC_`, never client) verified before any screen shows the data — the CoinGecko pre-flight is mandatory;
-(3) the submission assets (video, disclosure, deep links) reuse the Dev3pack gate standard — no invented numbers, explicit paper-versus-live distinction, keys never client-side. If the gate is not met by **8 Dec**, the opportunity passes unentered and this section is digested to [docs/HISTORY.md](docs/HISTORY.md) as assessed-and-declined. Claiming the complimentary Analyst plan (free through 31 Dec) is evaluation, not entry, and is worth doing regardless for the §4a liquidity spike.
+**8 Dec ship decision: not green on 3 Dec.** On the allowlisted AAPLx, the same-origin proof URL and the direct Hetzner API URL both returned HTTP 404 HTML, not even an `unavailable` JSON proof. That is a deployment gate, not evidence of a bad API key. See the [two-host check](docs/OPERATIONS.md#jesse-independent-check-release). Before recording the entry, verify one `comparable` response and its visible attribution on Jesse's ticket, verify the server-only key boundary, then record a short walkthrough with the in-window change and pre-existing desk clearly distinguished. If those checks fail by 8 Dec, do not submit the demo as working. No new desk or live-trading release is needed.
 
 ## Closed: Stocklana (September 2026)
 
@@ -206,7 +210,13 @@ Sequencing constraints that hold regardless:
 
 **The ordering itself is a genuinely open question — amended 2026-11-30 after competitive review.** The initial recording asserted it strictly follows §4 (enforcement is execution; no protective exit on a position the desk cannot yet take). The competitive landscape review ([docs/PRODUCT.md](docs/PRODUCT.md) §standing-instructions) surfaced a serious counter-argument: a bounded protective mandate — one mechanical direction (out), size-capped, client-specified, expiry-limited — may be the *safest first form* of live execution rather than a sequel to it. Compare the blast radii: discretionary spot execution means arbitrary client-directed trades in restricted securities; the mandate is narrower in every dimension — regulatory surface, client comprehension, failure modes. If enforcement-first is correct, the standing instruction is not §4's successor but its wedge, and §4's discretionary-trading release gates would be evaluated *through* the mandate shape rather than before it. **Decision not yet made.** What is decided: either way, the custody question and the §4 release-gate discipline (product/access/compliance review, security verification, reconciliation evidence) apply in full — the question is which shape of live execution they are first applied to, not whether they apply.
 
-The Reactive Omni Buildathon (submissions close 2026-12-05) is the occasion this design was written down, not a commitment to enter; the live sprint remains Stocks Maxxing through 12 Dec. **Amended 2026-12-03: spike 2 was built and run on testnet.** A client-signed bounded mandate, a reactive trigger, an authenticated callback and a `Cron100` heartbeat were deployed on Lasna + Base Sepolia; 158s of no venue events fired the stale path and executed the bounded exit, and a floor breach produced a callback 5 blocks later. Measured cost: 183,887 gas per callback (~1.25e-6 ETH), 108–116k gas per reactive execution, and roughly 8 lREACT/day to keep a `Cron100` mandate armed at 100 gwei — so heartbeat cadence is a position-size decision, not a precision one. Findings, addresses and honest limits: [spikes/reactive-standing-instruction](spikes/reactive-standing-instruction/README.md); [ARCHITECTURE](docs/ARCHITECTURE.md) §standing-instruction-enforcement now carries the measured table. What this does **not** settle: custody (still the gating decision), mainnet economics, and **spike 1** — actual executable depth out of hours — which remains unrun. A real Robinhood Chain standing instruction is still a mainnet commitment, since Lasna has no Robinhood path. Buildathon entry was subsequently made on 2026-12-03 as a testnet-only mechanism proof; entry does not change sequencing or imply product readiness.
+**2026-12-03: spike 2 ran on testnet and was submitted.** Lasna's `Cron100` heartbeat made 158s of silence actionable; a floor breach produced a Base Sepolia callback five blocks later. The threshold callback used 183,887 gas; keeping a mandate armed at the observed gas price was roughly 8 lREACT/day. See the [mechanism measurements](spikes/reactive-standing-instruction/README.md) and [architecture review](docs/ARCHITECTURE.md#standing-instruction-enforcement). Entry does not decide custody, mainnet economics or release sequencing. Lasna has no Robinhood Chain path.
+
+### Weekday quote baseline
+
+On **Thu 3 Dec 2026, 18:54:57 UTC**, Hetty's [paper sell estimate](https://claflin.trustfall.xyz/api/desk/hetty/quote?instrumentId=8453%3A0xb200000000000000000000c2e324d24d7eecd1fb&side=sell&amount=1&unit=token) returned **344.174066 USDC for 1 AAPLc**, Aerodrome on Base mainnet at [block 65668609](https://basescan.org/block/65668609). The link requests a *new* estimate; the block identifies this observation. The Chainlink reference was 346.28956793 USD/token, updated at 18:12:22 UTC; feed session was `unknown`, pause status `unchecked`. These are not simultaneous prices. Nothing was reserved, signed or traded.
+
+**Next paired observation:** repeat that same GET with the same token quantity, network and pool during the weekend; record UTC, block, input, output, pool, and reference update time/status (or the refusal). Add a second size within the planned $100–1,000 range in both windows before comparing size effects. A change between days can also be a price move: do not label it slippage. Keep Jesse's AAPLx observation in a separate Solana row with its own mint, venue and attribution. Two Apple-linked tokens are not interchangeable assets. This starts spike 1; neither weekend depth nor the ability to fill is established.
 
 ### Decision analysis annex — the 2026-11-30 deliberation, preserved as deliberation
 

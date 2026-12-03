@@ -246,6 +246,21 @@ Secrets live in `/opt/claflin/.env.hetzner` on the server (create it from `.env.
 | `UPSTASH_REDIS_REST_TOKEN` | — | Only if retained services are in use |
 | `ARBITRUM_RPC_URL` | `https://sepolia-rollup.arbitrum.io/rpc` | Optional override (retained billing) |
 
+### Jesse independent-check release
+
+The Jesse panel calls the same-origin API, which Vercel proxies to Hetzner. Deploy the API release that includes both the Jesse route and the CoinGecko PM2 mappings with its matching frontend. Set `COINGECKO_API_KEY` only in the API service's secret environment and `COINGECKO_USE_PRO=true` for an Analyst key; never use a `NEXT_PUBLIC_` key. Use a Node 24 build host, not the constrained development Mac. Keep the previous release available for rollback before restarting the Claflin service.
+
+After release, request the allowlisted AAPLx from both hosts (read-only; no wallet). Set `MINT` to the AAPLx catalog mint from [the Solana catalog](../lib/solana/catalog.ts):
+
+```sh
+for origin in https://api.claflin.trustfall.xyz https://claflin.trustfall.xyz; do
+  curl -sS --max-time 20 --get --data-urlencode "instrumentId=sol:${MINT:?set MINT to the AAPLx catalog mint}" \
+    "$origin/api/desk/jesse/coingecko-proof" -w '\nHTTP %{http_code} %{content_type}\n'
+done
+```
+
+Expect JSON, not an HTML 404. A 200 with `status: unavailable` and reason codes proves routing only. For the demo, verify `status: comparable`, `mintVerified: true`, `stale: false` and `Data by CoinGecko API` on the ticket that shows the data. A comparable response is still not a quote or a fill.
+
 ### Manual operations
 
 ```bash

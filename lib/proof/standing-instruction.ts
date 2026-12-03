@@ -8,9 +8,9 @@ export const STANDING_PROOF = {
   title: 'Standing instruction',
   track: 'Set It and Forget It',
   repo: 'https://github.com/sneldao/claflin',
-  entryPath: 'https://github.com/sneldao/claflin/tree/main/spikes/reactive-standing-instruction',
+  entryPath: 'https://github.com/sneldao/claflin/tree/reactive-omni-2026/spikes/reactive-standing-instruction',
   pinnedEvidence:
-    'https://github.com/sneldao/claflin/tree/b2995088b8e19c2591414c94391f526d653e2ac8/spikes/reactive-standing-instruction',
+    'https://github.com/sneldao/claflin/tree/2fc7036469300dbfadb4b65f18288f4aad25bf17/spikes/reactive-standing-instruction',
   video: 'https://www.youtube.com/watch?v=UaMz1k1p5Ks',
   videoShort: 'https://youtu.be/UaMz1k1p5Ks',
   videoDuration: '2:45',

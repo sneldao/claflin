@@ -7,11 +7,17 @@ a custody decision, real venue liquidity, mainnet economics, or a sequencing dec
 ## Canonical links
 
 - Repository: <https://github.com/sneldao/claflin>
-- Entry path: <https://github.com/sneldao/claflin/tree/main/spikes/reactive-standing-instruction>
-- Pinned evidence: <https://github.com/sneldao/claflin/tree/b2995088b8e19c2591414c94391f526d653e2ac8/spikes/reactive-standing-instruction>
+- Entry path: <https://github.com/sneldao/claflin/tree/reactive-omni-2026/spikes/reactive-standing-instruction>
+- Pinned evidence: <https://github.com/sneldao/claflin/tree/2fc7036469300dbfadb4b65f18288f4aad25bf17/spikes/reactive-standing-instruction>
+- DoraHacks build: <https://dorahacks.io/build/53152>
+- Live proof page: <https://claflin.trustfall.xyz/standing-instruction>
 - Demo video: <https://www.youtube.com/watch?v=UaMz1k1p5Ks>
 - In-app evidence surface: `/standing-instruction`
 - Visual assets: `public/standing-instruction/mark.png` and `public/standing-instruction/card.png`
+
+The `reactive-omni-2026` branch is retained as the submitted snapshot and is not a
+development target; the pinned commit `2fc7036469300dbfadb4b65f18288f4aad25bf17`
+is the normative reference for judges and links.
 
 ## Short positioning
 
@@ -27,7 +33,8 @@ economics.
 2. Open the stale-feed path; confirm 158 seconds of silence produced a callback.
 3. Confirm every deployment is Lasna/Base Sepolia testnet; there is no Reactive
    mainnet deployment.
-4. Clone with submodules and run `forge test`; expect 10/10 passing.
+4. Clone the `reactive-omni-2026` branch with submodules and run `forge test`;
+   expect 10/10 passing.
 5. Read the honest limits before evaluating product scope.
 
 ## Evidence matrix
@@ -58,7 +65,7 @@ economics.
 > • fresh clone: 10/10 tests passing
 >
 > Evidence, measured economics, and honest limits:
-> https://github.com/sneldao/claflin/tree/main/spikes/reactive-standing-instruction
+> https://github.com/sneldao/claflin/tree/reactive-omni-2026/spikes/reactive-standing-instruction
 
 ## YouTube description draft
 
@@ -73,8 +80,8 @@ callbacks revert. A Cron heartbeat makes feed silence observable; 158 seconds of
 silence triggered the stale path in the measured run.
 
 Canonical repository: https://github.com/sneldao/claflin
-Entry path: https://github.com/sneldao/claflin/tree/main/spikes/reactive-standing-instruction
-Pinned evidence: https://github.com/sneldao/claflin/tree/b2995088b8e19c2591414c94391f526d653e2ac8/spikes/reactive-standing-instruction
+Entry path: https://github.com/sneldao/claflin/tree/reactive-omni-2026/spikes/reactive-standing-instruction
+Pinned evidence: https://github.com/sneldao/claflin/tree/2fc7036469300dbfadb4b65f18288f4aad25bf17/spikes/reactive-standing-instruction
 
 Testnet only. This does not claim production readiness, real venue liquidity, a custody
 decision, mainnet economics, or a sequencing commitment.

@@ -123,7 +123,7 @@ export default function StandingInstructionProofPage() {
           </div>
           <div className={styles.heroActions}>
             <ExternalLink href={STANDING_PROOF.video} className={styles.primaryAction}>Watch the {STANDING_PROOF.videoDuration} demo</ExternalLink>
-            <ExternalLink href={STANDING_PROOF.entryPath} className={styles.secondaryAction}>Inspect the source</ExternalLink>
+            <ExternalLink href={STANDING_PROOF.entryPath} className={styles.secondaryAction}>Inspect the submitted source</ExternalLink>
           </div>
         </div>
         <ProofMark />
@@ -285,9 +285,9 @@ export default function StandingInstructionProofPage() {
           </ol>
           <div className={styles.reproduce}>
             <p>Fresh-clone reproduction</p>
-            <pre><code>git clone --recurse-submodules https://github.com/sneldao/claflin.git
+            <pre><code>{`git clone --branch reactive-omni-2026 --recurse-submodules https://github.com/sneldao/claflin.git
 cd claflin/spikes/reactive-standing-instruction
-forge test</code></pre>
+forge test`}</code></pre>
             <ExternalLink href={STANDING_PROOF.pinnedEvidence}>Open pinned evidence commit ↗</ExternalLink>
           </div>
         </div>

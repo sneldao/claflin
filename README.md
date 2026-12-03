@@ -8,6 +8,8 @@ The product spans multiple desks, mandates, venues, and settlement rails. Implem
 
 Claflin is the institution. A desk combines a broker, mandate, settlement rail, venue, and capability policy; these are curated relationships, not an open marketplace. The house does not ask visitors to prefer a chain: an instruction resolves to concrete offerings, similar exposures on different rails remain distinct, and only eligible desks can open each offering. Hetty currently covers Coinbase Tokenized Stocks on Base; Jesse covers Backed xStocks on Solana; Tennie covers Robinhood Stock Tokens on Robinhood Chain as a paper-only desk; Halley is the Meteora launch desk on Solana — a tracker-token launch estimate (DBC curve → DAMM v2 migration), seated paper-first with live launch behind dual flags (devnet-verified, no mainnet mint yet); Jay remains planned.
 
+For December judges: [Reactive's submitted entry](https://github.com/sneldao/claflin/tree/reactive-omni-2026/spikes/reactive-standing-instruction) is kept at `2fc7036`; `main` continues to change. The [December handoffs](ROADMAP.md#december-evidence-and-handoffs) distinguish Jesse's market observations, the testnet mandate proof and Hetty's Base activity.
+
 ## Desk views and Stocklana team handoff
 
 [The public Room view](https://claflin.trustfall.xyz/?desk=jesse&view=room) is the live Jesse spatial layout (same controller as Compact). Fixture study: [`/night-desk?study=1`](https://claflin.trustfall.xyz/night-desk?study=1). The **integrated Jesse desk** for Stocklana demos: [`/?desk=jesse&view=room`](https://claflin.trustfall.xyz/?desk=jesse&view=room) — real Jupiter quotes, v2 local paper, Room/Compact views, PreStocks secondary duplex (issuer mark vs token), and honest Pyth comparison when entitled. See [Jesse desk](docs/DESKS.md). `/` shows the foyer on a fresh visit and restores only a remembered open desk.
@@ -158,6 +160,6 @@ Ten documents own every concern — see [docs/README.md](docs/README.md) for the
 - [UX](docs/UX.md): UX improvement plan, foyer anatomy ("the foyer is the line"), funnel metrics.
 - [Operations](docs/OPERATIONS.md): deployment (Vercel + Hetzner), Redis keys, performance and the room-view motion budget.
 - [Release validation](docs/RELEASE_VALIDATION.md): dated integration evidence, deferred dependency upgrades, and outstanding acceptance.
-- [Live Desk Avatar plan](docs/LIVE_DESK_AVATAR_PLAN.md): the active Stocks Maxxing sprint — VRM avatar broker, LiveKit state-sync broadcast. Due 5 Dec.
+- [Live Desk Avatar plan](docs/LIVE_DESK_AVATAR_PLAN.md): the secondary Base sprint: Hetty's avatar and state-sync broadcast; contest closes 12 Dec.
 - [History](docs/HISTORY.md): digest of closed contest packs (Stocklana, AssemblyAI, World's Fair, Base Quest, live-Base sprint), the critical evaluation, and removed infrastructure.
 - [Roadmap](ROADMAP.md): current state and next release gates.
