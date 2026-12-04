@@ -21,7 +21,7 @@ import { trackFunnel, trackVisit } from '@/lib/funnel/client';
 import { isFunnelDesk } from '@/lib/funnel/events';
 
 /** Funnel: a desk was entered, and whether it came with a carried instruction or record. */
-function countEntry(id: HouseDeskId, via: 'foyer' | 'link' | 'returning' | 'switch', carried: boolean, recordId: string | null, recordVia: 'foyer' | 'link') {
+function countEntry(id: HouseDeskId, via: 'foyer' | 'link' | 'returning' | 'switch' | 'study', carried: boolean, recordId: string | null, recordVia: 'foyer' | 'link') {
   if (!isFunnelDesk(id)) return;
   trackFunnel({ event: 'desk_entered', desk: id, via, carried });
   if (recordId) trackFunnel({ event: 'record_retrieved', desk: id, via: recordVia });
@@ -135,7 +135,7 @@ export function useTradingDesk() {
     hydrateDesk(resolved.deskId, resolved.offeringId, resolved.intent, resolved.recordId);
     countEntry(
       resolved.deskId,
-      resolved.source === 'query' ? 'link' : 'returning',
+      resolved.source === 'query' ? (params.get('via') === 'study' ? 'study' : 'link') : 'returning',
       Boolean(resolved.offeringId || resolved.intent),
       resolved.recordId,
       'link',

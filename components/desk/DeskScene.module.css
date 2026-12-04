@@ -130,7 +130,7 @@
 .header nav > a { position: relative; }
 .header nav > a::after { content: ''; position: absolute; inset: auto 0 5px; height: 1px; background: var(--desk-brass); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-1) var(--ease-swift); }
 .header nav > a:hover::after { transform: scaleX(1); }
-.toneToggle { display: inline-flex; align-items: center; gap: 10px; border: 0; padding: 10px 0 10px 20px; border-left: 1px solid var(--desk-line); font-size: 9px; }
+.toneToggle { display: inline-flex; align-items: center; gap: 10px; border: 0; padding: 10px 0 10px 20px; border-left: 1px solid var(--desk-line); font-size: 11px; }
 .soundBars { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
 .soundBars i { width: 2px; height: 4px; background: currentColor; }
 .soundBars i:nth-child(2) { height: 12px; }
@@ -208,7 +208,7 @@
   .header { min-height: 64px; flex-direction: row; flex-wrap: wrap; align-items: center; padding-block: 12px 6px; gap: 8px; }
   .header nav { gap: 12px; flex: 1 0 100%; justify-content: flex-start; font-size: 11px; }
   .authLabel { display: none; }
-  .toneToggle { margin-left: auto; padding-left: 12px; font-size: 8px; }
+  .toneToggle { margin-left: auto; padding-left: 12px; font-size: 11px; }
   .window { width: 100%; height: 600px; left: -20%; }
   .footer { gap: 12px; font-size: 7px; letter-spacing: .04em; }
   .seal svg { width: 28px; height: 28px; }
@@ -229,7 +229,7 @@
   .soundBars { display: none; }
   .toneToggle { padding-left: 8px; }
   .footer > span:last-child { display: none; }
-  .header nav { gap: 12px; font-size: 10px; }
+  .header nav { gap: 12px; font-size: 11px; }
   .toneToggle { margin-left: 0; }
 }
 @media (max-width: 1050px) and (min-width: 761px) {

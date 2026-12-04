@@ -28,6 +28,56 @@
     memIndex = null;
   }
 
+
+  /* House funnel beacon — same contract as the app's lib/funnel/client.ts:
+     enums and booleans only, per-tab random visit id, honouring Global
+     Privacy Control, Do Not Track and automated browsers. Silent on file://
+     and never surfaces failure. Sharing the app's session keys means the
+     walk into a desk is one continuous visit, counted once. */
+  (function beacon() {
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    var nav = navigator;
+    if (nav.globalPrivacyControl === true || nav.doNotTrack === '1' || nav.webdriver === true) return;
+    var VISIT_KEY = 'claflin.visit.v1';
+    var SEEN_KEY = 'claflin.seen.v1';
+    var visit = null;
+    try { visit = JSON.parse(window.sessionStorage.getItem(VISIT_KEY) || 'null'); } catch (e) { visit = null; }
+    if (!visit || typeof visit.id !== 'string') {
+      var newcomer = true;
+      try {
+        if (window.localStorage.getItem(SEEN_KEY)) newcomer = false;
+        else for (var i = 0; i < window.localStorage.length; i += 1) {
+          var k = window.localStorage.key(i);
+          if (k && k.indexOf('claflin.') === 0) { newcomer = false; break; }
+        }
+      } catch (e) { /* storage blocked: count as new */ }
+      var bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      var bin = '';
+      bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+      visit = {
+        id: btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+        newcomer: newcomer,
+        instructed: false,
+        opened: false
+      };
+      try { window.localStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* storage may be blocked */ }
+    }
+    if (visit.opened) return;
+    visit.opened = true;
+    try { window.sessionStorage.setItem(VISIT_KEY, JSON.stringify(visit)); } catch (e) { /* memory copy still holds */ }
+    var body = JSON.stringify({
+      visit: visit.id,
+      newcomer: visit.newcomer,
+      events: [{ event: 'visit_started', landing: 'study' }]
+    });
+    try {
+      var blob = new Blob([body], { type: 'application/json' });
+      if (typeof navigator.sendBeacon === 'function' && navigator.sendBeacon('/api/funnel', blob)) return;
+      fetch('/api/funnel', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(function () {});
+    } catch (e) { /* counting must never break the study */ }
+  })();
+
   var previousVisit = readWatch();          // immutable for this load
   var editionIndex = previousVisit === null ? 0 : Math.min(previousVisit + 1, EDS.length - 1);
   if (previousVisit !== null && editionIndex > previousVisit) writeWatch(editionIndex);

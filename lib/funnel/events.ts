@@ -14,14 +14,14 @@ export const INSTRUCTION_SOURCES = ['spoken', 'typed', 'picked'] as const;
 export const OFFERING_MATCHES = ['none', 'one', 'several'] as const;
 export const LEAD_BUCKETS = ['under_10s', '10_30s', '30_120s', 'over_120s'] as const;
 export const MIC_REASONS = ['denied', 'no_device', 'unsupported', 'interrupted', 'other'] as const;
-export const ENTRY_ROUTES = ['foyer', 'link', 'returning', 'switch'] as const;
+export const ENTRY_ROUTES = ['foyer', 'link', 'returning', 'switch', 'study'] as const;
 export const ESTIMATE_OUTCOMES = ['quoted', 'unavailable'] as const;
 export const RETRIEVAL_ROUTES = ['ledger', 'last_filing', 'foyer', 'link'] as const;
 
 export type LeadBucket = (typeof LEAD_BUCKETS)[number];
 export type MicReason = (typeof MIC_REASONS)[number];
 
-export const LANDINGS = ['foyer', 'desk'] as const;
+export const LANDINGS = ['foyer', 'desk', 'study'] as const;
 
 export type FunnelEvent =
   /** The house was opened in this tab — once per visit; the funnel's denominator. */

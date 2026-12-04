@@ -1,4 +1,4 @@
-import { isFunnelDesk, leadBucket, MAX_BATCH_EVENTS, type FunnelBatch, type FunnelEvent } from './events';
+import { isFunnelDesk, LANDINGS, leadBucket, MAX_BATCH_EVENTS, type FunnelBatch, type FunnelEvent } from './events';
 
 /**
  * Browser side of the house funnel. Events are queued and sent as one small
@@ -39,7 +39,7 @@ export interface FunnelClient {
   /** Instruction events carry the time-to-first-instruction bucket once per visit. */
   trackInstruction: (source: 'spoken' | 'typed' | 'picked', matched: 'none' | 'one' | 'several') => void;
   /** Once per visit (a reload in the same tab is the same visit). */
-  trackVisit: (landing: 'foyer' | 'desk') => void;
+  trackVisit: (landing: (typeof LANDINGS)[number]) => void;
   flush: () => void;
 }
 
@@ -180,7 +180,7 @@ export function trackFunnel(event: FunnelEvent): void {
   client().track(event);
 }
 
-export function trackVisit(landing: 'foyer' | 'desk'): void {
+export function trackVisit(landing: (typeof LANDINGS)[number]): void {
   client().trackVisit(landing);
 }
 

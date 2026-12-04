@@ -144,6 +144,15 @@ describe('funnel store', () => {
     ],
   };
 
+  it('accepts the study landing and entry arm', () => {
+    assert.ok(parseBatch({ ...batch, events: [{ event: 'visit_started', landing: 'study' }] }), 'letter landing');
+    assert.ok(parseBatch({ ...batch, events: [{ event: 'desk_entered', desk: 'jesse', via: 'study', carried: false }] }), 'letter handoff entry');
+    assert.equal(
+      countField({ event: 'desk_entered', desk: 'jesse', via: 'study', carried: false }, 'closed', true),
+      'desk_entered|carried=0|desk=jesse|hours=closed|new=1|via=study',
+    );
+  });
+
   it('accepts only enums and booleans', () => {
     assert.ok(parseBatch(batch));
     assert.equal(parseBatch({ ...batch, events: [{ event: 'instruction_given', source: 'typed', matched: 'one', text: 'buy apple' }] }), null, 'no free text');
