@@ -952,6 +952,15 @@ the metric Base is scoring. Design questions to settle before building:
 - whether the onchain record is a new ledger view or a link from the existing
   paper record (`components/desk/PaperHistory.tsx`).
 
+**Feel.cash mechanics, confirmed from docs 2026-12-04** (docs.feel.cash — holder-stock-rewards, stock-pairings, chains, x-launcher):
+
+- Holder Stock Rewards are real and native: **0.85% of completed buy+sell volume** (the holder share of the standard 1.5% trading fee) accrues to a reward pool paid in the paired stock token, distributed by **TWAB — time-weighted average balance**. Holding longer earns more; the anti-flip mechanic is built into the platform rather than something we invent.
+- The cost is explicit: the launch-time **Who earns them** switch is either/or — *Holders* means the creator receives **no** creator fees. The house giving up its fee share is a real cost and, read the other way, exactly the sentence the brand can say on the tin.
+- The payout asset is a separate choice: the paired stock token **or USDC**. Stock-token payouts are the stronger brand alignment; they also inherit the xStock non-US eligibility boundary the house already enforces, which the launch copy must state rather than discover.
+- `AAPLc` on Base is a confirmed live pairing (Apple on Robinhood Chain is `AAPL` — a different asset; do not mix them). Pairing and chain are immutable at launch. First Base launch in 24h is free.
+- A launch can be initiated **from X by mentioning @feeldotcash** with the pairing and the holder-rewards instruction in one post — which means the launch itself can be a public, timestamped, build-in-public artifact rather than a dashboard action.
+- A stock pairing alone does not enable rewards; the reward configuration is verified in the launch flow before signing.
+
 **D2 — Give the coin a reason to exist at 6pm.** Pick one flywheel before
 launch, not after:
 
