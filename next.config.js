@@ -90,14 +90,11 @@ const nextConfig = {
   // API_PROXY_TARGET unset on the VPS itself and in local dev.
   async rewrites() {
     const target = (process.env.API_PROXY_TARGET || '').replace(/\/+$/, '');
-    if (!target) return [];
     return {
       beforeFiles: [
-        {
-          source: '/api/:path*',
-          destination: `${target}/api/:path*`,
-        },
+        ...(target ? [{ source: '/api/:path*', destination: `${target}/api/:path*` }] : []),
       ],
+      afterFiles: [{ source: '/apple-after-hours', destination: '/apple-wire/letter.html' }],
     };
   },
 

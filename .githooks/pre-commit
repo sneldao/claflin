@@ -154,6 +154,10 @@ for file in $STAGED_FILES; do
   # 40 chars, which excludes the inner prefix of a 64-hex key.
   CONTENT=$(echo "$CONTENT" | sed -E 's/0x[0-9a-fA-F]{40}([^0-9a-fA-F]|$)/\1/g')
 
+  # The hosted Apple wire letter embeds the known public AAPLx mint;
+  # strip that literal only for this file before the entropy checks.
+  if [[ "$file" == public/apple-wire/letter.html ]]; then CONTENT=${CONTENT//XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp/}; fi
+
   for pattern in "${PATTERNS[@]}"; do
     MATCHES=$(echo "$CONTENT" | grep -nE "$pattern" 2>/dev/null || true)
     if [ -n "$MATCHES" ]; then

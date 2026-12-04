@@ -594,6 +594,7 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
           <a href="#house-answers">Straight answers</a>
           <a href="#house-offerings">Product terms</a>
           <Link href="/standing">What Claflin is</Link>
+          <a href="/apple-after-hours">Apple after hours · paper study</a>
           <Link href="/standing-instruction">Standing instruction proof</Link>
           <a href="https://github.com/sneldao/claflin" target="_blank" rel="noreferrer">Source ↗</a>
           <GraphicsControl className={foyerStyles.footerGraphics} panelUp />
