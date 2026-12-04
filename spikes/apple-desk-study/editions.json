@@ -1,0 +1,112 @@
+{
+  "symbol": "AAPLx",
+  "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+  "editions": [
+    {
+      "session": "Before the New York open",
+      "price": "347.649976",
+      "at": "2026-12-04T11:43:45.385Z",
+      "source": "jupiter-price-v3",
+      "proof": {
+        "at": "2026-12-04T11:44:37.508Z",
+        "rwa": "348.373348",
+        "token": "349.06",
+        "pool": "350.594306",
+        "dex": "raydium-clmm",
+        "spreadBps": "63.8",
+        "attribution": "Data by CoinGecko API"
+      },
+      "quotes": {
+        "25": {
+          "out": "0.071739451892338660044672",
+          "short": "0.072",
+          "quotedAt": "2026-12-04T11:44:14.522Z",
+          "expiresAt": "2026-12-04T11:44:44.522Z",
+          "feeBps": 10,
+          "slippageBps": 50,
+          "impactPercent": "-0.01336780231861409",
+          "slot": 477361585,
+          "multiplier": "1.0038023030588032",
+          "router": "metis"
+        },
+        "100": {
+          "out": "0.286876740495359611232256",
+          "short": "0.287",
+          "quotedAt": "2026-12-04T11:44:15.147Z",
+          "expiresAt": "2026-12-04T11:44:45.147Z",
+          "feeBps": 10,
+          "slippageBps": 50,
+          "impactPercent": "-0.0416145462547179",
+          "slot": 477361587,
+          "multiplier": "1.0038023030588032",
+          "router": "metis"
+        },
+        "250": {
+          "out": "0.71708113184437164208768",
+          "short": "0.717",
+          "quotedAt": "2026-12-04T11:44:15.471Z",
+          "expiresAt": "2026-12-04T11:44:45.471Z",
+          "feeBps": 10,
+          "slippageBps": 50,
+          "impactPercent": "-0.05704602647342383",
+          "slot": 477361588,
+          "multiplier": "1.0038023030588032",
+          "router": "metis"
+        }
+      }
+    },
+    {
+      "session": "Before the New York open",
+      "price": "347.565628",
+      "at": "2026-12-04T11:45:45.293Z",
+      "source": "jupiter-price-v3",
+      "proof": {
+        "at": "2026-12-04T11:45:44.679Z",
+        "rwa": "348.373348",
+        "token": "348.9",
+        "pool": "350.594306",
+        "dex": "raydium-clmm",
+        "spreadBps": "63.8",
+        "attribution": "Data by CoinGecko API"
+      },
+      "quotes": {
+        "25": {
+          "out": "0.071758554250165869069568",
+          "short": "0.072",
+          "quotedAt": "2026-12-04T11:45:45.670Z",
+          "expiresAt": "2026-12-04T11:46:15.670Z",
+          "feeBps": 10,
+          "slippageBps": 50,
+          "impactPercent": "0.0166545377744021",
+          "slot": 477361999,
+          "multiplier": "1.0038023030588032",
+          "router": "metis"
+        },
+        "100": {
+          "out": "0.286939889698245040541568",
+          "short": "0.287",
+          "quotedAt": "2026-12-04T11:45:46.110Z",
+          "expiresAt": "2026-12-04T11:46:16.110Z",
+          "feeBps": 10,
+          "slippageBps": 50,
+          "impactPercent": "-0.01621367326344523",
+          "slot": 477362000,
+          "multiplier": "1.0038023030588032",
+          "router": "metis"
+        },
+        "250": {
+          "out": "0.71713885047679752327168",
+          "short": "0.717",
+          "quotedAt": "2026-12-04T11:45:47.745Z",
+          "expiresAt": "2026-12-04T11:46:17.745Z",
+          "feeBps": 10,
+          "slippageBps": 50,
+          "impactPercent": "-0.04560513621450659",
+          "slot": 477362008,
+          "multiplier": "1.0038023030588032",
+          "router": "metis"
+        }
+      }
+    }
+  ]
+}

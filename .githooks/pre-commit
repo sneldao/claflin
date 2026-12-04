@@ -56,6 +56,14 @@ SKIP_PATTERNS=(
   # Kept in its own module so HouseFoyer (which carries the auth/wallet chip)
   # stays secret-scanned; only this public-identifier file is exempt.
   "components/desk/foyer-receipts.ts"
+  # Same class as the mint allowlists: editions.json records the public AAPLx
+  # mint, and the study templates carry long URL-encoded desk hrefs — public
+  # identifiers and links, not keys. The research brief hits are long
+  # citation URLs.
+  "spikes/apple-desk-study/editions.json"
+  "spikes/apple-desk-study/index.template.html"
+  "spikes/apple-desk-study/illustrated/index.template.html"
+  "docs/DISCOVERY_RESEARCH_2026-12-04.md"
   # Dev3pack evidence cites public Solana program ids, account ids and
   # transaction signatures. These are identifiers a judge must copy, not keys.
   "README.md"

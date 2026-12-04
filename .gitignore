@@ -96,3 +96,9 @@ generated-media/
 # Foundry spike projects (vendored deps + build cache)
 spikes/**/lib/
 spikes/**/cache/
+
+# Generated prototype builds (rebuild with python3 spikes/apple-desk-study/build.py)
+public/apple-desk-study*.html
+
+# Local media artifacts (videos, captures — not source)
+artifacts/

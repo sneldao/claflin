@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true" focusable="false">
+  <!-- Claflin house seal: exact paths ported from components/desk/HouseMark.tsx -->
+  <symbol id="house-seal" viewBox="0 0 56 56">
+    <path d="M28 4 50 17v22L28 52 6 39V17L28 4Z" fill="none" stroke="currentColor" stroke-width="1"/>
+    <path d="M28 10 44 20v16L28 46 12 36V20L28 10Z" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
+    <path d="M35 20a11 11 0 1 0 0 16M21 14v28M27 12v8m0 16v8M33 15v5m0 16v5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+  </symbol>
+  <!-- 24x24 brass/ink glyph family -->
+  <symbol id="g-receiver" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5.5 15.5C5.5 10.8 8.3 7.5 12 7.5s6.5 3.3 6.5 8"/>
+      <path d="M4.5 15.5h4v3.2a1.4 1.4 0 0 1-1.4 1.4h-1.2a1.4 1.4 0 0 1-1.4-1.4v-3.2Z"/>
+      <path d="M15.5 15.5h4v3.2a1.4 1.4 0 0 1-1.4 1.4h-1.2a1.4 1.4 0 0 1-1.4-1.4v-3.2Z"/>
+    </g>
+  </symbol>
+  <symbol id="g-ticket" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 7h17v10h-17z"/>
+      <path d="M15.5 7v10" stroke-dasharray="1.6 2.4"/>
+      <circle cx="15.5" cy="12" r="1.1" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="g-lens" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <circle cx="10.5" cy="10.5" r="6.2"/>
+      <path d="M15 15l4.6 4.6"/>
+    </g>
+  </symbol>
+</svg>

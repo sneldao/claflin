@@ -1,0 +1,147 @@
+/* The Night Wire — illustrated cut. Layered over ../study.css. */
+:root{--brass:#ef9c60;--mint-lt:#8ee3ba;--backing:#0a1918;--slip:#f8eed9;--spruce-line:#2a5247}
+
+body{
+  background:
+    radial-gradient(1200px 500px at 50% -180px, #ece0c6, transparent),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(18,33,30,.014) 3px 4px),
+    var(--paper);
+}
+
+/* ── masthead: dark spruce dispatch band ─────────────────── */
+.masthead{background:var(--backing);border-bottom:3px double var(--copper);padding:0}
+.mast-inner{
+  width:100%;max-width:1000px;margin:0 auto;padding:12px 18px;
+  display:flex;justify-content:space-between;align-items:center;gap:14px;
+}
+.mast-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.seal{width:34px;height:34px;color:var(--brass);flex:none}
+.mast-brand .brand{
+  color:var(--slip);font-family:Georgia,serif;font-weight:normal;
+  font-variant:small-caps;letter-spacing:.22em;font-size:21px;line-height:1;
+}
+.mast-folio{
+  font-family:'Courier New',monospace;font-size:10.5px;letter-spacing:.24em;
+  text-transform:uppercase;color:var(--mint-lt);opacity:.75;white-space:nowrap;
+}
+.mast-folio::before{content:"·";margin:0 10px 0 2px;opacity:.6}
+.mast-inner .direct{color:var(--mint-lt);font-size:13px;letter-spacing:.06em}
+.glyph{width:17px;height:17px;margin-right:8px;flex:none;vertical-align:-3px}
+
+/* ── frame: dispatch column, wider on desktop ────────────── */
+main{max-width:1000px}
+.foot{max-width:1000px}
+.view{padding:26px 0 40px}
+
+/* ── home: folio card + illustration wing ────────────────── */
+.home-card{display:block}
+.engraving svg{width:100%;height:auto;display:block;border-radius:5px}
+.home-copy .kicker{color:var(--copper)}
+
+/* ── watch button: bookmark glyph via mask (JS owns text) ── */
+#watch::before,#est-watch::before{
+  content:"";width:17px;height:17px;margin-right:9px;flex:none;
+  background:currentColor;
+  -webkit-mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3.5h10V21l-5-4.4L7 21z' fill='none' stroke='black' stroke-width='1.9'/%3E%3Cpath d='M9.8 3.5h4.4V9.8l-2.2-1.9-2.2 1.9z' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
+          mask:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3.5h10V21l-5-4.4L7 21z' fill='none' stroke='black' stroke-width='1.9'/%3E%3Cpath d='M9.8 3.5h4.4V9.8l-2.2-1.9-2.2 1.9z' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
+}
+#watch[aria-pressed="true"]::before,#est-watch[aria-pressed="true"]::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3.5h10V21l-5-4.4L7 21z' fill='none' stroke='black' stroke-width='1.9'/%3E%3Cpath d='M9.8 3.5h4.4V9.8l-2.2-1.9-2.2 1.9z' fill='black'/%3E%3C/svg%3E");
+          mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3.5h10V21l-5-4.4L7 21z' fill='none' stroke='black' stroke-width='1.9'/%3E%3Cpath d='M9.8 3.5h4.4V9.8l-2.2-1.9-2.2 1.9z' fill='black'/%3E%3C/svg%3E");
+}
+#watch[aria-pressed="true"],#est-watch[aria-pressed="true"]{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+
+/* ── desk: calling card spread ───────────────────────────── */
+.desk-spread{display:block}
+.stamp-frame{
+  display:inline-block;padding:9px;background:#fbf3e2;
+  -webkit-mask:radial-gradient(6px,transparent 98%,#000) round space,
+    linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 12px) calc(100% - 12px);
+          mask:radial-gradient(6px,transparent 98%,#000) round space,
+    linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 12px) calc(100% - 12px);
+}
+.stamp-frame img{display:block;filter:sepia(.18) contrast(1.02);border:1px solid #d9c9a6}
+.desk-card{position:relative}
+.receiver-obj{display:block;margin:6px 0 0 26px;opacity:.92;filter:sepia(.1)}
+
+/* ── paper slips: ticket + estimate ──────────────────────── */
+.slip{
+  position:relative;background:var(--slip);padding:24px 22px 26px;
+  box-shadow:8px 10px 0 var(--backing);
+  -webkit-mask:
+    radial-gradient(11px at left 55%, transparent 97%, #000) left/51% 100% no-repeat,
+    radial-gradient(11px at right 55%, transparent 97%, #000) right/50% 100% no-repeat;
+          mask:
+    radial-gradient(11px at left 55%, transparent 97%, #000) left/51% 100% no-repeat,
+    radial-gradient(11px at right 55%, transparent 97%, #000) right/50% 100% no-repeat;
+}
+.seal-watermark{position:absolute;right:14px;bottom:10px;width:84px;height:84px;color:var(--spruce);opacity:.07;pointer-events:none}
+.stamp-ink{
+  position:absolute;top:14px;right:14px;margin:0;transform:rotate(-5deg);
+  border:2px solid var(--copper);border-radius:3px;padding:3px 9px;
+  font-family:'Courier New',monospace;font-size:11px;font-weight:bold;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--copper);opacity:.9;
+}
+.slip .kicker{margin-right:150px}
+
+/* ── buttons on the dark band / slip ─────────────────────── */
+.btn{border-radius:2px}
+.btn-primary{box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.mast-inner .direct{border-radius:2px}
+.deep{background:rgba(255,255,255,.28)}
+.deep summary .glyph{margin-right:6px}
+.deep summary{justify-content:flex-start}
+.deep summary::before{display:none}
+.deep summary::after{content:'+';margin-left:auto;padding-left:.5rem;color:var(--copper)}
+.deep[open] summary::after{content:'−'}
+.attr{color:#1f6d4c}
+.slip .deep{background:transparent}
+
+/* ── desktop spreads ─────────────────────────────────────── */
+@media (min-width:760px){
+  .view{padding:36px 0 48px}
+  .home-card{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,470px);
+    gap:0;border:1px solid var(--hair);background:#f8f0dd;
+    box-shadow:10px 12px 0 rgba(10,25,24,.9);
+  }
+  .home-copy{padding:30px 30px 34px}
+  .engraving{
+    margin:0;background:var(--backing);display:flex;align-items:center;
+    padding:26px;border-left:1px solid var(--spruce-line);
+  }
+  .engraving svg{max-width:480px}
+  .desk-spread{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,.9fr);gap:38px;align-items:start}
+  .desk-card{
+    margin-top:10px;background:var(--slip);padding:22px 20px;
+    border:1px solid var(--hair);transform:rotate(.6deg);
+    box-shadow:6px 8px 0 rgba(10,25,24,.85);
+  }
+  .slip{max-width:720px;padding:34px 40px 38px;margin:0 auto}
+  .stamp-ink{top:20px;right:22px}
+}
+@media (max-width:560px){
+  .mast-folio{display:none}
+}
+@media (max-width:759px){
+  .home-card{display:grid;grid-template-columns:minmax(0,1fr)}
+  .home-copy{display:contents}
+  .home-copy .kicker{grid-row:1}
+  .home-copy h1{grid-row:2}
+  .home-copy .lede{grid-row:3;margin-bottom:12px}
+  .home-card .engraving{grid-row:4;margin:0 0 12px}
+  .home-card .engraving svg{max-width:none;width:100%;max-height:162px;background:var(--backing)}
+  #home-stamp{grid-row:5}
+  .home-copy .mark{grid-row:6}
+  .home-copy .delta{grid-row:7}
+  .home-copy .actions{grid-row:8}
+  .home-copy .note{grid-row:9}
+  .home-copy{min-width:0}
+  .desk-card{margin-top:22px;max-width:300px}
+  .slip{margin:0 -2px}
+}
+@media (forced-colors:active){
+  #watch::before,#est-watch::before{display:none}
+  .glyph{display:none}
+  .stamp-frame,.slip{-webkit-mask:none;mask:none}
+}
