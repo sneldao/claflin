@@ -9,7 +9,7 @@ import { requestRingOnArrival, primeLineMicrophone } from '@/lib/trading/line-si
 import { useReferenceMarks } from '@/lib/trading/useReferenceMarks';
 import { markPrice, type DeskMark, type MarksResult } from '@/lib/trading/marks-shared';
 import { offeringForInstrument } from '@/lib/desk/offerings';
-import { FOYER_BOUNDARY, FOYER_HEADLINES, FOYER_LEDE, WIRE_GAP_EXPLAINER, WIRE_GAP_REFERENCE } from '@/lib/desk/ui-copy';
+import { FOYER_BOUNDARY, FOYER_HEADLINES, FOYER_LEDE, FOYER_MOBILE_BOUNDARY, FOYER_MOBILE_POSITIONING, FOYER_MOBILE_PROMPT, WIRE_GAP_EXPLAINER, WIRE_GAP_REFERENCE } from '@/lib/desk/ui-copy';
 import { entryIntentFromInstruction, entryIntentWithInstruction, type EntryIntent } from '@/lib/house-entry';
 import { soleOfferingForDesk } from '@/lib/desk/offerings-presentation';
 import { instructionMatch, readInstruction } from '@/lib/desk/turret';
@@ -457,7 +457,11 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
             ) : null}
           </div>
 
-          <p className={foyerStyles.mobilePromise}>Say or type your stock instruction.</p>
+          <p className={foyerStyles.mobilePromise}>
+            <span className={foyerStyles.mobilePositioning}>{FOYER_MOBILE_POSITIONING}</span>
+            {FOYER_MOBILE_PROMPT}
+            <span className={foyerStyles.mobileBoundary}>{FOYER_MOBILE_BOUNDARY}</span>
+          </p>
           <HouseTurret
             instruction={wireInstruction}
             onInstruction={setInstruction}

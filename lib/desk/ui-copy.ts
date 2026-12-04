@@ -136,6 +136,13 @@ export const PRESTOCKS_ABOUT =
 export const FOYER_LEDE =
   'Trade tokenized US stocks by voice — any hour.';
 
+/** Mobile hero — the positioning sentence belongs above the fold, with the
+ *  eligibility boundary stated where the house first speaks, not nine
+ *  screens down (cohort review 2026-12-04). */
+export const FOYER_MOBILE_POSITIONING = 'Trade tokenized US stocks by voice — any hour.';
+export const FOYER_MOBILE_PROMPT = 'Say or type your stock instruction.';
+export const FOYER_MOBILE_BOUNDARY = 'Paper is open to everyone. Live desks are not available to US persons.';
+
 /** Foyer headline follows the listing exchange's session. `pending` is the
  *  SSR / first-paint line, before the client knows the time. */
 export const FOYER_HEADLINES = {
