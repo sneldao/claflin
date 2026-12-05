@@ -626,7 +626,7 @@ function EvidenceModule({
   compareDisabled: boolean;
   quiet?: boolean;
 }) {
-  const body = (
+  const comparative = (
     <>
       <MarketEvidence
         comparison={comparison}
@@ -635,7 +635,10 @@ function EvidenceModule({
         compareDisabled={compareDisabled}
       />
       <VenueDuplexEvidence instrumentId={instrumentId} />
-      <CoingeckoProofEvidence instrumentId={instrumentId} />
+    </>
+  );
+  const after = (
+    <>
       <PreStocksEvidence />
       <p className={evidence.evidenceCaveat}>
         {EVIDENCE_DISCLAIMER}
@@ -643,12 +646,25 @@ function EvidenceModule({
       </p>
     </>
   );
-  if (!quiet) return body;
+  /* The CoinGecko check is this desk's own evidence, so it rides on the
+     surface whenever a quote names an instrument — including the Room's
+     quiet first paint, where nobody should have to open a disclosure to see
+     whether the venue agrees with the RWA aggregate. Without an instrument
+     there is no check to show, so a blank slip stays blank. The other
+     sources stay behind "The two markets". */
+  const independent = instrumentId ? (
+    <CoingeckoProofEvidence instrumentId={instrumentId} />
+  ) : null;
+  if (!quiet) return <>{comparative}{independent}{after}</>;
   return (
-    <details className={styles.evidenceDrawer}>
-      <summary>The two markets</summary>
-      {body}
-    </details>
+    <>
+      {independent}
+      <details className={styles.evidenceDrawer}>
+        <summary>The two markets</summary>
+        {comparative}
+        {after}
+      </details>
+    </>
   );
 }
 
