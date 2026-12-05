@@ -177,6 +177,20 @@ export function formatGap(bps: number): string {
   return `${sign}${Math.abs(bps).toFixed(1)} bps`;
 }
 
+/** Plain-words gap for small screens / novices: "$2.10 above stock ref (13.6 bps)".
+ *  Falls back to `formatGap + ' vs stock'` when dollar legs are missing. */
+export function formatGapPlain(bps: number, tokenMark: string | null, stockRef: string | null): string {
+  const token = tokenMark != null ? Number(tokenMark) : NaN;
+  const stock = stockRef != null ? Number(stockRef) : NaN;
+  if (Number.isFinite(token) && Number.isFinite(stock) && stock > 0) {
+    const diff = token - stock;
+    if (Math.abs(diff) < 0.005) return `In line with stock ref (${formatGap(bps)})`;
+    const direction = diff > 0 ? 'above' : 'below';
+    return `$${Math.abs(diff).toFixed(2)} ${direction} stock ref (${formatGap(bps)})`;
+  }
+  return `${formatGap(bps)} vs stock`;
+}
+
 /** "11:21:04 AM ET" — the moment a reading was observed, in exchange time. */
 export function formatObservedAt(at: number): string {
   return new Intl.DateTimeFormat('en-US', {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { HouseDeskId } from '../house';
 import {
+  hasStoredPresentation,
   loadDeskPresentation,
   parseViewQuery,
   saveDeskPresentation,
@@ -32,12 +33,23 @@ export function useDeskPresentation(
   useEffect(() => {
     if (!ready || applied.current || typeof window === 'undefined') return;
     applied.current = true;
+    const constrained = shouldPreferCompactView();
+    const stored = hasStoredPresentation(window.localStorage, deskId);
     const fromQuery = parseViewQuery(new URLSearchParams(window.location.search).get('view'));
-    const mode = fromQuery ?? loadDeskPresentation(window.localStorage, deskId, {
-      preferCompactWhenUnset: shouldPreferCompactView(),
-    });
+    // Compact-first: a constrained first visit (coarse pointer / reduced-motion /
+    // save-data, no stored preference) gets Compact even when a shared link
+    // says `view=room`. The Room button stays as explicit opt-in and persists.
+    const mode = constrained && !stored
+      ? 'compact'
+      : fromQuery ?? loadDeskPresentation(window.localStorage, deskId, {
+        preferCompactWhenUnset: constrained,
+      });
     applyRef.current(mode);
-    saveDeskPresentation(window.localStorage, deskId, mode);
+    // Only persist the constrained default when the visitor chose it or it was
+    // already stored — do not lock a forced Compact over a shared Room link.
+    if (!constrained || stored || fromQuery == null || fromQuery === 'compact') {
+      saveDeskPresentation(window.localStorage, deskId, mode);
+    }
     syncViewQuery(mode);
   }, [deskId, ready]);
 

@@ -922,12 +922,14 @@
   border: 1px solid var(--desk-paper-rule, #d8cdb4);
   box-shadow: 0 8px 22px #0002;
 }
-/* Review slips keep their actions in reach on every desk — no extra markup needed. */
+/* Review slips keep their actions in reach on every desk — no extra markup needed.
+   Phase 1D: safe-area aware so the bar clears the home indicator on phones. */
 .ticket[data-ticket-view="review"] .slipActions {
   position: sticky;
-  bottom: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   z-index: 2;
   padding: 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(180deg, var(--desk-paper-light), var(--desk-paper));
   border: 1px solid var(--desk-paper-rule, #d8cdb4);
   box-shadow: 0 8px 22px #0002;

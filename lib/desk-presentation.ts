@@ -21,12 +21,23 @@ export function defaultPresentationForDesk(deskId: HouseDeskId): DeskPresentatio
   return deskRuntimeFor(deskId)?.presentationDefault ?? DEFAULT_DESK_PRESENTATION;
 }
 
-/** Coarse pointer or reduced-motion — prefer Compact for first paint when no preference is stored. */
+/** Coarse pointer, reduced-motion, or save-data — prefer Compact for first paint when no preference is stored. */
 export function shouldPreferCompactView(): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      || window.matchMedia('(pointer: coarse)').matches;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    if (window.matchMedia('(pointer: coarse)').matches) return true;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData === true) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function hasStoredPresentation(storage: Pick<Storage, 'getItem'>, deskId: HouseDeskId): boolean {
+  try {
+    return storage.getItem(presentationStorageKey(deskId)) != null;
   } catch {
     return false;
   }

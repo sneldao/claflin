@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { chromium } from '@playwright/test';
-import { budgetRegressions, percentile } from './room-budget-lib.mjs';
+import { absoluteGoalWarnings, budgetRegressions, percentile } from './room-budget-lib.mjs';
 
 const ROOT = process.cwd();
 const OUT = join(ROOT, '.room-budget');
@@ -176,6 +176,7 @@ async function main() {
       views: { compact: await measureView(browser, 'compact'), room: await measureView(browser, 'room') },
     };
     const failures = budgetRegressions(previous, current);
+    for (const warning of absoluteGoalWarnings(current)) console.log(`room-budget-goal: ${warning}`);
     await mkdir(OUT, { recursive: true });
     await writeFile(join(OUT, 'metrics.latest.json'), JSON.stringify(current, null, 2));
     if (failures.length) throw new Error(`Room budget failed:\n${failures.join('\n')}`);

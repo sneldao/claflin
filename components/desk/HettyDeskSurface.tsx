@@ -456,6 +456,12 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
             <LastFilingLine filing={filing} className={styles.returnFiling} onOpen={() => { countRetrieval('hetty', 'last_filing'); desk.openRecord(filing.recordId); }} />
           )}
           {!roomView && blankSlip && <BlotterHearables lines={HETTY_HEARABLES} onSay={sayToDesk} />}
+          {roomView && !reviewActive && (
+            <div className={styles.typeInstead} data-open="true">
+              <p className={styles.typeInsteadLabel}>Type instead — the same desk answers</p>
+              <BlotterHearables lines={HETTY_HEARABLES} onSay={sayToDesk} />
+            </div>
+          )}
           <ReceiverShell
             stage={instrumentStage}
             label={instrumentLabel}

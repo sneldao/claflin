@@ -15,7 +15,7 @@ import {
   railLabel,
 } from '@/lib/desk/offerings-presentation';
 import { offeringForId } from '@/lib/desk/offerings';
-import { boardRows, formatGap, formatObservedAt, shortAddress, type BoardRow } from '@/lib/desk/board';
+import { boardRows, formatGap, formatGapPlain, formatObservedAt, shortAddress, type BoardRow } from '@/lib/desk/board';
 import { trackFunnel } from '@/lib/funnel/client';
 import type { DeskMark, MarksResult } from '@/lib/trading/marks-shared';
 import foyerStyles from './HouseFoyer.module.css';
@@ -135,6 +135,7 @@ export function HouseOfferings({ onEnter, instruction = '', instructionSource = 
             No verified offering matches that instruction yet. Try a ticker or company name.
           </p>
         ) : (
+          <>
           <table className={foyerStyles.board}>
             <caption className={foyerStyles.boardCaption}>
               Quoted in the desk’s settlement asset — USDC or USDG. {capability}. Marks are
@@ -217,6 +218,56 @@ export function HouseOfferings({ onEnter, instruction = '', instructionSource = 
               })}
             </tbody>
           </table>
+          <ul className={foyerStyles.boardCards} aria-label="Offerings as cards">
+            {rows.map(row => {
+              const expanded = open === row.offeringId;
+              const detailsId = `board-card-${row.symbol}`;
+              const gapPlain = row.gapBps != null
+                ? formatGapPlain(row.gapBps, row.tokenMark, row.stockRef)
+                : row.gapNote;
+              return (
+                <li key={row.offeringId} className={foyerStyles.boardCard} data-expanded={expanded}>
+                  <div className={foyerStyles.boardCardHead}>
+                    <div>
+                      <span className={foyerStyles.boardSymbol}>{row.symbol}</span>
+                      <span className={foyerStyles.boardName}>{row.name}</span>
+                    </div>
+                    <span className={foyerStyles.boardCardPrice}>
+                      {row.tokenMark ? `$${row.tokenMark}` : '—'}
+                    </span>
+                  </div>
+                  <p className={foyerStyles.boardCardMeta}>{row.rail} · {row.venue} · {row.quoteAsset}</p>
+                  <dl className={foyerStyles.boardCardPairs}>
+                    <div><dt>Stock ref</dt><dd>{row.stockRef ? `$${row.stockRef}` : '—'}</dd></div>
+                    <div><dt>Gap</dt><dd>{gapPlain}</dd></div>
+                    <div><dt>Mark</dt><dd>{row.markState === 'stale' ? 'STALE · ' : ''}{row.markSource ?? 'unavailable'}{row.markAt ? ` · ${formatObservedAt(row.markAt)}` : ''}</dd></div>
+                  </dl>
+                  <div className={foyerStyles.boardCardActions}>
+                    <button
+                      type="button"
+                      className={foyerStyles.boardCardDetails}
+                      aria-expanded={expanded}
+                      aria-controls={detailsId}
+                      onClick={() => {
+                        const opening = !expanded;
+                        setOpen(expanded ? null : row.offeringId);
+                        if (opening) trackFunnel({ event: 'offering_dossier_opened' });
+                      }}
+                    >
+                      {expanded ? 'Hide details' : 'Details'}
+                    </button>
+                    <DeskLinks row={row} enter={enter} unsafe={unsafe} />
+                  </div>
+                  {expanded && (
+                    <div id={detailsId} className={foyerStyles.boardCardDossier}>
+                      <RowDetails row={row} />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          </>
         )}
       </div>
     </section>

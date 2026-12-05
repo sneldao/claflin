@@ -31,7 +31,8 @@ import { HETTY_BROADCAST_ENABLED } from '@/lib/hetty/broadcast-flags';
 import { useDeskPresence, type DeskPresence } from '@/lib/hetty/presence';
 import { audienceLinkFor } from '@/lib/hetty/room-name';
 import { formatBroadcastWindow, nextBroadcastWindow, type BroadcastWindow } from '@/lib/hetty/desk-hours';
-import { NightDeskScene } from '../night-desk/NightDeskScene';
+import dynamic from 'next/dynamic';
+const NightDeskScene = dynamic(() => import('../night-desk/NightDeskScene').then(m => m.NightDeskScene), { ssr: false });
 import { FOYER_RECEIPTS } from './foyer-receipts';
 import { useDeskAuth } from '@/components/auth/AuthProvider';
 import { truncateAddress, walletKind } from '@/lib/auth/identity';
@@ -187,6 +188,20 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
   };
   const filings = useHouseFilings();
   const filing = filings[0] ?? null;
+  // First-visit coach: 3 steps, dismissible, never blocks the line.
+  // Shows only with no filings and no instruction yet; hides once the
+  // visitor types/speaks, files, or dismisses (localStorage).
+  const [coachDismissed, setCoachDismissed] = useState(true);
+  useEffect(() => {
+    try {
+      setCoachDismissed(window.localStorage.getItem('claflin.coach.v1.seen') === '1');
+    } catch { setCoachDismissed(false); }
+  }, []);
+  const dismissCoach = () => {
+    try { window.localStorage.setItem('claflin.coach.v1.seen', '1'); } catch {}
+    setCoachDismissed(true);
+  };
+  const showCoach = !coachDismissed && filings.length === 0 && wireInstruction.trim() === '';
 
   /* "The desk is open" — presence read from the room itself, polled while
      the page is up. The lamp renders only on 'open'; 'unknown' is dark. */
@@ -253,12 +268,22 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
   const sharedScene = useHouseScene({ visible: true, layout: 'foyer', view: 'desk', stage: 'arrival', still: !sceneLive });
   const graphics = useHouseGraphics();
   const sceneApi = useHouseSceneApi();
+  // Full scene walk is opt-in: `?scene=full` + Graphics full. Default is calm
+  // native scroll (mobile / constrained / first paint friendly).
+  const [sceneFull, setSceneFull] = useState(false);
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      setSceneFull(params.get('scene') === 'full' && graphics.preference === 'full');
+    } catch { setSceneFull(false); }
+  }, [graphics.preference]);
 
   /* The scroll walk: descending the foyer rides the camera along a curve
      through the room's poses (desk → evidence → review → ledger). Passive,
-     rAF-throttled, and a no-op when the scene is still/lightweight. */
+     rAF-throttled, and a no-op when the scene is still/lightweight.
+     Calm default: only runs when the full scene walk was opted in. */
   useEffect(() => {
-    if (!sceneApi) return;
+    if (!sceneApi || !sceneFull) return;
     let raf = 0;
     const measure = () => {
       raf = 0;
@@ -273,7 +298,7 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
       if (raf) cancelAnimationFrame(raf);
       sceneApi.setTour(null);
     };
-  }, [sceneApi]);
+  }, [sceneApi, sceneFull]);
 
   /* Room measure — one scroll loop drives three signals:
        · the lamp pool warms the room under the reading plane (--room-glow)
@@ -309,9 +334,12 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
         if (i === active) stop.setAttribute('aria-current', 'true');
         else stop.removeAttribute('aria-current');
       });
-      /* The pin exists only on wide, motion-allowed viewports — the same
-         gate the CSS uses, so the exit signal never fires where it can't. */
-      const pinned = !reduced && window.innerWidth > 760;
+      /* The pin exists only for the opted-in full walk on wide,
+         motion-allowed viewports — the same gate the CSS uses, so the exit
+         signal never fires where it can't. */
+      const params = new URLSearchParams(window.location.search);
+      const fullWalk = params.get('scene') === 'full';
+      const pinned = !reduced && window.innerWidth > 760 && fullWalk && sceneFull;
       const exit = hero && pinned && hero.offsetHeight > 0
         ? Math.min(1, Math.max(0, window.scrollY / (hero.offsetHeight * 0.8)))
         : 0;
@@ -332,12 +360,14 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
     };
   }, []);
 
-  /* Inertial scroll — the page glides but never repositions the reader.
-     Snap was removed: the rooms load live marks, lazy portraits and the
-     deal animation after mount, so the claim zones kept moving under the
-     reader and pulling the scroll back to a boundary. Reduced motion
-     keeps the browser's native scroll. */
+  /* Inertial scroll — opt-in only with the full scene walk. Calm default is
+     native scroll: cheaper on mobile CPUs, kinder to screen readers, and no
+     claim-zone drift. Reduced motion keeps the browser's native scroll. */
   useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('scene') !== 'full') return;
+    } catch { return; }
+    if (!sceneFull) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let lenis: { destroy(): void } | null = null;
     let cancelled = false;
@@ -404,7 +434,7 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
   };
 
   return (
-    <div className={foyerStyles.foyer}>
+    <div className={foyerStyles.foyer} data-scene={sceneFull ? 'full' : 'calm'}>
       {!sharedScene && <NightDeskScene view="desk" stage="arrival" layout="foyer" still={!graphics.ready || graphics.lightweight} />}
 
       <header className={foyerStyles.header}>
@@ -430,6 +460,21 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
               {headlineBottom}
             </h1>
             <p className={foyerStyles.lede}>{FOYER_LEDE}</p>
+            <p className={foyerStyles.ledeBoundary}>{FOYER_MOBILE_BOUNDARY}</p>
+            {showCoach && (
+              <div className={foyerStyles.coach} role="region" aria-label="First visit in 30 seconds">
+                <p className={foyerStyles.coachTitle}>First visit in 30 seconds</p>
+                <ol>
+                  <li>Say or type a stock — “buy Apple for 100 USDC”.</li>
+                  <li>Pick the product when two lines light — same company, different rail.</li>
+                  <li>Price it, review the estimate, save a paper record. Nothing moves until you sign.</li>
+                </ol>
+                <div className={foyerStyles.coachActions}>
+                  <a href="#house-example">Hear the desk work</a>
+                  <button type="button" onClick={dismissCoach}>Got it</button>
+                </div>
+              </div>
+            )}
             {presence.state === 'open' && (
               <p className={foyerStyles.broadcastLine} role="status">
                 <span className={foyerStyles.broadcastLamp} aria-hidden="true" />
@@ -704,23 +749,43 @@ function LiveWire({ hetty, jesse, tennie, marks: wireMarks, market, presence, ne
     let lastY = window.scrollY;
     let last = performance.now();
     let raf = 0;
+    let visible = !document.hidden;
+    let onScreen = true;
+    const onVisibility = () => {
+      visible = !document.hidden;
+      last = performance.now();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => {
+          onScreen = entry.isIntersecting;
+          last = performance.now();
+        })
+      : null;
+    io?.observe(win);
     const step = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       const y = window.scrollY;
       velocity += (dt > 0 ? (y - lastY) / dt - velocity : -velocity) * 0.12;
       lastY = y;
-      const half = track.scrollWidth / 2;
-      if (!win.matches(':hover') && !win.matches(':focus-within') && half > 0) {
-        x -= Math.max(-26, 55 + Math.min(velocity * 0.09, 150)) * dt;
-        if (x <= -half) x += half;
+      if (visible && onScreen) {
+        const half = track.scrollWidth / 2;
+        if (!win.matches(':hover') && !win.matches(':focus-within') && half > 0) {
+          x -= Math.max(-26, 55 + Math.min(velocity * 0.09, 150)) * dt;
+          if (x <= -half) x += half;
+        }
+        const skew = Math.max(-4, Math.min(4, velocity * 0.003));
+        track.style.transform = `translateX(${x.toFixed(1)}px) skewX(${skew.toFixed(2)}deg)`;
       }
-      const skew = Math.max(-4, Math.min(4, velocity * 0.003));
-      track.style.transform = `translateX(${x.toFixed(1)}px) skewX(${skew.toFixed(2)}deg)`;
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', onVisibility);
+      io?.disconnect();
+    };
     /* The tape mounts only once marks land — rerun when the track appears. */
   }, [wireMarks.length]);
 

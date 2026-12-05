@@ -15,6 +15,23 @@ const TOLERANCE = {
 };
 const FPS_FLOOR = 1 / 3;
 
+/* Absolute goals from the UX plan: compact must fit a mid-tier phone budget
+   (350KB gz); room carries the on-demand 3D scene and gets a higher ceiling.
+   Goals warn without failing — the relative gate above is the tripwire for
+   sudden jumps; the goal line tracks the slow diet as follow-up work. */
+export const ABSOLUTE_GOALS = { compact: 350 * 1024, room: 750 * 1024 };
+
+export function absoluteGoalWarnings(current) {
+  const warnings = [];
+  for (const view of ['compact', 'room']) {
+    const bytes = current?.views?.[view]?.jsGzipBytes;
+    if (Number.isFinite(bytes) && bytes > ABSOLUTE_GOALS[view]) {
+      warnings.push(`${view}.jsGzipBytes: ${bytes} exceeds the ${ABSOLUTE_GOALS[view]} goal — diet tracked as follow-up`);
+    }
+  }
+  return warnings;
+}
+
 function sceneActive(view) {
   return Number(view?.drawCallsPerFrame) > 0;
 }
