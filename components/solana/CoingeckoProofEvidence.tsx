@@ -122,6 +122,13 @@ export function CoingeckoProofEvidence({ instrumentId }: { instrumentId: string 
               { leg: 'token', price: token },
               { leg: 'venue', price: venuePrice },
             ]} />
+            <p className={evidence.tapeVerdict}>{coingeckoVerdict(proof.referenceDifferenceBps)}</p>
+            {(reserve || volume || proof.venuePool.txnsH24 !== null) && (
+              <p className={evidence.tapeDepth}>
+                {[reserve && `${reserve} in pool`, volume && `${volume} in 24h`, proof.venuePool.txnsH24 !== null && `${proof.venuePool.txnsH24.toLocaleString()} prints in 24h`].filter(Boolean).join(' · ')}
+              </p>
+            )}
+            {/* Exact leg prices sit after the glance, not before it. */}
             <dl className={evidence.tapeCols}>
               <div className={evidence.tapeCol}>
                 <dt>{COINGECKO_TAPE_LABELS.rwa}</dt>
@@ -136,12 +143,6 @@ export function CoingeckoProofEvidence({ instrumentId }: { instrumentId: string 
                 <dd>${proof.venuePool.priceUsd}<small>{proof.venuePool.dex}</small></dd>
               </div>
             </dl>
-            <p className={evidence.tapeVerdict}>{coingeckoVerdict(proof.referenceDifferenceBps)}</p>
-            {(reserve || volume || proof.venuePool.txnsH24 !== null) && (
-              <p className={evidence.tapeDepth}>
-                {[reserve && `${reserve} in pool`, volume && `${volume} in 24h`, proof.venuePool.txnsH24 !== null && `${proof.venuePool.txnsH24.toLocaleString()} prints in 24h`].filter(Boolean).join(' · ')}
-              </p>
-            )}
           </>
         ) : proof && proof.status === 'unavailable' ? (
           <>

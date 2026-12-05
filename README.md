@@ -43,6 +43,46 @@ The web app does not need local Solana tools. `SOLANA_DEVNET_RPC_URL` may overri
 
 Suggested sub-three-minute demo path: open Jesse Room, instruct “buy 10 USDC of NVDAx”, show the real Jupiter quote and risk receipt, file the paper record, sign the optional devnet attestation, then show the transaction/receipt account and the Rust source. Voice the same instruction through ElevenLabs if the demo starts with the receiver already live; do not spend time re-explaining setup.
 
+## Long Tail — Solana × CoinGecko (1–15 Dec 2026, entry in progress)
+
+Pre-existing project, new in-window feature. Before 1 Dec Jesse already had the voice desk, real Jupiter/xStock estimates, browser-local paper records, gated live-settle path, plus the Dev3pack risk receipt + attestation above. During 1–15 Dec Claflin added the independent-check panel (`f7d16b5`, shipped 3 Dec): mint-verified xStock token vs CoinGecko RWA tokenized aggregate vs Solana pool, on Jesse's ticket.
+
+- **Live demo:** `https://claflin.trustfall.xyz/?desk=jesse&view=room` — open AAPLx / NVDAx / TSLAx, the CoinGecko panel reads `comparable` with `Data by CoinGecko API` on the same surface.
+- **Proof API:** `GET /api/desk/jesse/coingecko-proof?instrumentId=sol:<mint>` — 200 JSON, `comparable` or `unavailable` with reason codes, never a synthetic number. Verified 5 Dec on all three mints (AAPLx 9.4bps, NVDAx 34.4bps, TSLAx 22.7bps, `mintVerified:true`, `stale:false`).
+- **Track:** Trading & Financial Markets. Seeker track is a separate native-Android listing — this web entry does not claim it (see below).
+
+### Setup steps
+
+```bash
+nvm use
+pnpm install
+cp env.example .env.local  # fill COINGECKO_API_KEY (Analyst, via https://tally.so/r/4arjxO)
+# COINGECKO_USE_PRO=true for Analyst key, never NEXT_PUBLIC_
+pnpm dev
+pnpm test  # coingecko-jesse-proof, coingecko-client, coingecko-verdict
+```
+
+Full env template: `env.example` (minimal) + `.env.local.example` (full stack). Production: frontend `https://claflin.trustfall.xyz`, API `https://api.claflin.trustfall.xyz` with `COINGECKO_API_KEY` server-only.
+
+### How CoinGecko API is used
+
+Core, not decal. Three legs fetched in parallel per allowlisted xStock (`lib/coingecko/jesse-proof.ts`): `GET /coins/{xstock-id}` (token aggregate + `platforms.solana` mint check), `GET /rwas/{id}/market_chart?days=1` (last `tokenized_prices` = RWA tokenized aggregate, Basic+), `GET /onchain/networks/solana/tokens/{mint}/pools` (top-reserve pool whose base token is the catalog mint). Joined into `referenceDifferenceBps` = 10000 × (venue/rwa − 1). 60s shared edge cache + singleflight ≈ 1 origin proof per instrument per minute. Keyless 429s / keyed failures degrade to `unavailable` with reason codes; transient failures serve last-good flagged `stale`. Every surface showing the data carries `Data by CoinGecko API` + disclaimer: token aggregate and RWA aggregate vs top pool — independent evidence, not a Pyth reading, exchange print, or executable arbitrage. No scores or trading decisions are CoinGecko fields — the spread sentence is ours (`lib/desk/ui-copy.ts`).
+
+### How Solana is used
+
+Onchain data + wallet + program. Venue leg reads real Solana pools (Raydium CLMM above); Jupiter provides the sized venue estimate on the same ticket (pre-existing); receipt attestation signs one devnet transaction from the connected wallet (Dev3pack program `C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj`). No mock fills.
+
+### Screenshots (2–4, cut from 60s walkthrough v3)
+
+1. Jesse ticket with independent-check tape (RWA / token / venue dots + bps verdict + pool depth).
+2. `coingecko-proof` JSON (`comparable`, `mintVerified:true`) beside the ticket.
+3. Unavailable state with reason sentence (e.g. key-required) — honesty grammar.
+4. Attribution close-up (`Data by CoinGecko API` on the same surface).
+
+### Seeker eligibility note
+
+The Long Tail Seeker track (added ~4 Dec, $16,442: $6,250 USDC + 8 Seekers + plans) requires a **native Android app that connects/signs via Mobile Wallet Adapter or Seeker Connect and is deployable to the dApp Store** — web responsive does not qualify, and one project enters one track. Claflin does not claim it with this web build. Path if pursued: wrap the `comparable` proof + Jupiter estimate in an MWA-signed demo (Seed Vault wallet), publish APK to the dApp Store, enter as a *different project* from the Trading entry. Not in scope for the 8 Dec Trading submission.
+
 ## One front door
 
 `/` is Claflin's front door. A fresh visit opens the foyer and house book; a chosen or remembered desk then puts the ticket or the line first, with the room around it. No welcome wizard, broker questionnaire, ratings, automatic microphone request, wallet bootstrapping, or chain picker precedes the work.
