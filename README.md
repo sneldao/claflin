@@ -47,7 +47,8 @@ Suggested sub-three-minute demo path: open Jesse Room, instruct “buy 10 USDC o
 
 Pre-existing project, new in-window feature. Before 1 Dec Jesse already had the voice desk, real Jupiter/xStock estimates, browser-local paper records, gated live-settle path, plus the Dev3pack risk receipt + attestation above. During 1–15 Dec Claflin added the independent-check panel (`f7d16b5`, shipped 3 Dec): mint-verified xStock token vs CoinGecko RWA tokenized aggregate vs Solana pool, on Jesse's ticket.
 
-- **Live demo:** `https://claflin.trustfall.xyz/?desk=jesse&view=room` — open AAPLx / NVDAx / TSLAx, the CoinGecko panel reads `comparable` with `Data by CoinGecko API` on the same surface.
+- **Live demo:** `https://claflin.trustfall.xyz/?desk=jesse&view=room` — open AAPLx / NVDAx / TSLAx, the CoinGecko panel reads `comparable` with `Data by CoinGecko API` on the same surface. A blank Room slip offers `Try a paper quote`, which prices the ghost example through the same voice path in one tap.
+- **Zero-tap judge link** (lands on a priced paper AAPLx slip with the verdict on the surface — no typing, no mic): `https://claflin.trustfall.xyz/?desk=jesse&view=room&offering=backed-xstocks:sol:XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp&side=buy&amount=100&quote=1`. `?quote=1` prices the carried instruction on arrival; any other value (or none) keeps the ordinary fill-then-wait slip.
 - **Proof API:** `GET /api/desk/jesse/coingecko-proof?instrumentId=sol:<mint>` — 200 JSON, `comparable` or `unavailable` with reason codes, never a synthetic number. Verified 5 Dec on all three mints (AAPLx 9.4bps, NVDAx 34.4bps, TSLAx 22.7bps, `mintVerified:true`, `stale:false`).
 - **Track:** Trading & Financial Markets. Seeker track is a separate native-Android listing — this web entry does not claim it (see below).
 

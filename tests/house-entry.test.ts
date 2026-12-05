@@ -176,3 +176,25 @@ describe('house entry', () => {
     });
   });
 });
+
+import { shouldPriceOnArrival } from '../lib/house-entry.ts';
+
+describe('shouldPriceOnArrival', () => {
+  it('prices only on a strict ?quote=1', () => {
+    assert.equal(shouldPriceOnArrival('?quote=1'), true);
+    assert.equal(
+      shouldPriceOnArrival('?desk=jesse&view=room&offering=backed-xstocks:sol:abc&side=buy&amount=100&quote=1'),
+      true,
+    );
+  });
+
+  it('leaves every other flag as fill-then-wait', () => {
+    assert.equal(shouldPriceOnArrival(''), false);
+    assert.equal(shouldPriceOnArrival(null), false);
+    assert.equal(shouldPriceOnArrival(undefined), false);
+    assert.equal(shouldPriceOnArrival('?quote=yes'), false);
+    assert.equal(shouldPriceOnArrival('?quote=11'), false);
+    assert.equal(shouldPriceOnArrival('?quote=0'), false);
+    assert.equal(shouldPriceOnArrival('?side=buy&amount=100'), false);
+  });
+});

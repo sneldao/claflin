@@ -29,7 +29,7 @@ import { draftComplete, JESSE_VOCAB, slipOneLine, slipValidity } from '@/lib/des
 import { comparisonTake } from '@/lib/desk/broker-take';
 import { focusLedgerTitle, paperOutcomeCopy } from '@/lib/trading/outcomes';
 import { getEducationTopic } from '@/lib/education';
-import { EVIDENCE_DISCLAIMER, BLANK_SLIP_TITLE, SLIP_ACTIONS } from '@/lib/desk/ui-copy';
+import { EVIDENCE_DISCLAIMER, BLANK_SLIP_TITLE, SLIP_ACTIONS, TRY_PAPER_QUOTE } from '@/lib/desk/ui-copy';
 import type { DeskMark } from '@/lib/trading/marks-shared';
 import type { MarketClock } from '@/lib/market-clock';
 import styles from '../desk/WorkingDesk.module.css';
@@ -97,6 +97,7 @@ export const JesseTicket = memo(function JesseTicket({
   clock = null,
   blankSlip = false,
   exampleSymbol = 'AAPLx',
+  onTryPaper,
   quietEvidence = false,
   roomView = false,
   provenance,
@@ -117,6 +118,9 @@ export const JesseTicket = memo(function JesseTicket({
   blankSlip?: boolean;
   /** The symbol the blank slip's ghost example names — the tape's widest gap. */
   exampleSymbol?: string;
+  /** The blank slip's one-tap door — prices the ghost example; absent in
+      Compact, which never renders a blank slip. */
+  onTryPaper?: () => void;
   /** Room: keep market evidence behind one disclosure until asked. */
   quietEvidence?: boolean;
   /** Room: the written sentence leads; Compact keeps the DraftForm. */
@@ -385,6 +389,11 @@ export const JesseTicket = memo(function JesseTicket({
             <span aria-hidden="true">Buy 100 USDC of {exampleSymbol}<i className={styles.slipCaret} /></span>
             <span className={styles.srOnly}>For example: buy 100 USDC of {exampleSymbol}.</span>
           </p>
+          {onTryPaper && (
+            <div className={styles.slipActions}>
+              <button type="button" className={styles.secondary} onClick={onTryPaper}>{TRY_PAPER_QUOTE}</button>
+            </div>
+          )}
         </div>
       </section>
     );

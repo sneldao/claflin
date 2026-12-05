@@ -36,6 +36,7 @@ import { useDeskPresentation } from '@/lib/desk/use-desk-presentation';
 import { useLineHotkey } from '@/lib/desk/use-line-hotkey';
 import { scrollToDeskTarget } from '@/lib/desk/scroll-to';
 import { carriedIntentNote } from '@/lib/desk/carried-note';
+import { shouldPriceOnArrival } from '@/lib/house-entry';
 import { signalLine, requestRingOnArrival } from '@/lib/trading/line-signal';
 import { MARKET_LABELS, MODE_HINTS } from '@/lib/desk/ui-copy';
 import { ModeStamp } from './ModeStamp';
@@ -231,6 +232,18 @@ export function JesseDeskSurface({ desk }: { desk: Desk }) {
     const readonlyForeground = jesse.foreground.kind === 'archive'
       || jesse.foreground.kind === 'missing'
       || jesse.foreground.kind === 'receipt';
+    /* Demo links (`?quote=1`) price a carried instruction on arrival, so the
+       room lands mid-story on a priced slip. This is the same run() the
+       spoken path uses — and it only fires when the applied entry completes
+       the slip on a writable one. A mistyped flag degrades to a prefilled
+       slip; a record on screen never auto-fires. */
+    const priceArrival = (partial: Partial<JesseDraft>) => {
+      if (jesse.foreground.kind !== 'draft' && jesse.foreground.kind !== 'pending') return;
+      if (!shouldPriceOnArrival(window.location.search)) return;
+      const arrival = draftIntent({ ...jesse.state.draft, ...partial });
+      if (!arrival) return;
+      void jesse.run({ type: 'draft', intent: arrival, quote: true });
+    };
     const instruction = entryIntent?.instruction;
     if (instruction) {
       offeringApplied.current = gen;
@@ -246,6 +259,7 @@ export function JesseDeskSurface({ desk }: { desk: Desk }) {
         amount: entryIntent?.amount ?? null,
       };
       void jesse.edit(partial, side ? 'side' : 'instrument');
+      priceArrival(partial);
       return;
     }
     if (readonlyForeground) {
@@ -266,6 +280,7 @@ export function JesseDeskSurface({ desk }: { desk: Desk }) {
     if (Object.keys(partial).length === 0) return;
     setProvenance(prev => mergeProvenance(prev, carriedMarks(partial)));
     void jesse.edit(partial, partial.side ? 'side' : partial.amount ? 'amount' : 'instrument');
+    priceArrival(partial);
   }, [desk.entryGen, desk.entryRecordId, entryInstrumentId, entryIntent, jesse]);
 
   const carriedNote = carriedIntentNote(entryIntent, jesse.state.draft);
@@ -323,6 +338,13 @@ export function JesseDeskSurface({ desk }: { desk: Desk }) {
     setHeardNote(result.spokenText);
     scrollToDeskTarget('instruction');
   }, [jesse, recordParsed]);
+
+  /* The blank slip's one-tap door: the ghost example, priced for real through
+     the same voice path a spoken line takes — provenance, scroll and all. */
+  const paperExample = widestGap(deskMarks)?.symbol ?? 'AAPLx';
+  const tryPaper = useCallback(() => {
+    void sayToDesk(`buy 100 USDC of ${paperExample}`);
+  }, [sayToDesk, paperExample]);
 
   const blotter = (
     <BlotterHearables
@@ -432,7 +454,8 @@ export function JesseDeskSurface({ desk }: { desk: Desk }) {
           mark={selectedMark}
           clock={clock}
           blankSlip={blankSlip}
-          exampleSymbol={widestGap(deskMarks)?.symbol ?? 'AAPLx'}
+          exampleSymbol={paperExample}
+          onTryPaper={tryPaper}
           quietEvidence={roomView}
           roomView={roomView}
           provenance={provenance}

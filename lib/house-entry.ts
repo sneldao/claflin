@@ -89,6 +89,21 @@ export function parseEntryIntent(
 
 const RECORD_ID_PATTERN = /^[\w-]{1,100}$/;
 
+/**
+ * Parse `?quote=` — the demo-link flag that prices a carried instruction on
+ * arrival instead of leaving the slip filled but unpriced. Strict `1` only:
+ * anything else (or nothing) keeps the ordinary fill-then-wait behavior, so
+ * a mistyped link degrades to a prefilled slip, never a surprise network call.
+ */
+export function shouldPriceOnArrival(search: string | null | undefined): boolean {
+  if (!search) return false;
+  try {
+    return new URLSearchParams(search).get('quote') === '1';
+  } catch {
+    return false;
+  }
+}
+
 /** Parse `?record=` — a filed paper record's address on its desk. */
 export function parseRecordQuery(raw: string | null | undefined): string | null {
   if (!raw) return null;
@@ -164,7 +179,7 @@ export function clearDeskQuery(historyMode: HistoryMode = 'replace'): void {
   if (typeof window === 'undefined') return;
   try {
     const url = new URL(window.location.href);
-    for (const key of ['desk', 'offering', 'view', 'intent', 'side', 'amount', 'record']) {
+    for (const key of ['desk', 'offering', 'view', 'intent', 'side', 'amount', 'record', 'quote']) {
       url.searchParams.delete(key);
     }
     if (historyMode === 'push') window.history.pushState({}, '', url.toString());

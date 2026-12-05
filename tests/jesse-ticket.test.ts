@@ -38,4 +38,24 @@ describe('jesse blank slip', () => {
     assert.match(html, /slipCaret/);
     assert.doesNotMatch(html, /This slip stays blank/);
   });
+
+  it('offers the ghost example as a one-tap paper quote when the surface wires it', () => {
+    const html = renderToStaticMarkup(createElement(JesseTicket, {
+      jesse: blankDesk,
+      blankSlip: true,
+      roomView: true,
+      exampleSymbol: 'NVDAx',
+      onTryPaper: () => {},
+    }));
+    assert.match(html, /Try a paper quote/);
+  });
+
+  it('shows no paper-quote door without a surface handler', () => {
+    const html = renderToStaticMarkup(createElement(JesseTicket, {
+      jesse: blankDesk,
+      blankSlip: true,
+      roomView: true,
+    }));
+    assert.doesNotMatch(html, /Try a paper quote/);
+  });
 });

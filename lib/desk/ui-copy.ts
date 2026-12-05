@@ -53,6 +53,9 @@ export const SLIP_ACTIONS = {
   compare: 'Compare markets',
 } as const;
 
+/** The Room blank slip's one-tap door — prices the ghost example as written. */
+export const TRY_PAPER_QUOTE = 'Try a paper quote';
+
 /** One caveat line for the whole evidence module — rendered once, not per source. */
 export const EVIDENCE_DISCLAIMER =
   'Reference only — not an exchange print, not arbitrage.';

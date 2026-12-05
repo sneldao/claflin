@@ -159,7 +159,7 @@ Submission gate: fresh video under 3 minutes; visible in-window feature; live pr
 
 ### Long Tail — active pursuit 2026-12-02 (Solana focus; assessed 2026-12-02)
 
-The in-window addition (`f7d16b5`) is an independent check on Jesse's existing ticket: the mint-verified xStock token, CoinGecko's tokenized RWA aggregate, and a Solana pool. It is not an exchange print, a size-specific Jupiter quote or a signal to the Reactive contracts. The existing receipt and gap strip are not new CoinGecko integrations. The [8 Dec gate](../ROADMAP.md#december-evidence-and-handoffs) requires the public API and attributed ticket, not just source code: see the [production check](OPERATIONS.md#jesse-independent-check-release). No new desk or signing path is in scope.
+The in-window addition (`f7d16b5`) is an independent check on Jesse's existing ticket: the mint-verified xStock token, CoinGecko's tokenized RWA aggregate, and a Solana pool. It is not an exchange print, a size-specific Jupiter quote or a signal to the Reactive contracts. The existing receipt and gap strip are not new CoinGecko integrations. The [8 Dec gate](../ROADMAP.md#december-evidence-and-handoffs) requires the public API and attributed ticket, not just source code: see the [production check](OPERATIONS.md#jesse-independent-check-release). No new desk or signing path is in scope. Judge link that lands mid-story on a priced paper slip: `/?desk=jesse&view=room&offering=backed-xstocks:sol:XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp&side=buy&amount=100&quote=1` (`?quote=1` prices the carried instruction on arrival; anything else fills the slip and waits). A blank Room slip offers `Try a paper quote` for the same one-tap path.
 
 ### Known limits
 
