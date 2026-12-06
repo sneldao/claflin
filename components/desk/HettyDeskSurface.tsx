@@ -58,6 +58,7 @@ import { RoomCommandBar } from './RoomCommandBar';
 import { ReceiverShell } from './ReceiverShell';
 import { DeskObjects, TapeMachine } from './BrokerageRoom';
 import { DeskRoom } from './DeskRoom';
+import { ReelDoor } from './ReelDoor';
 import styles from './WorkingDesk.module.css';
 import ticker from "./DeskTicker.module.css";
 import { countRetrieval } from '@/lib/funnel/client';
@@ -530,6 +531,7 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
                 {hettyMethod.questions.map(question => <li key={question}>{question}</li>)}
               </ul>
               <p>{hettyMethod.boundary}</p>
+            <ReelDoor deskId="hetty" />
             </div>
           </details>
         </aside>

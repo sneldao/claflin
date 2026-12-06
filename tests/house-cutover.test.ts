@@ -62,7 +62,10 @@ describe('one canonical house', () => {
     assert.doesNotMatch(desk, /<HettyStatus|styles\.hettyPlate|HOUSE_DESKS\.map/);
     assert.equal(desk.match(/<HettyCall\s/g)?.length, 1);
     assert.ok(desk.indexOf('<HettyCall ') < desk.indexOf('<TradeTicket'), 'the line leads the DOM so small screens and focus order are voice first');
-    assert.match(source('components/desk/TradeTicket.tsx'), /<h1 id="instruction-title"/);
+    /* The ticket's paper chrome lives in the shared shell — the desk
+       passes its title, the shell renders the one h1. */
+    assert.match(source('components/desk/TradeTicket.tsx'), /<RoomTicket/);
+    assert.match(source('components/desk/RoomTicket.tsx'), /<h1 id=\{labelledBy\}/);
   });
   it('shows continuity shells with empty states, without hiding storage failures', () => {
     const desk = source('components/desk/HettyDeskSurface.tsx');
@@ -229,14 +232,17 @@ describe('one canonical house', () => {
        Hetty's — a filed slip is stamped, on either desk. */
     assert.match(jesseTicket, /styles\.stamp/);
     assert.match(jesseTicket, />FILED</);
-    assert.match(jesseTicket, /data-acknowledged=\{record \? 'true' : 'false'\}/);
+    assert.match(jesseTicket, /dataAcknowledged=\{record \? 'true' : 'false'\}/);
     /* The document lifecycle replays its landing on every view change —
-       keyed surfaces remount so draft → review → receipt each settle once. */
-    const jesseViews = [...jesseTicket.matchAll(/key="(missing|receipt|review|draft)"/g)].map(m => m[1]).sort();
-    assert.deepEqual(jesseViews, ['draft', 'missing', 'receipt', 'review']);
-    assert.match(jesseTicket, /className=\{styles\.ticketSurface\}/);
+       keyed surfaces remount so draft → review → receipt each settle once.
+       The shell owns the surface; the desks pass their views. */
+    const jesseViews = [...jesseTicket.matchAll(/view="(blank|draft|missing|receipt|review)"/g)].map(m => m[1]).sort();
+    assert.deepEqual(jesseViews, ['blank', 'draft', 'draft', 'missing', 'receipt', 'review']);
+    const shell = source('components/desk/RoomTicket.tsx');
+    assert.match(shell, /className=\{styles\.ticketSurface\}/);
+    assert.match(shell, /key=\{surfaceKey \?\? view\}/);
     const ticket = source('components/desk/TradeTicket.tsx');
-    assert.match(ticket, /key=\{view\} className=\{styles\.ticketSurface\}/);
+    assert.match(ticket, /view=\{showBlank \? 'blank' : view\}/);
     const css = source('components/desk/WorkingDesk.module.css');
     assert.match(css, /@keyframes exchangeDocument/);
     assert.match(css, /prefers-reduced-motion: reduce\) \{ \.ticketSurface \{ animation: none; \} \}/);

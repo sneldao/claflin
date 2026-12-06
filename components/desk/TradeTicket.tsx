@@ -26,7 +26,7 @@ import { parseDictatedTradeIntent } from '@/lib/trading/dictation-parser';
 import { dictationTicketLine } from '@/lib/trading/voice-tools';
 import { BLANK_SLIP_TITLE, SLIP_ACTIONS } from '@/lib/desk/ui-copy';
 import { WrittenSlip } from './WrittenSlip';
-import { TryPaperDoor } from './TryPaperDoor';
+import { RoomTicket } from './RoomTicket';
 import { ReceiptPortrait } from './ReceiptPortrait';
 import { getHouseDesk } from '@/lib/house';
 import { QuoteReview } from './QuoteReview';
@@ -637,31 +637,40 @@ export const TradeTicket = memo(function TradeTicket({
     />
   );
 
-  return <section
-    id="instruction"
-    className={`${styles.ticket}${slipActive ? ` ${styles.quotationSlip}` : ''}${recorded ? ` ${styles.ticketRecorded}` : ''}${showBlank ? ` ${styles.blankSlip}` : ''}`}
-    aria-labelledby="instruction-title"
-    data-ticket-view={showBlank ? 'blank' : view}
-    data-foreground={foreground.kind}
-    data-slip={slipActive ? 'true' : 'false'}
-    data-acknowledged={recorded ? 'true' : 'false'}
-  >
-    {recorded && <span className={styles.stamp} aria-hidden="true"><span>RECORDED</span><small>{filed?.stamp ?? 'PAPER · FILED'}</small></span>}
-    {liveStamp && <span className={`${styles.stamp} ${styles.stampLive}`} aria-hidden="true"><span>{liveStamp}</span><small>LIVE · BASE</small></span>}
-    <div className={styles.paperTop}>
-      <HouseMark small />
-      <span>CLAFLIN &amp; CO.<small>{paperSub}</small></span>
-      <span className={styles.paperNumber}>{paperNumber}</span>
-    </div>
-    {view === 'draft' && carriedNote && <p className={styles.carriedNote}>{carriedNote}</p>}
-    <h1 id="instruction-title" ref={review} tabIndex={-1}>{showBlank ? BLANK_SLIP_TITLE.hetty : title}</h1>
-    {liveOutcome && <p className={styles.quoteBoundary} role="status">{liveEvidence(liveOutcome.status).label}</p>}      {showBlank && (
-        <p className={styles.slipGhost}>
-          <span aria-hidden="true">Buy $25 of Apple<i className={styles.slipCaret} /></span>
-          <span className={styles.srOnly}>For example: buy $25 of Apple.</span>
-        </p>
-      )}
-      {showBlank && onTryPaper && <TryPaperDoor onTry={onTryPaper} />}
+  return <RoomTicket
+    view={showBlank ? 'blank' : view}
+    className={[
+      slipActive ? styles.quotationSlip : null,
+      recorded ? styles.ticketRecorded : null,
+      showBlank ? styles.blankSlip : null,
+    ].filter(Boolean).join(' ') || undefined}
+    dataForeground={foreground.kind}
+    dataSlip={slipActive ? 'true' : 'false'}
+    dataAcknowledged={recorded ? 'true' : 'false'}
+    top={(
+      <>
+        {recorded && <span className={styles.stamp} aria-hidden="true"><span>RECORDED</span><small>{filed?.stamp ?? 'PAPER · FILED'}</small></span>}
+        {liveStamp && <span className={`${styles.stamp} ${styles.stampLive}`} aria-hidden="true"><span>{liveStamp}</span><small>LIVE · BASE</small></span>}
+      </>
+    )}
+    masthead={(
+      <div className={styles.paperTop}>
+        <HouseMark small />
+        <span>CLAFLIN &amp; CO.<small>{paperSub}</small></span>
+        <span className={styles.paperNumber}>{paperNumber}</span>
+      </div>
+    )}
+    note={view === 'draft' && carriedNote && <p className={styles.carriedNote}>{carriedNote}</p>}
+    title={showBlank ? BLANK_SLIP_TITLE.hetty : title}
+    headingRef={review}
+    blank={{
+      example: 'Buy $25 of Apple',
+      srExample: 'For example: buy $25 of Apple.',
+      onTry: onTryPaper,
+    }}
+    below={(
+      <>
+        {liveOutcome && <p className={styles.quoteBoundary} role="status">{liveEvidence(liveOutcome.status).label}</p>}
     {/* The dictation rail: the ticket's voice, always at the head of the
         paper. It shows the last words the desk heard — or invites the first. */}
     {view === 'draft' && !showBlank && !roomView && (
@@ -694,7 +703,9 @@ export const TradeTicket = memo(function TradeTicket({
         <button type="button" className={styles.secondary} onClick={dismissRecord}>{backLabel}</button>
       </div>
     )}
-    <div key={view} className={styles.ticketSurface}>
+      </>
+    )}
+    >
       {missing ? <div className={styles.pendingSlip}>
         <p className={styles.quoteBoundary} role="status">This paper record is no longer in this browser.<span>It may have been deleted in another tab, or storage could not be read. Nothing else on this desk was changed.</span></p>
       </div> : showBlank ? null : view === 'draft' ? (roomView ? <>
@@ -876,8 +887,7 @@ export const TradeTicket = memo(function TradeTicket({
           </div>
         </WrittenSlip>
       ) : null}
-    </div>
-  </section>;
+  </RoomTicket>;
 });
 
 function HettyDraftForm({

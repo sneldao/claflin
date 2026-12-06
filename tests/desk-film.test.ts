@@ -6,6 +6,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { DESK_FILMS } from '../lib/desk-films';
 import { HouseDesks } from '../components/desk/HouseDesks';
+import { ReelDoor } from '../components/desk/ReelDoor';
 import { HOUSE_DESKS } from '../lib/house';
 
 const source = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -17,7 +18,7 @@ const renderDesks = () => renderToStaticMarkup(createElement(HouseDesks, {
 }));
 
 describe('desk film', () => {
-  it('has a card for jesse, hetty and tennie and none for desks without one', () => {
+  it('has a reel for jesse, hetty and tennie and none for desks without one', () => {
     assert.ok(DESK_FILMS.jesse, 'jesse card registered');
     assert.match(DESK_FILMS.jesse!.src, /jesse-card/);
     assert.match(DESK_FILMS.jesse!.transcript, /bucket shop/);
@@ -82,6 +83,23 @@ describe('desk film', () => {
     const html = renderDesks();
     assert.doesNotMatch(html, /<video/);
     assert.doesNotMatch(html, /halley-card-v1\.mp4/);
+  });
+
+  it('opens the tape desks’ reels from their rooms’ about folds', () => {
+    for (const deskId of ['hetty', 'jesse', 'tennie'] as const) {
+      const html = renderToStaticMarkup(createElement(ReelDoor, { deskId }));
+      assert.match(html, new RegExp(DESK_FILMS[deskId]!.hook.slice(0, 24).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      assert.match(html, new RegExp(`Run the reel · ${DESK_FILMS[deskId]!.length}`));
+      /* nothing autoplays: the overlay mounts only on the watch action */
+      assert.doesNotMatch(html, /<video/);
+      assert.doesNotMatch(html, /aria-modal/);
+    }
+    /* each tape room carries its own door — the foyer holds none */
+    assert.match(source('components/desk/HettyDeskSurface.tsx'), /<ReelDoor deskId="hetty" \/>/);
+    assert.match(source('components/desk/JesseDeskSurface.tsx'), /<ReelDoor deskId="jesse" \/>/);
+    assert.match(source('components/desk/TennieDeskSurface.tsx'), /<ReelDoor deskId="tennie" \/>/);
+    const rooms = renderDesks();
+    assert.equal((rooms.match(/Run the reel/g) ?? []).length, 1, 'foyer keeps only the launch plate reel');
   });
 
   it('portals the overlay to the body so house chrome can’t cover it', () => {

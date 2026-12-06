@@ -30,7 +30,7 @@ import { comparisonTake } from '@/lib/desk/broker-take';
 import { focusLedgerTitle, paperOutcomeCopy } from '@/lib/trading/outcomes';
 import { getEducationTopic } from '@/lib/education';
 import { EVIDENCE_DISCLAIMER, BLANK_SLIP_TITLE, SLIP_ACTIONS } from '@/lib/desk/ui-copy';
-import { TryPaperDoor } from './TryPaperDoor';
+import { RoomTicket } from './RoomTicket';
 import type { DeskMark } from '@/lib/trading/marks-shared';
 import type { MarketClock } from '@/lib/market-clock';
 import styles from '../desk/WorkingDesk.module.css';
@@ -192,16 +192,17 @@ export const JesseTicket = memo(function JesseTicket({
 
   if (foreground.kind === 'missing') {
     return (
-      <section id="instruction" className={styles.ticket} aria-labelledby="instruction-title" data-ticket-view="missing">
-        <PaperChrome liveMode={false} roomView={roomView} />
-        <div className={styles.ticketSurface} key="missing">
+      <RoomTicket
+        view="missing"
+        surfaceKey="missing"
+        masthead={<PaperChrome liveMode={false} roomView={roomView} />}
+      >
         <h1 id="instruction-title" ref={reviewRef} tabIndex={-1}>{title}</h1>
         <p className={styles.notice} role="status">This paper record is no longer in this browser.</p>
         <div className={styles.slipActions}>
           <button type="button" className={styles.secondary} onClick={dismissRecord}>Back to your instruction</button>
         </div>
-        </div>
-      </section>
+      </RoomTicket>
     );
   }
 
@@ -219,10 +220,14 @@ export const JesseTicket = memo(function JesseTicket({
       ? comparisonTake(record.comparison.referenceDifferenceBps)
       : null;
     return (
-      <section id="instruction" className={`${styles.ticket} ${styles.ticketRecorded}`} aria-labelledby="instruction-title" data-ticket-view="receipt" data-acknowledged={record ? 'true' : 'false'}>
-        <PaperChrome liveMode={false} roomView={roomView} />
-        {record && <span className={styles.stamp} aria-hidden="true"><span>FILED</span><small>PAPER · SOLANA</small></span>}
-        <div className={styles.ticketSurface} key="receipt">
+      <RoomTicket
+        view="receipt"
+        surfaceKey="receipt"
+        className={styles.ticketRecorded}
+        dataAcknowledged={record ? 'true' : 'false'}
+        masthead={<PaperChrome liveMode={false} roomView={roomView} />}
+        below={record && <span className={styles.stamp} aria-hidden="true"><span>FILED</span><small>PAPER · SOLANA</small></span>}
+      >
         <h1 id="instruction-title" ref={reviewRef} tabIndex={-1}>{filed.heading}</h1>
         {foreground.kind === 'receipt' && <SignalCaption captionKey="stampThud" />}
         <ReceiptPortrait desk={getHouseDesk('jesse')!} filedAt={record?.createdAt ?? null}>
@@ -260,8 +265,7 @@ export const JesseTicket = memo(function JesseTicket({
           }
         />
         </ReceiptPortrait>
-        </div>
-      </section>
+      </RoomTicket>
     );
   }
 
@@ -272,10 +276,13 @@ export const JesseTicket = memo(function JesseTicket({
        cannot race the lapse. */
     const validity = slipValidity(q.expiresAt, reviewNow);
     return (
-      <section id="instruction" className={styles.ticket} aria-labelledby="instruction-title" data-ticket-view="review">
-        <PaperChrome liveMode={liveMode && liveAvailable} roomView={roomView} />
-        <div className={styles.ticketSurface} key="review">
-        <h1 id="instruction-title" ref={reviewRef} tabIndex={-1}>{title}</h1>
+      <RoomTicket
+        view="review"
+        surfaceKey="review"
+        masthead={<PaperChrome liveMode={liveMode && liveAvailable} roomView={roomView} />}
+        title={title}
+        headingRef={reviewRef}
+      >
         <SignalCaption captionKey="fuseDrain" />
         <WrittenSlip
           mode="review"
@@ -365,8 +372,7 @@ export const JesseTicket = memo(function JesseTicket({
             Book too thin? <Link href="/?desk=halley">Halley can launch a tracker around this mark →</Link>
           </p>
         </WrittenSlip>
-        </div>
-      </section>
+      </RoomTicket>
     );
   }
 
@@ -377,33 +383,35 @@ export const JesseTicket = memo(function JesseTicket({
   /* Room arrival: empty until this visit speaks or taps a line. */
   if (blankSlip) {
     return (
-      <section
-        id="instruction"
-        className={`${styles.ticket} ${styles.blankSlip}`}
-        aria-labelledby="instruction-title"
-        data-ticket-view="blank"
+      <RoomTicket
+        view="blank"
+        surfaceKey="blank"
+        className={styles.blankSlip}
+        masthead={<PaperChrome liveMode={false} roomView={roomView} />}
+        title={BLANK_SLIP_TITLE.jesse}
+        headingRef={reviewRef}
+        blank={{
+          example: `Buy 100 USDC of ${exampleSymbol}`,
+          srExample: `For example: buy 100 USDC of ${exampleSymbol}.`,
+          onTry: onTryPaper,
+        }}
       >
-        <PaperChrome liveMode={false} roomView={roomView} />
-        <div className={styles.ticketSurface} key="blank">
-          <h1 id="instruction-title" ref={reviewRef} tabIndex={-1}>{BLANK_SLIP_TITLE.jesse}</h1>
-          <p className={styles.slipGhost}>
-            <span aria-hidden="true">Buy 100 USDC of {exampleSymbol}<i className={styles.slipCaret} /></span>
-            <span className={styles.srOnly}>For example: buy 100 USDC of {exampleSymbol}.</span>
-          </p>
-          {onTryPaper && <TryPaperDoor onTry={onTryPaper} />}
-        </div>
-      </section>
+        {null}
+      </RoomTicket>
     );
   }
 
   /* Room draft: the written sentence leads; Compact keeps the DraftForm. */
   if (roomView) {
     return (
-      <section id="instruction" className={styles.ticket} aria-labelledby="instruction-title" data-ticket-view="draft">
-        <PaperChrome liveMode={liveMode && liveAvailable} roomView={roomView} />
-        <div className={styles.ticketSurface} key="draft">
-        {carriedNote && <p className={styles.carriedNote}>{carriedNote}</p>}
-        <h1 id="instruction-title" ref={reviewRef} tabIndex={-1}>{title}</h1>
+      <RoomTicket
+        view="draft"
+        surfaceKey="draft"
+        masthead={<PaperChrome liveMode={liveMode && liveAvailable} roomView={roomView} />}
+        note={carriedNote && <p className={styles.carriedNote}>{carriedNote}</p>}
+        title={title}
+        headingRef={reviewRef}
+      >
         <WrittenSlip
           mode="draft"
           draft={draft}
@@ -421,17 +429,19 @@ export const JesseTicket = memo(function JesseTicket({
           ) : null}
           onEdit={onSlipEdit}
         />
-        </div>
-      </section>
+      </RoomTicket>
     );
   }
 
   return (
-    <section id="instruction" className={styles.ticket} aria-labelledby="instruction-title" data-ticket-view="draft">
-      <PaperChrome liveMode={liveMode && liveAvailable} roomView={roomView} />
-      <div className={styles.ticketSurface} key="compact-draft">
-      {carriedNote && <p className={styles.carriedNote}>{carriedNote}</p>}
-      <h1 id="instruction-title" ref={reviewRef} tabIndex={-1}>{title}</h1>
+    <RoomTicket
+      view="draft"
+      surfaceKey="compact-draft"
+      masthead={<PaperChrome liveMode={liveMode && liveAvailable} roomView={roomView} />}
+      note={carriedNote && <p className={styles.carriedNote}>{carriedNote}</p>}
+      title={title}
+      headingRef={reviewRef}
+    >
       <p className={styles.dictationRail} data-active={inFlight === 'quote' ? 'true' : 'false'} role="status" aria-live="polite">
         {inFlight === 'quote'
           ? 'Getting a Jupiter paper estimate…'
@@ -464,8 +474,7 @@ export const JesseTicket = memo(function JesseTicket({
         comparison={state.comparison}
         quietEvidence={quietEvidence}
       />
-      </div>
-    </section>
+    </RoomTicket>
   );
 });
 

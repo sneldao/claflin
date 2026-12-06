@@ -10,9 +10,10 @@ import { ModeStamp } from './ModeStamp';
 import { TickerTape } from './TickerTape';
 import { BlotterHearables } from './BlotterHearables';
 import { RoomCommandBar } from './RoomCommandBar';
-import { TryPaperDoor } from './TryPaperDoor';
+import { RoomTicket } from './RoomTicket';
 import { WrittenSlip } from './WrittenSlip';
 import { LastFilingLine } from './LastFilingLine';
+import { ReelDoor } from './ReelDoor';
 import { useLatestFiling } from '@/lib/trading/useLatestFiling';
 import { RING_EXAMPLES } from '@/lib/desk/ui-copy';
 import { TENNIE_VOCAB, slipValidity, type SlipQuoteLike } from '@/lib/desk/written-slip';
@@ -284,49 +285,86 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
         <DeskObjects />
         <aside className={styles.support} aria-label="Tennie’s direct line">
           <TennieCall tennie={tennie} />
+          <details className={styles.aboutHetty}>
+            <summary>About Tennie Claflin</summary>
+            <div className={styles.popoverPanel}>
+              <p>Tennie Claflin is an AI character inspired by the historical broker, not the person herself or a licensed human broker. She helps make a decision clear. She does not make it for you.</p>
+              <ReelDoor deskId="tennie" />
+            </div>
+          </details>
         </aside>
         {viewed ? (
           <TennieRecordView record={viewed} onClose={tennie.dismissRecord} onRemove={tennie.removeRecord} />
         ) : (
-        <section id="instruction" className={styles.ticket} aria-labelledby="tennie-ticket-title" data-ticket-view={ticketView} data-desk-open="true">
-          <div className={styles.paperTop}>
-            <span>ROBINHOOD STOCK TOKENS<small>CHAIN 4663</small></span>
-            <span className={styles.paperNumber}>—</span>
-          </div>
-          <h1 id="tennie-ticket-title">Tennie’s desk.</h1>
-          <p className={styles.product}>
-            Stock tokens issued by Robinhood Assets (Jersey) Limited. Paper estimates and
-            records only — an estimate is never an order.
-          </p>
-          <details className={styles.productDetails}>
-            <summary>What these tokens are and who may hold them</summary>
-            <p>
-              ERC-20 debt securities carrying issuer eligibility terms — not for US persons.
-              This desk reads the tape and files paper records; nothing here determines
-              eligibility, and nothing moves onchain.
-            </p>
-          </details>
+        <RoomTicket
+          view={ticketView}
+          labelledBy="tennie-ticket-title"
+          dataDeskOpen
+          masthead={(
+            <div className={styles.paperTop}>
+              <span>ROBINHOOD STOCK TOKENS<small>CHAIN 4663</small></span>
+              <span className={styles.paperNumber}>—</span>
+            </div>
+          )}
+          title="Tennie’s desk."
+          blank={{
+            example: 'Buy 100 USDG of Tesla',
+            srExample: 'For example: buy 100 USDG of Tesla.',
+            onTry: () => applyTennieHearable(TENNIE_TRY_LINE),
+          }}
+          below={(
+            <>
+              <p className={styles.product}>
+                Stock tokens issued by Robinhood Assets (Jersey) Limited. Paper estimates and
+                records only — an estimate is never an order.
+              </p>
+              <details className={styles.productDetails}>
+                <summary>What these tokens are and who may hold them</summary>
+                <p>
+                  ERC-20 debt securities carrying issuer eligibility terms — not for US persons.
+                  This desk reads the tape and files paper records; nothing here determines
+                  eligibility, and nothing moves onchain.
+                </p>
+              </details>
 
-          <TickerTape
-            marks={marks.result?.marks ?? []}
-            failed={marks.failed}
-            stale={marks.stale}
-            asOf={marks.result?.asOf}
-            disabled={tennie.state.stage === 'quoting'}
-            onSelect={id => tennie.edit({ instrumentId: id as RobinhoodInstrumentId })}
-          />
-
-          <div className={styles.ticketSurface}>
+              <TickerTape
+                marks={marks.result?.marks ?? []}
+                failed={marks.failed}
+                stale={marks.stale}
+                asOf={marks.result?.asOf}
+                disabled={tennie.state.stage === 'quoting'}
+                onSelect={id => tennie.edit({ instrumentId: id as RobinhoodInstrumentId })}
+              />
+            </>
+          )}
+          footer={(
+            <>
+              {tennie.records.length > 0 && (
+                <details className={styles.aboutHetty}>
+                  <summary>Filed paper ({tennie.records.length})</summary>
+                  <div className={styles.popoverPanel}>
+                    <ul className={styles.ledgerLines}>
+                      {tennie.records.map(record => (
+                        <li key={record.id}>
+                          <button type="button" onClick={() => tennie.openRecord(record.id)}>
+                            <strong>{recordLine(record)}</strong>
+                            <span>{new Date(record.createdAt).toLocaleDateString()}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
+              )}
+              <p className={styles.paperFoot}>PAPER ONLY · ESTIMATES ARE NOT OFFERS · NOTHING SETTLES</p>
+            </>
+          )}
+        >
             {tennieBlank && filing?.deskId === 'tennie' && (
               <LastFilingLine filing={filing} className={styles.returnFiling} onOpen={() => { countRetrieval('tennie', 'last_filing'); tennie.openRecord(filing.recordId); }} />
             )}
             {tennieBlank && (
               <>
-                <p className={styles.slipGhost}>
-                  <span aria-hidden="true">Buy 100 USDG of Tesla<i className={styles.slipCaret} /></span>
-                  <span className={styles.srOnly}>For example: buy 100 USDG of Tesla.</span>
-                </p>
-                <TryPaperDoor onTry={() => applyTennieHearable(TENNIE_TRY_LINE)} />
                 <RoomCommandBar label="Tell Tennie — the same desk answers" placeholder="e.g. price 100 USDG of Tesla" onSubmit={applyTennieHearable} />
                 <BlotterHearables
                   lines={RING_EXAMPLES.tennie}
@@ -433,27 +471,7 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
                 onEdit={onSlipEdit}
               />
             )}
-          </div>
-
-          {tennie.records.length > 0 && (
-            <details className={styles.aboutHetty}>
-              <summary>Filed paper ({tennie.records.length})</summary>
-              <div className={styles.popoverPanel}>
-                <ul className={styles.ledgerLines}>
-                  {tennie.records.map(record => (
-                    <li key={record.id}>
-                      <button type="button" onClick={() => tennie.openRecord(record.id)}>
-                        <strong>{recordLine(record)}</strong>
-                        <span>{new Date(record.createdAt).toLocaleDateString()}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </details>
-          )}
-          <p className={styles.paperFoot}>PAPER ONLY · ESTIMATES ARE NOT OFFERS · NOTHING SETTLES</p>
-        </section>
+        </RoomTicket>
         )}
       </div>
     </DeskRoom>

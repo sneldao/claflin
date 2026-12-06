@@ -6,8 +6,8 @@ import type { DeskFilm } from '@/lib/desk-films';
 import scene from './DeskScene.module.css';
 
 /**
- * The desk's card playing — a paper-framed overlay opened from the verso
- * of a foyer card or the launch plate's reel control. Mounted on choice:
+ * The desk's reel playing — a paper-framed overlay opened from a room's
+ * about fold or the launch plate's reel control. Mounted on choice:
  * the video is inert until the caller asks for it (poster first,
  * metadata preload only).
  */

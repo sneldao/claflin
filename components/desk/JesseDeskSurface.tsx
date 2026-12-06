@@ -15,6 +15,7 @@ import { LastFilingLine } from './LastFilingLine';
 import { useLatestFiling } from '@/lib/trading/useLatestFiling';
 import { RoomTape } from './RoomTape';
 import { ReceiverShell } from './ReceiverShell';
+import { ReelDoor } from './ReelDoor';
 import type { useTradingDesk } from '@/lib/trading/useTradingDesk';
 import { SOLANA_INSTRUMENTS } from '@/lib/solana/catalog';
 import { offeringCoversDesk, offeringForId } from '@/lib/desk/offerings';
@@ -444,6 +445,13 @@ export function JesseDeskSurface({ desk }: { desk: Desk }) {
             <span>The tape runs all night.</span>
             <p>The house keeps the record.</p>
           </div>
+          <details className={styles.aboutHetty}>
+            <summary>About Jesse Livermore</summary>
+            <div className={styles.popoverPanel}>
+              <p>Jesse Livermore is an AI character inspired by the historical trader, not the person himself or a licensed human broker. He helps make a decision clear. He does not make it for you.</p>
+              <ReelDoor deskId="jesse" />
+            </div>
+          </details>
         </aside>
         <JesseTicket
           jesse={jesse}

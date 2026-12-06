@@ -2,8 +2,9 @@ import type { HouseDeskId } from './house';
 
 /**
  * Broker character films — archival cards produced in WinFactory
- * (entries/claflin-broker-cards). Each desk that has a card gets an entry
- * here; the foyer card turns over only where a film exists.
+ * (entries/claflin-broker-cards). Each desk with a reel gets an entry
+ * here; Halley's launch plate and the tape rooms' about folds open the
+ * overlay only where a film exists.
  */
 export type DeskFilm = {
   src: string;
