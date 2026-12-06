@@ -3,7 +3,9 @@
  * Never imports a private key. signTransaction returns signed tx bytes.
  */
 
-import { VersionedTransaction } from '@solana/web3.js';
+/* @solana/web3.js loads only at signing time (see signTransaction below) —
+   the arrival bundle must not carry the venue's signing codec. */
+import type { VersionedTransaction } from '@solana/web3.js';
 import type { SolanaNetwork } from './contracts';
 
 export interface SolanaWalletAccount {
@@ -102,7 +104,10 @@ export function createBrowserSolanaWallet(): SolanaWalletPort {
       if (!provider || !account) {
         throw new Error('Connect a Solana wallet before signing.');
       }
-      const tx = VersionedTransaction.deserialize(transaction);
+      /* The signing codec arrives with the signing moment, not the desk —
+         the same bytes deserialize here as in the static import. */
+      const { VersionedTransaction: LiveTransaction } = await import('@solana/web3.js');
+      const tx = LiveTransaction.deserialize(transaction);
       const signed = await provider.signTransaction(tx);
       return signed.serialize();
     },

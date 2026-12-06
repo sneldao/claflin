@@ -199,6 +199,20 @@ describe('rail-neutral desk architecture', () => {
     assert.throws(() => parseJesseEstimate(baseQuote));
   });
 
+  it('keeps the venue signing codec out of the arrival bundle', () => {
+    /* lib/solana/wallet.ts runs on arrival (the readiness probe), so a
+       static venue-codec import ships ~70KB gzip to every first paint.
+       The codec may only arrive with the signing moment, never statically. */
+    const walletPath = fileURLToPath(new URL('../lib/solana/wallet.ts', import.meta.url));
+    const walletSource = readFileSync(walletPath, 'utf8');
+    for (const line of walletSource.split('\n')) {
+      if (/from '@solana\/web3\.js'/.test(line)) {
+        assert.ok(/^\s*import type\b/.test(line), `static venue-codec import ships on arrival: ${line.trim()}`);
+      }
+    }
+    assert.match(walletSource, /await import\('@solana\/web3\.js'\)/);
+  });
+
   it('uses one instruction and lifecycle vocabulary across desk refinements', () => {
     const instruction: DeskInstruction = JESSE_SELL_INTENT;
     assert.equal(instruction.side, 'sell');
