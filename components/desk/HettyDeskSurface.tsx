@@ -18,6 +18,7 @@ import { LIVE_EXECUTION_ENABLED } from '@/lib/trading/domain';
 import { rememberSlipDedication } from '@/lib/trading/desk-slips';
 import { signalLine } from '@/lib/trading/line-signal';
 import { LINE_FOOT, MARKET_LABELS, MODE_HINTS } from '@/lib/desk/ui-copy';
+import { HETTY_HEARABLES, HETTY_TRY_LINE, resolveHettyHearable } from '@/lib/desk/hetty-hearables';
 import { ModeStamp } from './ModeStamp';
 import type { DeskMark } from '@/lib/trading/marks-shared';
 import type { HouseDeskId } from '@/lib/house';
@@ -61,12 +62,6 @@ import ticker from "./DeskTicker.module.css";
 import { countRetrieval } from '@/lib/funnel/client';
 
 const NO_MARKS: DeskMark[] = [];
-
-const HETTY_HEARABLES = [
-  'buy $25 of Apple',
-  'what’s moving on the tape?',
-  'explain the estimate before I decide',
-] as const;
 
 const RoomPresentation = dynamic(
   () => import('./RoomPresentation').then(m => m.RoomPresentation),
@@ -115,6 +110,10 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
   const liveJournal = useLiveJournal(desk.deskId);
   const [hettyLive, setHettyLive] = useState(false);
   const [spoken, setSpoken] = useState<string | null>(null);
+  /* A tap that asks instead of instructing answers beside the blotter —
+     the slip stays blank until a line puts work on it. */
+  const [heardNote, setHeardNote] = useState<string | null>(null);
+  const [methodOpen, setMethodOpen] = useState(false);
   const [hettySaid, setHettySaid] = useState<string | null>(null);
   const [practiceReturn, setPracticeReturn] = useState(false);
   const [presentation, setPresentation] = useState<DeskPresentation>('compact');
@@ -339,7 +338,9 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
   };
 
   const sayToDesk = useCallback((phrase: string) => {
-    if (phrase === 'buy $25 of Apple') {
+    const call = resolveHettyHearable(phrase, marks.result?.marks ?? NO_MARKS, clock);
+    if (call.action === 'trade') {
+      setHeardNote(null);
       const apple = resolveDeskAlias('apple');
       if (apple?.quoteSupported) {
         const prior = desk.state.draft;
@@ -359,8 +360,22 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
         return;
       }
     }
+    if (call.action === 'tape') {
+      /* A question, not an instruction — answer beside the blotter and
+         leave the slip blank. */
+      setSpoken(null);
+      setHeardNote(call.note);
+      return;
+    }
+    if (call.action === 'method') {
+      setSpoken(null);
+      setHeardNote(null);
+      setMethodOpen(true);
+      scrollToDeskTarget('hetty-method');
+      return;
+    }
     signalLine();
-  }, [desk, handleUserSpoken, mergeSlipProv]);
+  }, [desk, clock, marks.result, handleUserSpoken, mergeSlipProv]);
 
   useLineHotkey();
 
@@ -455,11 +470,11 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
           {blankSlip && filing?.deskId === 'hetty' && (
             <LastFilingLine filing={filing} className={styles.returnFiling} onOpen={() => { countRetrieval('hetty', 'last_filing'); desk.openRecord(filing.recordId); }} />
           )}
-          {!roomView && blankSlip && <BlotterHearables lines={HETTY_HEARABLES} onSay={sayToDesk} />}
+          {!roomView && blankSlip && <BlotterHearables lines={HETTY_HEARABLES} onSay={sayToDesk} note={heardNote ? <p className={styles.callNote} role="status">{heardNote}</p> : null} />}
           {roomView && !reviewActive && (
             <div className={styles.typeInstead} data-open="true">
               <p className={styles.typeInsteadLabel}>Type instead — the same desk answers</p>
-              <BlotterHearables lines={HETTY_HEARABLES} onSay={sayToDesk} />
+              <BlotterHearables lines={HETTY_HEARABLES} onSay={sayToDesk} note={heardNote ? <p className={styles.callNote} role="status">{heardNote}</p> : null} />
             </div>
           )}
           <ReceiverShell
@@ -476,7 +491,7 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
             <p>The house keeps the record.</p>
             <DeskNoteLine deskId={desk.deskId} muted={hettyLive} />
           </div>
-          <details className={styles.aboutHetty}>
+          <details className={styles.aboutHetty} id="hetty-method" open={methodOpen} onToggle={event => setMethodOpen(event.currentTarget.open)}>
             <summary>About Hetty Green</summary>
             <div className={styles.popoverPanel}>
               <p>Hetty Green is an AI character inspired by the historical financier, not the person herself or a licensed human broker. She helps make a decision clear. She does not make it for you. {LIVE_EXECUTION_ENABLED ? 'She cannot sign or execute — the Execute button on your slip is yours alone.' : 'This release is paper-only; she cannot place a real order.'}</p>
@@ -500,6 +515,9 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
           onLiveJournalChange={liveJournal.reload}
           carriedNote={carriedNote}
           blankSlip={blankSlip}
+          /* The blank slip's one-tap door: the ghost example, word for word,
+             through the same tap path the blotter uses. */
+          onTryPaper={() => sayToDesk(HETTY_TRY_LINE)}
           roomView={roomView}
           provenance={slipProv}
           superseded={superseded}

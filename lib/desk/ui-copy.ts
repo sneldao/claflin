@@ -174,6 +174,9 @@ export const TURRET_COPY = {
    *  foreground — the visitor sees the desk work *before* they have
    *  to lift the receiver. */
   hearTheDesk: 'Hear the desk work',
+  /** Label over the one-tap example sentences. Shown on an empty line and
+   *  after an unmatched one — never once the lamps are lit. */
+  tryLine: 'Try one — watch the lamps:',
 } as const;
 
 /** What an onchain gap on the wire is measured against. */

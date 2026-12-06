@@ -31,7 +31,7 @@ const quote: QuoteEstimate = {
   blockNumber: 123, blockTimestamp: now / 1000 - 2, quotedAt: now, expiresAt: now + 30000, assumptions: PAPER_ASSUMPTIONS,
 };
 const reviewed = (): DeskState => ({ ...initialDesk(intent), stage: 'review', quote });
-function render(state: DeskState, options: { time?: number; historyReady?: boolean; error?: string; records?: ReturnType<typeof useTradingDesk>['records']; viewedRecordId?: string | null; focusedRecordId?: string | null } = {}) {
+function render(state: DeskState, options: { time?: number; historyReady?: boolean; error?: string; records?: ReturnType<typeof useTradingDesk>['records']; viewedRecordId?: string | null; focusedRecordId?: string | null; ticket?: Record<string, unknown> } = {}) {
   const clock = mock.method(Date, 'now', () => options.time ?? now);
   const noop = () => {};
   const desk: ReturnType<typeof useTradingDesk> = {
@@ -43,7 +43,7 @@ function render(state: DeskState, options: { time?: number; historyReady?: boole
     deskId: 'hetty', activeDesk: { id: 'hetty', name: 'Hetty', shortName: 'Hetty', market: 'Base', approach: '', access: 'Coinbase Tokenized Stocks · Base paper', status: 'paper' },
     open: true, switchDesk: noop, enterDesk: noop, entryPhase: 'desk', foreground: foregroundDocument(state, options.viewedRecordId ?? null, options.records),
   };
-  try { return renderToStaticMarkup(createElement(TradeTicket, { desk })); }
+  try { return renderToStaticMarkup(createElement(TradeTicket, { desk, ...options.ticket })); }
   finally { clock.mock.restore(); }
 }
 const visible = (html: string) => html
@@ -177,6 +177,21 @@ describe('one working document at a time', () => {
     assert.doesNotMatch(visible(html), /0\.02948502/);
     assert.doesNotMatch(visible(html), /Save paper record/);
     assert.doesNotMatch(html, /data-acknowledged="true"/);
+  });
+  it('offers the ghost example as a one-tap paper quote when the surface wires it', () => {
+    const html = render(initialDesk(intent), {
+      ticket: { blankSlip: true, roomView: true, onTryPaper: () => {} },
+    });
+    assert.match(html, /data-ticket-view="blank"/);
+    assert.match(html, /Buy \$25 of Apple/);
+    assert.match(html, /Try a paper quote/);
+  });
+  it('shows no paper-quote door without a surface handler', () => {
+    const html = render(initialDesk(intent), {
+      ticket: { blankSlip: true, roomView: true },
+    });
+    assert.match(html, /data-ticket-view="blank"/);
+    assert.doesNotMatch(html, /Try a paper quote/);
   });
   it('keeps sell inputs and outputs in their actual units', () => {
     const sell: TradeIntent = { ...intent, side: 'sell', unit: 'token', amount: '0.25' };

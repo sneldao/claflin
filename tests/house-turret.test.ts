@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createElement, act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { lampFor, litDesks, readInstruction, turretReply } from '../lib/desk/turret';
+import { lampFor, litDesks, readInstruction, tryLineSentences, tryLineSymbols, turretReply } from '../lib/desk/turret';
 import { HouseFoyer } from '../components/desk/HouseFoyer';
 import { resetContainer, getRootElement } from './jsdom-setup';
 
@@ -44,6 +44,18 @@ describe('turret reading (pure)', () => {
     assert.equal(lampFor(reading, 'hetty'), 'quiet');
     assert.equal(lampFor(reading, 'jesse'), 'quiet');
     assert.match(turretReply(reading, OPEN)!, /^No line carries that yet\. The house book covers .*AAPL/);
+  });
+
+  it('try chips name covered underlyings and stay few', () => {
+    const sentences = tryLineSentences(tryLineSymbols());
+    assert.ok(sentences.length > 0 && sentences.length <= 3, 'a few examples, not the book');
+    for (const sentence of sentences) {
+      assert.equal(readInstruction(sentence).kind, 'matched', `“${sentence}” lights the line`);
+    }
+    assert.deepEqual(
+      tryLineSentences(['A', 'B', 'C', 'D', 'E']),
+      ['Buy A for 100 USDC', 'Buy B for 100 USDC', 'Buy C for 100 USDC'],
+    );
   });
 
   it('routes explicit launch verbs to the launch desk, not the tape lines', () => {
@@ -379,6 +391,27 @@ describe('house turret (component)', () => {
     const button = Array.from(matches!.querySelectorAll('button')).find(b => /Continue with/.test(b.textContent ?? ''))!;
     await act(async () => { button.dispatchEvent(new (window as any).MouseEvent('click', { bubbles: true })); });
     assert.equal(entered.length, 1);
+  });
+
+  it('try chips light the lamps in one tap — and rescue an unmatched line', async () => {
+    await mount();
+    const chips = () => Array.from(getRootElement().querySelectorAll('.tryChip')) as HTMLElement[];
+    assert.ok(chips().length > 0 && chips().length <= 3, 'an empty line offers example taps');
+    const first = chips()[0]!.textContent ?? '';
+    assert.match(first, /^Buy \w+ for 100 USDC$/);
+    await act(async () => { chips()[0]!.dispatchEvent(new (window as any).MouseEvent('click', { bubbles: true })); });
+    assert.equal(
+      (getRootElement().querySelector('.instructionSearch input') as HTMLInputElement).value,
+      first,
+      'the tap writes the sentence onto the line',
+    );
+    assert.ok(Object.values(lamps()).includes('match'), 'the tap lights at least one lamp');
+    assert.equal(getRootElement().querySelector('.tryChip'), null, 'chips leave once the line carries work');
+
+    await type('buy dogecoin');
+    assert.match(getRootElement().textContent ?? '', /No line carries that yet/);
+    assert.ok(chips().length > 0, 'an unmatched line offers the way back');
+    assert.equal(micCalls, 0, 'tapping never asks for the mic');
   });
 
   it('holding Space asks for the mic; a denial falls back to typing, honestly', async () => {

@@ -29,7 +29,8 @@ import { draftComplete, JESSE_VOCAB, slipOneLine, slipValidity } from '@/lib/des
 import { comparisonTake } from '@/lib/desk/broker-take';
 import { focusLedgerTitle, paperOutcomeCopy } from '@/lib/trading/outcomes';
 import { getEducationTopic } from '@/lib/education';
-import { EVIDENCE_DISCLAIMER, BLANK_SLIP_TITLE, SLIP_ACTIONS, TRY_PAPER_QUOTE } from '@/lib/desk/ui-copy';
+import { EVIDENCE_DISCLAIMER, BLANK_SLIP_TITLE, SLIP_ACTIONS } from '@/lib/desk/ui-copy';
+import { TryPaperDoor } from './TryPaperDoor';
 import type { DeskMark } from '@/lib/trading/marks-shared';
 import type { MarketClock } from '@/lib/market-clock';
 import styles from '../desk/WorkingDesk.module.css';
@@ -389,11 +390,7 @@ export const JesseTicket = memo(function JesseTicket({
             <span aria-hidden="true">Buy 100 USDC of {exampleSymbol}<i className={styles.slipCaret} /></span>
             <span className={styles.srOnly}>For example: buy 100 USDC of {exampleSymbol}.</span>
           </p>
-          {onTryPaper && (
-            <div className={styles.slipActions}>
-              <button type="button" className={styles.secondary} onClick={onTryPaper}>{TRY_PAPER_QUOTE}</button>
-            </div>
-          )}
+          {onTryPaper && <TryPaperDoor onTry={onTryPaper} />}
         </div>
       </section>
     );

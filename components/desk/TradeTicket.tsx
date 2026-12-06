@@ -26,6 +26,7 @@ import { parseDictatedTradeIntent } from '@/lib/trading/dictation-parser';
 import { dictationTicketLine } from '@/lib/trading/voice-tools';
 import { BLANK_SLIP_TITLE, SLIP_ACTIONS } from '@/lib/desk/ui-copy';
 import { WrittenSlip } from './WrittenSlip';
+import { TryPaperDoor } from './TryPaperDoor';
 import { ReceiptPortrait } from './ReceiptPortrait';
 import { getHouseDesk } from '@/lib/house';
 import { QuoteReview } from './QuoteReview';
@@ -385,6 +386,7 @@ export const TradeTicket = memo(function TradeTicket({
   onSlipEdit,
   onDictated,
   brokerTake = null,
+  onTryPaper,
 }: {
   desk: ReturnType<typeof useTradingDesk>;
   liveMode: boolean;
@@ -399,6 +401,9 @@ export const TradeTicket = memo(function TradeTicket({
   carriedNote?: string | null;
   /** Room first paint: blank blotter until the line puts work on it. */
   blankSlip?: boolean;
+  /** The blank slip's one-tap door — prices the ghost example; absent in
+      Compact, which never renders a blank slip. */
+  onTryPaper?: () => void;
   /** Room: the written sentence leads; Compact keeps the HettyDraftForm. */
   roomView?: boolean;
   /** Where each written value came from — said, kept, assumed, the line, hand, foyer. */
@@ -650,13 +655,13 @@ export const TradeTicket = memo(function TradeTicket({
     </div>
     {view === 'draft' && carriedNote && <p className={styles.carriedNote}>{carriedNote}</p>}
     <h1 id="instruction-title" ref={review} tabIndex={-1}>{showBlank ? BLANK_SLIP_TITLE.hetty : title}</h1>
-    {liveOutcome && <p className={styles.quoteBoundary} role="status">{liveEvidence(liveOutcome.status).label}</p>}
-    {showBlank && (
-      <p className={styles.slipGhost}>
-        <span aria-hidden="true">Buy $25 of Apple<i className={styles.slipCaret} /></span>
-        <span className={styles.srOnly}>For example: buy $25 of Apple.</span>
-      </p>
-    )}
+    {liveOutcome && <p className={styles.quoteBoundary} role="status">{liveEvidence(liveOutcome.status).label}</p>}      {showBlank && (
+        <p className={styles.slipGhost}>
+          <span aria-hidden="true">Buy $25 of Apple<i className={styles.slipCaret} /></span>
+          <span className={styles.srOnly}>For example: buy $25 of Apple.</span>
+        </p>
+      )}
+      {showBlank && onTryPaper && <TryPaperDoor onTry={onTryPaper} />}
     {/* The dictation rail: the ticket's voice, always at the head of the
         paper. It shows the last words the desk heard — or invites the first. */}
     {view === 'draft' && !showBlank && !roomView && (

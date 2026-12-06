@@ -9,6 +9,7 @@ import { EvidenceDelta, EvidencePanel, EvidenceRow } from './EvidencePanel';
 import { ModeStamp } from './ModeStamp';
 import { TickerTape } from './TickerTape';
 import { BlotterHearables } from './BlotterHearables';
+import { TryPaperDoor } from './TryPaperDoor';
 import { LastFilingLine } from './LastFilingLine';
 import { useLatestFiling } from '@/lib/trading/useLatestFiling';
 import { RING_EXAMPLES } from '@/lib/desk/ui-copy';
@@ -22,6 +23,12 @@ import type { RobinhoodInstrument, RobinhoodInstrumentId } from '@/lib/robinhood
 import type { TenniePaperRecord } from '@/lib/robinhood/paper';
 import type { useTradingDesk } from '@/lib/trading/useTradingDesk';
 import styles from './WorkingDesk.module.css';
+
+/* The blank slip's one-tap door line — the Tesla hearable, resolved from the
+   shared blotter vocabulary so the door never drifts from what the desk
+   hears. It drafts a full paper slip through the same tap path. */
+const TENNIE_TRY_LINE = RING_EXAMPLES.tennie.find(line => /tesla/i.test(line))
+  ?? 'price 100 USDG of Tesla';
 
 type Desk = ReturnType<typeof useTradingDesk>;
 
@@ -350,11 +357,18 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
               <LastFilingLine filing={filing} className={styles.returnFiling} onOpen={() => { countRetrieval('tennie', 'last_filing'); tennie.openRecord(filing.recordId); }} />
             )}
             {tennieBlank && (
-              <BlotterHearables
-                lines={RING_EXAMPLES.tennie}
-                onSay={applyTennieHearable}
-                note={hearNote ? <p className={styles.callNote} role="status">{hearNote}</p> : null}
-              />
+              <>
+                <p className={styles.slipGhost}>
+                  <span aria-hidden="true">Buy 100 USDG of Tesla<i className={styles.slipCaret} /></span>
+                  <span className={styles.srOnly}>For example: buy 100 USDG of Tesla.</span>
+                </p>
+                <TryPaperDoor onTry={() => applyTennieHearable(TENNIE_TRY_LINE)} />
+                <BlotterHearables
+                  lines={RING_EXAMPLES.tennie}
+                  onSay={applyTennieHearable}
+                  note={hearNote ? <p className={styles.callNote} role="status">{hearNote}</p> : null}
+                />
+              </>
             )}
             {!tennieBlank && tennie.state.stage === 'draft' && (
               <p className={styles.slipLine} aria-live="polite" title="Your instruction in one line">

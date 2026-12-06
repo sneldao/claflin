@@ -6,7 +6,7 @@ import { DESK_CAPABILITIES, HOUSE_DESKS, type HouseDesk, type HouseDeskId } from
 import { offeringForId } from '@/lib/desk/offerings';
 import { PRODUCT_FACTS } from '@/lib/desk/board';
 import { offeringCapabilityText, openDesksForOffering, railLabel, soleOfferingForDesk, venueLabel } from '@/lib/desk/offerings-presentation';
-import { lampFor, readInstruction, turretReply, type LineLamp } from '@/lib/desk/turret';
+import { lampFor, readInstruction, tryLineSentences, tryLineSymbols, turretReply, type LineLamp } from '@/lib/desk/turret';
 import { LAUNCH_LINE, LINE_IDENTITY, TURRET_COPY } from '@/lib/desk/ui-copy';
 import type { MicReason } from '@/lib/funnel/events';
 import foyerStyles from './HouseFoyer.module.css';
@@ -107,6 +107,19 @@ export function HouseTurret({ instruction, onInstruction, lineDesks, planned, on
   const reading = readInstruction(instruction);
   const deskIds = lineDesks.map(desk => desk.id);
   const reply = turretReply(reading, deskIds);
+  /* One-tap doors onto the line: example sentences on an empty visit, and
+     the same rescue after an unmatched one. Each names a covered
+     underlying, so the tap lights the lamps — the visitor never has to
+     guess the book's vocabulary. Hidden once the line is carrying work. */
+  const trySentences = reading.kind === 'unmatched'
+    ? tryLineSentences(reading.supported)
+    : reading.kind === 'empty'
+      ? tryLineSentences(tryLineSymbols())
+      : [];
+  const tryLine = (sentence: string) => {
+    onInstruction(sentence, 'typed');
+    onCommit?.(sentence, 'typed');
+  };
 
   if (state.status === 'success' && state.transcript && state.transcript !== heard) {
     setHeard(state.transcript);
@@ -286,6 +299,18 @@ export function HouseTurret({ instruction, onInstruction, lineDesks, planned, on
         {heard && instruction === heard && <p className={foyerStyles.heard}>{TURRET_COPY.heard} “{heard}”</p>}
         {reply && <p className={foyerStyles.turretReply}>{reply}</p>}
       </div>
+
+      {/* Outside the live region: taps, not announcements. */}
+      {trySentences.length > 0 && (
+        <div className={foyerStyles.tryLines}>
+          <span className={foyerStyles.tryLabel}>{TURRET_COPY.tryLine}</span>
+          {trySentences.map(sentence => (
+            <button key={sentence} type="button" className={foyerStyles.tryChip} onClick={() => tryLine(sentence)}>
+              {sentence}
+            </button>
+          ))}
+        </div>
+      )}
 
       {reading.kind === 'matched' && reading.matches.length > 0 && (
         <section className={foyerStyles.matches} aria-label="Matching products">

@@ -82,6 +82,20 @@ export function instructionMatch(reading: TurretReading): 'none' | 'one' | 'seve
   return reading.matches.length === 1 ? 'one' : 'several';
 }
 
+/**
+ * One-tap example sentences for the turret's try chips — each names a
+ * covered underlying, so the first tap lights the lamps instead of asking
+ * the visitor to guess the book's vocabulary.
+ */
+export function tryLineSentences(symbols: readonly string[], max = 3): readonly string[] {
+  return symbols.slice(0, max).map(symbol => `Buy ${symbol} for 100 USDC`);
+}
+
+/** The book's covered underlyings, in catalog order — the try chips' vocabulary. */
+export function tryLineSymbols(): readonly string[] {
+  return offeringProductGroups().map(group => group.underlyingSymbol);
+}
+
 const MAX_NAMED_MATCHES = 3;
 
 /**

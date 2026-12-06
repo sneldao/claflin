@@ -828,6 +828,36 @@ button.authChip:hover {
   color: #e2a48f;
 }
 
+/* One-tap doors onto the line — quiet brass-outline chips, never the
+   primary brass fill: they suggest, they don't file. */
+.tryLines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tryLabel {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tryChip {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  color: #e3cf9e;
+  background: transparent;
+  border: 1px solid rgba(179, 144, 90, 0.55);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tryChip:hover {
+  border-color: var(--brass);
+  color: #f2e8d0;
+}
+
 /* The key panel: one console, a row per line. A lamp, a number, a name, a key. */
 .turretLines {
   display: grid;
