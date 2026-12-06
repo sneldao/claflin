@@ -1,13 +1,17 @@
 /**
- * The written slip's sentences — pure builders shared by both desks' slips
- * and their superseded lists. Buys read "Buy for your account · 100 USDC · of
- * Apple (AAPLc)"; sells read "Sell for your account · 5 scaled units · of
- * AAPLx". A quoted slip adds the venue's price as a clause, never a promise.
+ * The written slip's sentences — pure builders shared by every desk's slip
+ * and their superseded lists. Buys read "Buy for your account · 100 USDC ·
+ * of Apple (AAPLc)"; sells read "Sell for your account · 5 scaled units ·
+ * of AAPLx". A quoted slip adds the venue's price as a clause, never a
+ * promise. Each desk's own words (venue, units, chips) arrive through its
+ * vocabulary — the buy-side spend unit included, so USDG desks read true.
  */
 
-/** The desk's own words — venue name, sell unit, quick amounts, unit codes. */
+/** The desk's own words — venue name, spend and sell units, quick amounts, unit codes. */
 export interface SlipVocabulary {
   venue: string;
+  /** The buy-side spend unit phrase — 'USDC' on Jesse and Hetty, 'USDG' on Tennie. */
+  buyUnit: string;
   /** The unit phrase on a sell sentence, e.g. 'scaled units' or 'GOOGLc tokens'. */
   sellUnit: (symbol: string) => string;
   buyChips: readonly string[];
@@ -18,6 +22,7 @@ export interface SlipVocabulary {
 
 export const JESSE_VOCAB: SlipVocabulary = {
   venue: 'Jupiter',
+  buyUnit: 'USDC',
   sellUnit: () => 'scaled units',
   buyChips: ['25', '100', '250'],
   sellChips: ['1', '5', '10'],
@@ -26,10 +31,20 @@ export const JESSE_VOCAB: SlipVocabulary = {
 
 export const HETTY_VOCAB: SlipVocabulary = {
   venue: 'Aerodrome',
+  buyUnit: 'USDC',
   sellUnit: symbol => `${symbol} tokens`,
   buyChips: ['10', '25', '100'],
   sellChips: ['1', '5', '10'],
   unitFor: side => (side === 'buy' ? 'USDC' : 'token'),
+};
+
+export const TENNIE_VOCAB: SlipVocabulary = {
+  venue: 'Lighter',
+  buyUnit: 'USDG',
+  sellUnit: symbol => `${symbol} tokens`,
+  buyChips: ['25', '100', '250'],
+  sellChips: ['0.5', '1', '5'],
+  unitFor: side => (side === 'buy' ? 'USDG' : 'token'),
 };
 
 /** The slip needs only these fields from any desk's draft. */
@@ -81,7 +96,7 @@ export function slipSentence(
   const side = draft.side;
   const sideWord = side === 'buy' ? 'Buy' : side === 'sell' ? 'Sell' : null;
   const amountUnit = side === 'buy'
-    ? 'USDC'
+    ? vocab.buyUnit
     : side === 'sell'
       ? vocab.sellUnit(instrument?.symbol ?? 'Stock')
       : null;
@@ -92,7 +107,7 @@ export function slipSentence(
     : null;
   const priceClause = quote
     ? side === 'sell'
-      ? `about ${quote.outputAmount} USDC back at ${vocab.venue}’s price just now.`
+      ? `about ${quote.outputAmount} ${quote.outputSymbol} back at ${vocab.venue}’s price just now.`
       : `about ${quote.outputAmount} ${quote.outputSymbol} at ${vocab.venue}’s price just now.`
     : null;
   return { sideWord, amount: draft.amount || null, amountUnit, instrumentLabel, priceClause };
@@ -103,14 +118,14 @@ export function slipSentence(
 export function slipOneLine(quote: SlipQuoteLike, vocab: SlipVocabulary): string {
   const { intent } = quote;
   return intent.side === 'buy'
-    ? `Buy ${intent.amount} USDC of ${quote.outputSymbol} — about ${quote.outputAmount} ${quote.outputSymbol}`
+    ? `Buy ${intent.amount} ${vocab.buyUnit} of ${quote.outputSymbol} — about ${quote.outputAmount} ${quote.outputSymbol}`
     : `Sell ${intent.amount} ${vocab.sellUnit(quote.inputSymbol)} of ${quote.inputSymbol} — about ${quote.outputAmount} ${quote.outputSymbol}`;
 }
 
 /** Past-tense receipt copy — filed, never filled. */
 export function filedLine(quote: SlipQuoteLike, symbol: string, vocab: SlipVocabulary): string {
   const amount = quote.intent.side === 'buy'
-    ? `${quote.intent.amount} USDC`
+    ? `${quote.intent.amount} ${vocab.buyUnit}`
     : `${quote.intent.amount} ${vocab.sellUnit(symbol)}`;
   return `Filed on paper: ${quote.intent.side} ${amount} of ${symbol} — ${vocab.venue} estimated about ${quote.outputAmount} ${quote.outputSymbol}. Nothing moved.`;
 }

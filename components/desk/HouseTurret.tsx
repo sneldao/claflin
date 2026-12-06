@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { useDictation } from '@/lib/dictation/useDictation';
 import { DESK_CAPABILITIES, HOUSE_DESKS, type HouseDesk, type HouseDeskId } from '@/lib/house';
+import { BROKER_VOICE } from '@/lib/desk/broker-voice';
 import { offeringForId } from '@/lib/desk/offerings';
 import { PRODUCT_FACTS } from '@/lib/desk/board';
 import { offeringCapabilityText, openDesksForOffering, railLabel, soleOfferingForDesk, venueLabel } from '@/lib/desk/offerings-presentation';
@@ -406,6 +407,13 @@ export function HouseTurret({ instruction, onInstruction, lineDesks, planned, on
                   {desk.market} · {launch ? LAUNCH_LINE.rail : LINE_IDENTITY}{voice ? '' : ' · typed only'}
                   {words && <span className={foyerStyles.lampWords}> · {words}</span>}
                 </p>
+                {/* The broker lens, carried over from the retired broker
+                    cards — the turret is the single meet-the-brokers
+                    moment. The launch desk keeps its lens on the plate
+                    below, so it is not said twice. */}
+                {!launch && BROKER_VOICE[desk.id]?.lens && (
+                  <p className={foyerStyles.keyLens}>{BROKER_VOICE[desk.id]?.lens}</p>
+                )}
               </div>
               {canAct && (
                 <div className={foyerStyles.keyActions}>
@@ -450,6 +458,7 @@ export function HouseTurret({ instruction, onInstruction, lineDesks, planned, on
                   <span className={foyerStyles.lineNumber}>LINE {lineNumber(desk.id)}</span>
                   <h2 className={foyerStyles.keyName}>{desk.shortName}</h2>
                   <span className={foyerStyles.keyRail}>{desk.market} · {TURRET_COPY.planned}</span>
+                  <span className={foyerStyles.keyLens}>{desk.approach}</span>
                 </span>
               ))}
             </span>

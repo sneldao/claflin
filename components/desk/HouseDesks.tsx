@@ -4,89 +4,18 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { HouseDesk, HouseDeskId } from '@/lib/house';
 import { BROKER_VOICE } from '@/lib/desk/broker-voice';
 import { DESK_FILMS } from '@/lib/desk-films';
-import { signatureLine } from '@/lib/desk-notes';
-import { LAUNCH_DESK_EXPLAINER, LINE_IDENTITY } from '@/lib/desk/ui-copy';
+import { LAUNCH_DESK_EXPLAINER } from '@/lib/desk/ui-copy';
 import { launchDeskSeen, markLaunchDeskSeen } from '@/lib/desk/launch-explainer';
 import { NameplateNote } from './NameplateNote';
 import { FilmOverlay } from './FilmOverlay';
 import foyerStyles from './HouseFoyer.module.css';
 
-function DeskCard({ desk, index, deskHref, onOpen }: {
-  desk: HouseDesk;
-  index: number;
-  deskHref: (id: HouseDeskId) => string;
-  onOpen: (id: HouseDeskId) => (event: MouseEvent<HTMLAnchorElement>) => void;
-}) {
-  const voice = BROKER_VOICE[desk.id];
-  const line = signatureLine(desk.id);
-  const film = DESK_FILMS[desk.id];
-  const [flipped, setFlipped] = useState(false);
-  const [watching, setWatching] = useState(false);
-  return (
-    <article
-      className={foyerStyles.deskCard}
-      data-desk={desk.id}
-      data-flipped={flipped || undefined}
-      style={{ '--i': index } as CSSProperties}
-    >
-      <div className={foyerStyles.cardFlip}>
-        <div className={`${foyerStyles.cardFace} ${foyerStyles.cardFront}`} inert={flipped}>
-          {film && (
-            <button
-              type="button"
-              className={foyerStyles.filmTab}
-              aria-expanded={flipped}
-              onClick={() => setFlipped(true)}
-            >
-              The reel · {film.length}
-            </button>
-          )}
-          <p className={foyerStyles.deskMeta}>{LINE_IDENTITY} · {voice?.rail ?? desk.market}</p>
-          <h3 className={foyerStyles.deskName}>{desk.shortName}</h3>
-          {voice && <p className={foyerStyles.deskLens}>{voice.lens}</p>}
-          {!voice && <p className={foyerStyles.deskLens}>{desk.approach} Typed instructions only — no line.</p>}
-          {line ? (
-            <blockquote className={foyerStyles.deskQuote}>
-              <p>{line.text}</p>
-              <cite>— {line.attribution}</cite>
-            </blockquote>
-          ) : (
-            /* No recorded line survives for her — the slot holds a fleuron so
-               the card keeps the same measure as the desks that do quote one. */
-            <div className={foyerStyles.deskQuoteSlot} aria-hidden="true">❦</div>
-          )}
-          <NameplateNote deskId={desk.id} namedFor={voice?.namedFor ?? desk.name} />
-          <a className={foyerStyles.deskOpen} href={deskHref(desk.id)} onClick={onOpen(desk.id)}>
-            Visit {desk.shortName}’s desk
-          </a>
-        </div>
-        {film && (
-          <div className={`${foyerStyles.cardFace} ${foyerStyles.cardBack}`} inert={!flipped} aria-hidden={!flipped}>
-            <img className={foyerStyles.filmPoster} src={film.poster} alt="" loading="lazy" />
-            <p className={foyerStyles.deskMeta}>A portrait · {film.length}</p>
-            <h3 className={foyerStyles.filmTitle}>{film.namesake}</h3>
-            <p className={foyerStyles.filmHook}>{film.hook}</p>
-            <div className={foyerStyles.filmActions}>
-              <button type="button" className={foyerStyles.filmWatch} onClick={() => setWatching(true)}>
-                Run the reel
-              </button>
-              <button type="button" className={foyerStyles.filmBack} onClick={() => setFlipped(false)}>
-                Turn back
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-      {watching && film && <FilmOverlay film={film} onClose={() => setWatching(false)} />}
-    </article>
-  );
-}
-
 /**
- * The launch plate — the room that makes instruments, not a fourth broker
- * card. Ink-dipped and set right against the left-aligned tape cards; and
- * the first time a caller reaches for it, the explainer stands open to its
- * left before the door does. Entry marks the gate seen — peeking does not.
+ * The launch plate — the room that makes instruments. The turret above is
+ * already the meet-the-brokers moment, so no broker cards stand beside
+ * it; and the first time a caller reaches for it, the explainer stands
+ * open to its left before the door does. Entry marks the gate seen —
+ * peeking does not.
  */
 function LaunchPlate({ desk, index, deskHref, onOpen }: {
   desk: HouseDesk;

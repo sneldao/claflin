@@ -964,6 +964,15 @@ button.authChip:hover {
   color: var(--muted);
 }
 
+/* The broker lens — the one-line view carried over from the retired
+   broker cards, so the turret stays the single meet-the-brokers moment. */
+.keyLens {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #cdbf9f;
+}
+
 .lampWords {
   color: #f6e3ac;
 }

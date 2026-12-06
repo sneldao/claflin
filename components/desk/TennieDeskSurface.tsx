@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DeskObjects } from './BrokerageRoom';
 import { DeskRoom } from './DeskRoom';
 import { EvidenceDelta, EvidencePanel, EvidenceRow } from './EvidencePanel';
@@ -11,16 +11,18 @@ import { TickerTape } from './TickerTape';
 import { BlotterHearables } from './BlotterHearables';
 import { RoomCommandBar } from './RoomCommandBar';
 import { TryPaperDoor } from './TryPaperDoor';
+import { WrittenSlip } from './WrittenSlip';
 import { LastFilingLine } from './LastFilingLine';
 import { useLatestFiling } from '@/lib/trading/useLatestFiling';
 import { RING_EXAMPLES } from '@/lib/desk/ui-copy';
+import { TENNIE_VOCAB, slipValidity, type SlipQuoteLike } from '@/lib/desk/written-slip';
 import { countRetrieval } from '@/lib/funnel/client';
 import { useReferenceMarks } from '@/lib/trading/useReferenceMarks';
 import { useReviewClock } from '@/lib/trading/useReviewClock';
 import { offeringCoversDesk, offeringForId } from '@/lib/desk/offerings';
 import { ROBINHOOD_INSTRUMENTS, getRobinhoodInstrument } from '@/lib/robinhood/catalog';
 import type { RobinhoodEvidence } from '@/lib/robinhood/duplex';
-import type { RobinhoodInstrument, RobinhoodInstrumentId } from '@/lib/robinhood/contracts';
+import type { RobinhoodInstrument, RobinhoodInstrumentId, TennieDraft } from '@/lib/robinhood/contracts';
 import type { TenniePaperRecord } from '@/lib/robinhood/paper';
 import type { useTradingDesk } from '@/lib/trading/useTradingDesk';
 import styles from './WorkingDesk.module.css';
@@ -132,102 +134,6 @@ function TennieRecordView({ record, onClose, onRemove }: {
   );
 }
 
-const PICK_SUGGESTIONS = 6;
-
-/**
- * Type a ticker or a company — the book narrows to a short list. One field
- * replaces a 24-row dropdown: the tape below stays for browsing.
- */
-function TennieInstrumentField({ instrumentId, onPick }: {
-  instrumentId: RobinhoodInstrumentId | null;
-  onPick: (id: RobinhoodInstrumentId | null) => void;
-}) {
-  const selected = instrumentId
-    ? (() => { try { return getRobinhoodInstrument(instrumentId); } catch { return null; } })()
-    : null;
-  const [query, setQuery] = useState('');
-  const [active, setActive] = useState(0);
-  const [openList, setOpenList] = useState(false);
-  const listId = 'tennie-instrument-list';
-
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return ROBINHOOD_INSTRUMENTS.slice(0, PICK_SUGGESTIONS);
-    return ROBINHOOD_INSTRUMENTS
-      .filter(i => i.symbol.toLowerCase().includes(q) || i.name.toLowerCase().includes(q))
-      .slice(0, PICK_SUGGESTIONS);
-  }, [query]);
-
-  const type = (text: string) => { setQuery(text); setActive(0); setOpenList(true); };
-
-  const choose = (instrument: RobinhoodInstrument) => {
-    onPick(instrument.id);
-    setQuery('');
-    setOpenList(false);
-  };
-
-  if (selected) {
-    return (
-      <>
-        <span id="tennie-instrument-label">Instrument</span>
-        <div className={styles.pickedInstrument} role="group" aria-labelledby="tennie-instrument-label">
-          <span className={styles.pickedSymbol}>{selected.symbol}</span>
-          <span className={styles.pickedName}>{selected.name.replace(/ • Robinhood Token$/, '')}</span>
-          <button type="button" className={styles.secondary} onClick={() => onPick(null)}>
-            Change
-          </button>
-        </div>
-      </>
-    );
-  }
-
-  return (
-    <>
-      <label htmlFor="tennie-instrument">Instrument</label>
-      <div className={styles.instrumentPick}>
-        <input
-          id="tennie-instrument"
-          role="combobox"
-          aria-expanded={openList && matches.length > 0}
-          aria-controls={listId}
-          aria-activedescendant={openList && matches[active] ? `${listId}-${matches[active].symbol}` : undefined}
-          aria-autocomplete="list"
-          autoComplete="off"
-          placeholder="Ticker or company — e.g. NVDA"
-          value={query}
-          onChange={event => type(event.target.value)}
-          onFocus={() => setOpenList(true)}
-          onBlur={() => setOpenList(false)}
-          onKeyDown={event => {
-            if (event.key === 'ArrowDown') { event.preventDefault(); setOpenList(true); setActive(i => Math.min(i + 1, matches.length - 1)); }
-            else if (event.key === 'ArrowUp') { event.preventDefault(); setActive(i => Math.max(i - 1, 0)); }
-            else if (event.key === 'Enter' && openList && matches[active]) { event.preventDefault(); choose(matches[active]); }
-            else if (event.key === 'Escape') { setQuery(''); setOpenList(false); }
-          }}
-        />
-        {openList && matches.length > 0 && (
-          <ul id={listId} role="listbox" className={styles.instrumentList} aria-label="Matching stock tokens">
-            {matches.map((instrument, index) => (
-              <li key={instrument.id} role="option" id={`${listId}-${instrument.symbol}`} aria-selected={index === active}>
-                <button
-                  type="button"
-                  className={styles.instrumentOption}
-                  data-active={index === active}
-                  /* mousedown beats blur so the pick registers before the list closes. */
-                  onMouseDown={event => { event.preventDefault(); choose(instrument); }}
-                >
-                  <strong>{instrument.symbol}</strong>
-                  <span>{instrument.name.replace(/ • Robinhood Token$/, '')}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </>
-  );
-}
-
 /**
  * Tennie's desk — Robinhood Chain stock tokens, paper only. Pick a token,
  * size it in USDG (or tokens to sell), get a Lighter orderbook estimate,
@@ -268,17 +174,57 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
     : null;
 
   const quote = tennie.state.stage === 'review' || tennie.state.stage === 'saved' ? tennie.state.quote : null;
-  const expired = tennie.state.stage === 'review' && quote !== null && reviewNow >= quote.expiresAt;
-  const secondsLeft = quote ? Math.max(0, Math.ceil((quote.expiresAt - reviewNow) / 1000)) : 0;
+  const validity = quote ? slipValidity(quote.expiresAt, reviewNow) : null;
 
-  const buy = tennie.state.draft.side !== 'sell';
   const complete = Boolean(tennie.state.draft.instrumentId && tennie.state.draft.side && tennie.state.draft.amount);
   const venueGap = Number(tennie.state.evidence?.venueVsOnchainBps ?? NaN);
   const showCrossDesk = Number.isFinite(venueGap) && Math.abs(venueGap) >= 50;
   const filing = useLatestFiling();
   const tennieBlank = tennie.state.stage === 'draft' && !tennie.state.draft.instrumentId && !tennie.state.draft.amount;
   const [hearNote, setHearNote] = useState<string | null>(null);
-  const tennieSlipLine = `${instrument?.symbol ?? '—'} · ${tennie.state.draft.side ?? '—'} · ${tennie.state.draft.amount ?? '—'} USDG-side`;
+
+  /* The slip's own words — the shared sentence grammar in Tennie's
+     vocabulary: Lighter venue, USDG spend, token-quantity sells. Names
+     shed the catalog's '• Robinhood Token' suffix the way the old ticket
+     did, so the sentence reads 'Tesla (TSLA)', never the catalog line. */
+  const shortName = (name: string) => name.replace(/ • Robinhood Token$/, '');
+  const slipInstruments = ROBINHOOD_INSTRUMENTS.map(entry => ({
+    id: entry.id,
+    symbol: entry.symbol,
+    name: shortName(entry.name),
+  }));
+  const slipInstrument = instrument
+    ? { symbol: instrument.symbol, name: shortName(instrument.name) }
+    : null;
+  const slipQuote: SlipQuoteLike | null = quote ? {
+    id: quote.id,
+    intent: {
+      instrumentId: tennie.state.draft.instrumentId ?? quote.intent.instrumentId,
+      side: quote.intent.side,
+      amount: quote.intent.amount,
+    },
+    inputSymbol: quote.inputSymbol,
+    outputSymbol: quote.outputSymbol,
+    outputAmount: quote.outputAmount,
+    expiresAt: quote.expiresAt,
+    assumptions: quote.assumptions,
+  } : null;
+  /* WrittenSlip's editors speak the full partial — the desk keeps only
+     its three draft fields and implies the unit from the side. */
+  const onSlipEdit = (partial: Partial<TennieDraft>) => {
+    tennie.edit({
+      ...(partial.instrumentId !== undefined ? { instrumentId: partial.instrumentId } : {}),
+      ...(partial.side !== undefined ? { side: partial.side } : {}),
+      ...(partial.amount !== undefined ? { amount: partial.amount } : {}),
+    });
+  };
+  const filedAt = quote
+    ? tennie.records.find(record => record.quote.id === quote.id)?.createdAt ?? null
+    : null;
+  const ticketView = tennieBlank ? 'blank'
+    : tennie.state.stage === 'review' ? 'review'
+    : tennie.state.stage === 'saved' ? 'receipt'
+    : 'draft';
   const applyTennieHearable = (line: string) => {
     const lower = line.toLowerCase();
     const byUnderlying = (sym: string) => ROBINHOOD_INSTRUMENTS.find(i => i.underlyingSymbol === sym) ?? null;
@@ -286,7 +232,7 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
       const found = byUnderlying('AAPL');
       if (found) tennie.edit({ instrumentId: found.id });
       setHearNote('Picked Apple — size it below and read the three-way tape.');
-      document.getElementById('amount')?.focus({ preventScroll: true });
+      document.getElementById('instruction')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else if (lower.includes('tesla')) {
       const found = byUnderlying('TSLA');
       if (found) tennie.edit({ instrumentId: found.id, side: 'buy', amount: '100' });
@@ -342,7 +288,7 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
         {viewed ? (
           <TennieRecordView record={viewed} onClose={tennie.dismissRecord} onRemove={tennie.removeRecord} />
         ) : (
-        <section id="instruction" className={styles.ticket} aria-labelledby="tennie-ticket-title" data-ticket-view="open" data-desk-open="true">
+        <section id="instruction" className={styles.ticket} aria-labelledby="tennie-ticket-title" data-ticket-view={ticketView} data-desk-open="true">
           <div className={styles.paperTop}>
             <span>ROBINHOOD STOCK TOKENS<small>CHAIN 4663</small></span>
             <span className={styles.paperNumber}>—</span>
@@ -389,18 +335,45 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
                 />
               </>
             )}
-            {!tennieBlank && tennie.state.stage === 'draft' && (
-              <p className={styles.slipLine} aria-live="polite" title="Your instruction in one line">
-                {tennieSlipLine}
-              </p>
-            )}
-            {tennie.state.stage === 'review' && quote ? (
-              <div aria-live="polite">
-                <h2>
-                  {quote.intent.side === 'buy'
-                    ? `${money(quote.inputAmount)} USDG → ${money(quote.outputAmount)} ${instrument?.symbol ?? ''}`
-                    : `${money(quote.inputAmount)} ${instrument?.symbol ?? ''} → ${money(quote.outputAmount)} USDG`}
-                </h2>
+            {!tennieBlank && tennie.state.stage === 'review' && slipQuote && quote ? (
+              <WrittenSlip
+                mode="review"
+                draft={tennie.state.draft}
+                vocab={TENNIE_VOCAB}
+                instruments={slipInstruments}
+                instrument={slipInstrument}
+                quote={slipQuote}
+                now={reviewNow}
+                freshness={Math.max(0, Math.min(1, (quote.expiresAt - reviewNow) / 30000))}
+                instrumentBlankLabel="Choose token"
+                notice={tennie.state.notice ?? tennie.storageError}
+                terms={<>Lighter book {quote.book.marketId} on Robinhood Chain · quoted {new Date(quote.quotedAt).toLocaleTimeString()}</>}
+                actions={validity && (
+                  <>
+                    {validity.state === 'lapsed'
+                      ? (
+                        <button type="button" className={styles.primary} onClick={tennie.quote}>
+                          Fresh estimate<span aria-hidden="true"> ↻</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className={styles.primary}
+                          disabled={validity.state !== 'open'}
+                          onClick={() => { void import('@/lib/sounds').then(({ playStampThud }) => playStampThud()).catch(() => {}); tennie.file(); }}
+                        >
+                          File a paper record<span aria-hidden="true"> · {validity.secondsLeft}s</span>
+                        </button>
+                      )}
+                    <div className={styles.slipActions}>
+                      <button type="button" className={styles.secondary} onClick={tennie.revise}>Adjust the slip</button>
+                      <button type="button" className={styles.secondary} onClick={tennie.cancel}>Discard</button>
+                    </div>
+                  </>
+                )}
+                onEdit={onSlipEdit}
+                trailing={tennie.state.evidence && <TriplexEvidence evidence={tennie.state.evidence} />}
+              >
                 <EvidencePanel
                   titleId="tennie-book"
                   eyebrow="VENUE"
@@ -415,76 +388,50 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
                   )}
                   about={<p>{quote.assumptions}</p>}
                 />
-                {tennie.state.evidence && <TriplexEvidence evidence={tennie.state.evidence} />}
                 {showCrossDesk ? (
                   <p className={styles.crossDesk}>
                     <Link href="/?desk=jesse">Compare on Solana</Link>
                   </p>
                 ) : null}
-                <div className={styles.slipActions}>
-                  {!expired ? (
-                    <button type="button" className={styles.primary} onClick={() => { void import('@/lib/sounds').then(({ playStampThud }) => playStampThud()).catch(() => {}); tennie.file(); }}>
-                      File a paper record<span aria-hidden="true"> · {secondsLeft}s</span>
-                    </button>
-                  ) : (
-                    <button type="button" className={styles.primary} onClick={tennie.quote}>
-                      Fresh estimate<span aria-hidden="true"> ↻</span>
-                    </button>
-                  )}
-                  <button type="button" className={styles.secondary} onClick={tennie.revise}>Adjust the slip</button>
-                  <button type="button" className={styles.secondary} onClick={tennie.cancel}>Discard</button>
-                </div>
-                {expired && <p className={styles.notice} role="status">This estimate has lapsed — the figures above are its last reading.</p>}
-              </div>
-            ) : tennie.state.stage === 'saved' && tennie.state.quote ? (
-              <div aria-live="polite">
-                <h2>Filed.</h2>
-                <p className={styles.notice}>A paper record of the estimate — nothing moved onchain.</p>
-                {tennie.state.evidence && <TriplexEvidence evidence={tennie.state.evidence} />}
-                <div className={styles.slipActions}>
+              </WrittenSlip>
+            ) : !tennieBlank && tennie.state.stage === 'saved' && slipQuote ? (
+              <WrittenSlip
+                mode="receipt"
+                draft={tennie.state.draft}
+                vocab={TENNIE_VOCAB}
+                instruments={slipInstruments}
+                quote={slipQuote}
+                instrument={slipInstrument}
+                terms={<>Lighter venue on Robinhood Chain · a paper record, nothing moved onchain</>}
+                filedAt={filedAt}
+                receiptExtra={<>{tennie.state.evidence && <TriplexEvidence evidence={tennie.state.evidence} />}</>}
+                actions={(
                   <button type="button" className={styles.primary} onClick={tennie.cancel}>New instruction</button>
-                </div>
-              </div>
-            ) : (
-              <>
-                <div className={styles.fields}>
-                  <TennieInstrumentField
-                    instrumentId={tennie.state.draft.instrumentId}
-                    onPick={id => tennie.edit({ instrumentId: id })}
-                  />
-
-                  <span id="tennie-side-label">Side</span>
-                  <div role="group" aria-labelledby="tennie-side-label">
-                    <button type="button" aria-pressed={tennie.state.draft.side === 'buy'} className={tennie.state.draft.side === 'buy' ? styles.primary : styles.secondary}
-                      onClick={() => tennie.edit({ side: 'buy' })}>Buy</button>
-                    <button type="button" aria-pressed={tennie.state.draft.side === 'sell'} className={tennie.state.draft.side === 'sell' ? styles.primary : styles.secondary}
-                      onClick={() => tennie.edit({ side: 'sell' })}>Sell</button>
-                  </div>
-
-                  <label htmlFor="amount">{buy ? 'USDG to spend' : `${instrument?.symbol ?? 'Token'} quantity`}</label>
-                  <input
-                    id="amount"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={tennie.state.draft.amount ?? ''}
-                    placeholder={buy ? '25' : '0.5'}
-                    onChange={event => tennie.edit({ amount: event.target.value || null })}
-                  />
-                </div>
-                {tennie.state.notice && <p className={styles.notice} role="alert">{tennie.state.notice}</p>}
-                {tennie.storageError && <p className={styles.notice} role="alert">{tennie.storageError}</p>}
-                <div className={`${styles.slipActions} ${styles.stickyCta}`}>
-
+                )}
+              />
+            ) : !tennieBlank && (
+              <WrittenSlip
+                mode="draft"
+                draft={tennie.state.draft}
+                vocab={TENNIE_VOCAB}
+                instruments={slipInstruments}
+                instrument={slipInstrument}
+                instrumentBlankLabel="Choose token"
+                notice={tennie.state.notice ?? tennie.storageError}
+                pending={tennie.state.stage === 'quoting'}
+                pendingLabel="Reading the book…"
+                actions={complete ? (
                   <button
                     type="button"
                     className={styles.primary}
-                    disabled={tennie.state.stage === 'quoting' || !complete}
+                    disabled={tennie.state.stage === 'quoting'}
                     onClick={tennie.quote}
                   >
-                    {tennie.state.stage === 'quoting' ? 'Reading the book…' : 'Get an estimate'}
+                    {tennie.state.stage === 'quoting' ? 'Reading the book…' : 'Get an estimate'}<span aria-hidden="true">→</span>
                   </button>
-                </div>
-              </>
+                ) : null}
+                onEdit={onSlipEdit}
+              />
             )}
           </div>
 

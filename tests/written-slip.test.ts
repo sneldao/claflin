@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { WrittenSlip } from '../components/desk/WrittenSlip';
 import { entryInstructionMarks } from '../lib/desk/slip-provenance';
 import { entryIntentWithInstruction } from '../lib/house-entry';
-import { HETTY_VOCAB, JESSE_VOCAB, filedLine, slipOneLine, slipValidity } from '../lib/desk/written-slip';
+import { HETTY_VOCAB, JESSE_VOCAB, TENNIE_VOCAB, filedLine, slipOneLine, slipValidity } from '../lib/desk/written-slip';
 import { SLIP_ACTIONS } from '../lib/desk/ui-copy';
 import {
   AAPLX_FIXTURE,
@@ -303,6 +303,69 @@ describe('entry instruction marks', () => {
       instruction: { text: 'sell Apple', source: 'spoken', spans: { side: 'buy' } },
     }, 'aaplc');
     assert.equal(fabric.side?.kind, 'carried', 'a span that is not in the text is no quote');
+  });
+});
+
+describe('written slip — tennie vocabulary', () => {
+  const TESLA = { id: 'rh:tesla', symbol: 'TSLA', name: 'Tesla' };
+  const tennie = { vocab: TENNIE_VOCAB, instruments: [TESLA] };
+  const tennieBuyQuote = {
+    id: 'tennie-estimate-1',
+    intent: { instrumentId: 'rh:tesla', side: 'buy' as const, amount: '100' },
+    inputSymbol: 'USDG',
+    outputSymbol: 'TSLA',
+    outputAmount: '1.4123',
+    expiresAt: 1_000_030_000,
+    assumptions: 'Visible Lighter depth.',
+  };
+
+  it('spends USDG on buys, never USDC', () => {
+    const html = renderToStaticMarkup(createElement(WrittenSlip, {
+      mode: 'review',
+      draft: { instrumentId: 'rh:tesla', side: 'buy', amount: '100' },
+      ...tennie,
+      quote: tennieBuyQuote,
+      instrument: TESLA,
+      now: 1_000_000_000,
+    }));
+    assert.match(html, /100 USDG/);
+    assert.match(html, /Tesla \(TSLA\)/);
+    assert.match(html, /about 1\.4123 TSLA at Lighter’s price just now\./);
+    assert.doesNotMatch(html, /USDC/);
+  });
+
+  it('sizes sells in token quantity', () => {
+    const html = renderToStaticMarkup(createElement(WrittenSlip, {
+      mode: 'draft',
+      draft: { instrumentId: 'rh:tesla', side: 'sell', amount: '2' },
+      ...tennie,
+      instrument: TESLA,
+    }));
+    assert.match(html, /Sell/);
+    assert.match(html, /2 TSLA tokens/);
+  });
+
+  it('names the token gap in the desk\u2019s own words', () => {
+    const html = renderToStaticMarkup(createElement(WrittenSlip, {
+      mode: 'draft',
+      draft: { instrumentId: null, side: null, amount: null },
+      ...tennie,
+      instrument: null,
+      instrumentBlankLabel: 'Choose token',
+      onEdit: () => {},
+    }));
+    assert.match(html, /aria-label="Choose token"/);
+  });
+
+  it('files in USDG on Lighter', () => {
+    assert.equal(
+      filedLine(tennieBuyQuote, 'TSLA', TENNIE_VOCAB),
+      'Filed on paper: buy 100 USDG of TSLA — Lighter estimated about 1.4123 TSLA. Nothing moved.',
+    );
+    assert.equal(
+      slipOneLine(tennieBuyQuote, TENNIE_VOCAB),
+      'Buy 100 USDG of TSLA — about 1.4123 TSLA',
+    );
   });
 });
 
