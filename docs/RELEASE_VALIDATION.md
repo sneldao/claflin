@@ -209,3 +209,30 @@ Touched: `HalleyDeskSurface.tsx`, `HalleyPlate.module.css`, `WorkingDesk.module.
 E2E fold spec (`halley-folds.spec.ts`) is added but not yet run against a production build in this record. Run with `CI=true pnpm test:e2e` after a production build.
 
 Production build, browser journeys, lint, Room budget, and live provider certification were not re-run as part of this slip UX pass. The 2026-10-03 production build evidence remains the most recent build record. Real-device checks, hosted CI, live voice/wallet, and user comprehension remain outstanding per the 2026-10-03 entry.
+
+---
+
+## Verification snapshot: 2026-12-06 — mentorship-readiness review
+
+**Scope:** Evidence refresh for the Arbitrum Mentorship × Robinhood Chain readiness program ([ROADMAP](../ROADMAP.md) §program-application) on HEAD `3285cd0`. Local checks plus hosted-CI and payload verification. No browser journeys, real-device runs, voice sessions or live-provider certification were performed; nothing here authorizes funds movement.
+
+| Check | Recorded result |
+|---|---|
+| `pnpm typecheck` | Passed — 0 errors (local, 2026-12-06) |
+| `pnpm test` | 1,742 passed across 393 suites; 0 failures; ~96s (local, 2026-12-06). Environment warning only: repo engines want Node `>=24 <25`, local run used Node 26.13.0 |
+| Hosted CI on HEAD `3285cd0` | **Green** — CI workflow success (lint/typecheck, canon copy, broker voice, tests, build, browser acceptance, Docker, secret scanning; 4m27s) plus Pages deployment, verified via `gh` 2026-12-06. The hosted-CI gate open since 2026-10-08 now passes on current code |
+| Compact payload | 307,678 gzip bytes vs the 350KB goal — **met** (`.room-budget/metrics.json`, measured 2026-12-06T14:41Z) |
+| Room payload | 626,496 gzip bytes vs the 750KB goal — **met** (same measurement) |
+| Frame pacing | fps median 59.9 both views, headless Chromium — but the Room renderer is **SwiftShader software rendering** and the Compact renderer unrecorded. This is not real-device certification and says nothing about a mid-tier phone |
+| Production reachability | `claflin.trustfall.xyz` and the Tennie desk return HTTP 200 (spot-checked 2026-12-06) |
+
+**Two stale-evidence corrections.** First, earlier entries treat hosted CI as unverified or failing — that was true of the October record and is no longer the state of the tree; the 2026-10-08 lint failure was repaired and CI is green today. Second, the 2026-12-05 rebaseline note in [ROADMAP](../ROADMAP.md) post-submit threads records compact at 412KB over the 350KB goal; today's measurement is 307,678 bytes, under goal — the overage no longer holds on current code (the intervening bundle changes, including the deferred Solana signing codec, are the likely cause; no per-commit attribution was performed). Both corrections are evidence freshness, not rewriting: the older entries remain accurate for their own dates.
+
+**Release gates as they stand after this snapshot** (superseding the 2026-10-08 list where they conflict):
+
+- Accept a real example-call recording/transcript/slip — still open.
+- Complete skipped browser cases (`e2e/acceptance.spec.ts` remains `test.fixme`'d as the legacy pre-foyer suite), broader failure/recovery, accessibility and first/return-visit comprehension checks — still open.
+- ~~Verify hosted CI~~ — done for current HEAD; keep verifying per commit as routine.
+- ~~Resolve performance/payload targets~~ — met in headless measurement; **real Android/iOS device certification remains open** and is the honest form of this gate.
+- Certify provider freshness/units, voice lifecycle and any explicitly approved live execution independently — still open; paper filing and local checks never authorize funds movement.
+- New for the readiness program: production-RPC provisioning, an internal provider-health surface, error monitoring/uptime checks, and automated catalog validation (issuer ∩ feed ∩ venue, contract drift, corporate-action multiplier fixtures) — none exist yet; all precede any live-execution flag.

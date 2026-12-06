@@ -123,6 +123,22 @@ For price/position math, distinguish human token units (`rawBalance / 10^18`), t
 
 The network choice is settled; integration choices remain: selected products and eligibility policy, secondary-market venue and access, account/gas setup, data-feed mappings/freshness rules, and end-to-end execution verification. The docs' ecosystem list is not an endorsement or a claim that Claflin is affiliated with Robinhood.
 
+### Venue-shape review: evidence tape versus executable venue (2026-12-06)
+
+**Source review: 2026-12-06.** Facts below come from the Robinhood Chain builder documentation, the Rialto developer documentation (`docs.rialto.xyz`), and the live Lighter RH API already integrated. Nothing was exercised beyond public reads; recheck before implementation. Product policy implications live in [PRODUCT §eligibility](PRODUCT.md) rule 5; sequencing in [ROADMAP](../ROADMAP.md) §program-application.
+
+The executable venues documented on 4663 fall into two shapes, and the distinction is load-bearing for the custody model:
+
+| Venue | Shape | Fit with own-wallet atomic signing |
+|---|---|---|
+| Lighter RH (`api.rh.lighter.xyz`) | Account-based order-book venue: separate exchange instance with its own accounts, balances, collateral, API keys and nonces. Keyless public reads (books, marks) — already integrated as Tennie's quote-walk and tape input. | **Poor for execution.** Order placement is a venue-account relationship the client would have to establish and fund separately; preparing calldata for it is not a wallet-signed atomic swap. **Excellent as evidence tape** — real depth, real trades, keyless. |
+| Rialto | Atomic-settlement propAMM router. The Quote API returns a ready-to-send transaction that settles atomically onchain — the integrator does not construct calldata, settlement actions or Permit2 witnesses. Supports Robinhood Chain (4663) and Arbitrum One. Marketed at wallets, frontends and routers. | **Right shape, gated access.** Quotes require a partner API key — integrator onboarding is the first external dependency. Read-only integration (quote comparison against the Lighter tape) precedes any execution path. |
+| Uniswap (v4 dominant, per the Reactive review below) | Atomic AMM swap, permissionless. | Right shape; depth per pair is unverified — answer with the liquidity spike, not assumption. |
+| RFQ aggregators (0x, 1inch Fusion, LiFi) | Atomic settlement when supported. | 0x refuses the instrument class outright (verified live 2026-10-01); others unverified for stock tokens. Not the first path. |
+| Direct issuer mint/burn | KYB authorized-participant relationship. | Not a retail execution path; out of scope for the desk. |
+
+**Architectural rule that follows:** the evidence tape and the executable venue are separate adapters chosen independently. Tennie's Lighter quote-walk remains market evidence even if execution settles through Rialto or Uniswap; conversely an executable quote from Rialto is never presented as Lighter depth. A filed record must name which venue supplied evidence and which supplied execution terms. No execution adapter is built before the compliance gate in [PRODUCT §eligibility](PRODUCT.md) is answered — venue access, venue shape and compliance are all three prerequisites, and none substitutes for another.
+
 ## Standing instruction enforcement — Reactive Network source review
 
 <a id="standing-instruction-enforcement"></a>
