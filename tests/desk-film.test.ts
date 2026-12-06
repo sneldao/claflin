@@ -102,6 +102,22 @@ describe('desk film', () => {
     assert.equal((rooms.match(/Run the reel/g) ?? []).length, 1, 'foyer keeps only the launch plate reel');
   });
 
+  it('keeps the about fold out of the ledger hiding rule so the reel stays reachable', () => {
+    /* The desktop ledger layout once hid the whole fold — two of three reel
+       doors were display:none on arrival. The inscription hides; the fold stays. */
+    const css = source('components/desk/WorkingDesk.module.css');
+    for (const rule of css.split('}')) {
+      const [selector = '', body = ''] = rule.split('{');
+      /* Only the fold itself matters — descendant rules (the summary marker)
+         may hide their own parts. */
+      const subject = selector.split(',').pop()!.trim();
+      const hidesFold = /\.aboutHetty(\[[^\]]*\])?\s*$/.test(subject)
+        && /display\s*:\s*none/.test(body);
+      assert.ok(!hidesFold, `about fold must never be display:none: ${subject}`);
+    }
+    assert.match(css, /\.grid\[data-ledger="true"\] \.deskInscription \{ display: none; \}/);
+  });
+
   it('portals the overlay to the body so house chrome can’t cover it', () => {
     const overlay = source('components/desk/FilmOverlay.tsx');
     assert.match(overlay, /createPortal/);

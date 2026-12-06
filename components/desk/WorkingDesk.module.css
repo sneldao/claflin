@@ -1314,8 +1314,9 @@
   .grid[data-ledger="true"] .support { grid-column: 1; grid-row: 2; padding-top: 0; }
   .grid[data-ledger="true"] .ticket { grid-column: 2; grid-row: 1 / span 2; }
   .grid[data-ledger="true"] .instrumentShell { max-width: 280px; margin: 4px 0 0; }
-  .grid[data-ledger="true"] .deskInscription,
-  .grid[data-ledger="true"] .aboutHetty { display: none; }
+  /* The ledger layout hides the inscription for room, but the about fold stays:
+     it is one collapsed line and carries the room's reel door. */
+  .grid[data-ledger="true"] .deskInscription { display: none; }
 }
 .ledgerDayGroup { min-width: 0; }
 .ledgerDay { margin: 10px 0 0 !important; font: 9px/1.4 var(--font-mono), monospace; letter-spacing: .12em; color: var(--desk-brass); }
