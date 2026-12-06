@@ -72,16 +72,21 @@ describe('room tape', () => {
     assert.doesNotMatch(html, /Jesse/);
   });
 
-  it('renders nothing when the tape failed or nothing was observed', () => {
-    assert.equal(renderToStaticMarkup(createElement(RoomTape, {
+  it('says the tape is quiet when it failed or nothing was observed', () => {
+    /* A room never feels switched off: a quiet tape says so plainly
+       instead of rendering nothing. */
+    const failed = renderToStaticMarkup(createElement(RoomTape, {
       ...jesseTape, marks: [xMark], failed: true, clock: openClock, onSelect: noop,
-    })), '');
-    assert.equal(renderToStaticMarkup(createElement(RoomTape, {
+    }));
+    assert.match(failed, /Tape unavailable — estimates unaffected\./);
+    const stale = renderToStaticMarkup(createElement(RoomTape, {
       ...jesseTape, marks: [staleMark], clock: openClock, onSelect: noop,
-    })), '');
-    assert.equal(renderToStaticMarkup(createElement(RoomTape, {
+    }));
+    assert.match(stale, /quiet tonight/);
+    const empty = renderToStaticMarkup(createElement(RoomTape, {
       ...jesseTape, marks: [], clock: openClock, onSelect: noop,
-    })), '');
+    }));
+    assert.match(empty, /quiet tonight/);
   });
 
   it('leads with basis points while keeping full legs in the accessible name', () => {

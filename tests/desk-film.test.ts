@@ -44,26 +44,23 @@ describe('desk film', () => {
     assert.equal(Object.keys(DESK_FILMS).length, 4);
   });
 
-  it('turns the foyer card over only where a film exists', () => {
+  it('runs the reel from the launch plate — the turret owns the broker cards now', () => {
     const html = renderDesks();
-    /* the reel tab and the portrait kicker each appear once per card */
-    /* three flip-card reel tabs plus Halley's direct-plate reel control */
-    assert.equal((html.match(/The reel ·/g) ?? []).length, 4);
-    assert.equal((html.match(/A portrait ·/g) ?? []).length, 3);
-    assert.equal((html.match(/Run the reel/g) ?? []).length, 4);
+    /* No flip cards: the tape brokers meet the caller on the turret lines.
+       Only Halley's direct-plate reel control renders. */
+    assert.equal((html.match(/The reel ·/g) ?? []).length, 1);
+    assert.equal((html.match(/Run the reel/g) ?? []).length, 1);
     assert.equal((html.match(/launchPlateReelLabel/g) ?? []).length, 1);
-    /* the verso is inert until the card turns */
-    assert.match(html, /aria-hidden="true"/);
     /* nothing autoplays: the overlay mounts only on the watch action */
     assert.doesNotMatch(html, /<video/);
     assert.doesNotMatch(html, /aria-modal/);
   });
 
-  it('lives on the card, not the nav', () => {
+  it('lives on the plate, not the nav', () => {
     const card = source('components/desk/HouseDesks.tsx');
     assert.match(card, /DESK_FILMS\[desk\.id\]/);
     assert.match(card, /FilmOverlay/);
-    assert.match(card, /aria-expanded=\{flipped\}/);
+    assert.match(card, /aria-expanded=\{open\}/);
     assert.doesNotMatch(source('components/desk/RoomPresentation.tsx'), /DeskFilm/);
     assert.doesNotMatch(source('components/desk/DeskRoom.tsx'), /DeskFilm/);
     /* the film never preloads the bytes — poster only until chosen */

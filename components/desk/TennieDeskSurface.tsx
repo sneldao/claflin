@@ -9,6 +9,7 @@ import { EvidenceDelta, EvidencePanel, EvidenceRow } from './EvidencePanel';
 import { ModeStamp } from './ModeStamp';
 import { TickerTape } from './TickerTape';
 import { BlotterHearables } from './BlotterHearables';
+import { RoomCommandBar } from './RoomCommandBar';
 import { TryPaperDoor } from './TryPaperDoor';
 import { LastFilingLine } from './LastFilingLine';
 import { useLatestFiling } from '@/lib/trading/useLatestFiling';
@@ -292,6 +293,23 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
       setHearNote('Drafted 100 USDG of Tesla — request the estimate when ready.');
       document.getElementById('instruction')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
+      /* Typed lines share this path: name any listed token and an amount
+         and the slip drafts it — same desk, same answer. */
+      const found = ROBINHOOD_INSTRUMENTS.find(i =>
+        lower.includes(i.symbol.toLowerCase()) ||
+        lower.includes(i.underlyingSymbol.toLowerCase()) ||
+        lower.includes(i.name.toLowerCase().split(' ')[0]),
+      ) ?? null;
+      if (found) {
+        const amount = line.match(/([0-9]+(?:\.[0-9]+)?)/)?.[1] ?? '';
+        const side = lower.includes('sell') ? 'sell' as const : 'buy' as const;
+        tennie.edit({ instrumentId: found.id, side, ...(amount ? { amount } : {}) });
+        setHearNote(amount
+          ? `Drafted ${amount} USDG of ${found.name.replace(/ • Robinhood Token$/, '')} — request the estimate when ready.`
+          : `Picked ${found.name.replace(/ • Robinhood Token$/, '')} — size it below and read the three-way tape.`);
+        document.getElementById('instruction')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       setHearNote('The three-way tape is below — issuer, onchain, venue side by side.');
       document.getElementById('tennie-ticket-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -363,6 +381,7 @@ export function TennieDeskSurface({ desk }: { desk: Desk }) {
                   <span className={styles.srOnly}>For example: buy 100 USDG of Tesla.</span>
                 </p>
                 <TryPaperDoor onTry={() => applyTennieHearable(TENNIE_TRY_LINE)} />
+                <RoomCommandBar label="Tell Tennie — the same desk answers" placeholder="e.g. price 100 USDG of Tesla" onSubmit={applyTennieHearable} />
                 <BlotterHearables
                   lines={RING_EXAMPLES.tennie}
                   onSay={applyTennieHearable}

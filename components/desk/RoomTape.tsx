@@ -41,9 +41,19 @@ export function RoomTape({
   missingSecondLeg?: string | null;
   onSelect: (instrumentId: string) => void;
 }) {
-  if (failed) return null;
   const rows = marks.filter(mark => mark.reference.status === 'observed' && markPrice(mark) !== null);
-  if (rows.length === 0) return null;
+  if (failed || rows.length === 0) {
+    /* A room never feels switched off: a quiet tape says so plainly. */
+    const heading = clock?.exchange === 'closed' ? 'Tonight’s tape' : 'The tape';
+    return (
+      <section className={styles.roomTape} aria-label={heading}>
+        <h2 className={styles.roomTapeHeading}>{heading}</h2>
+        <p className={styles.roomTapeStale} role="status">
+          {failed ? 'Tape unavailable — estimates unaffected.' : 'The tape is quiet tonight — ask the desk and it will read what it has.'}
+        </p>
+      </section>
+    );
+  }
   const heading = clock?.exchange === 'closed' ? 'Tonight’s tape' : 'The tape';
   return (
     <section className={styles.roomTape} aria-label={heading}>

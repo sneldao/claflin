@@ -54,6 +54,7 @@ import { offeringForId } from '@/lib/desk/offerings';
 import { trackSuperseded, type SupersededSlip } from '@/lib/desk/superseded';
 import { HETTY_VOCAB, slipOneLine } from '@/lib/desk/written-slip';
 import type { TradeIntent } from '@/lib/trading/domain';
+import { RoomCommandBar } from './RoomCommandBar';
 import { ReceiverShell } from './ReceiverShell';
 import { DeskObjects, TapeMachine } from './BrokerageRoom';
 import { DeskRoom } from './DeskRoom';
@@ -374,6 +375,35 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
       scrollToDeskTarget('hetty-method');
       return;
     }
+    /* Typed lines arrive on this same path — a trade-like sentence drafts
+       through the dictation grammar instead of lifting the receiver. */
+    const reparsed = parseDictatedTradeIntent(phrase);
+    if (reparsed.intent?.instrumentId) {
+      const prior = desk.state.draft;
+      const side = reparsed.intent.side ?? prior.side ?? 'buy';
+      const amount = reparsed.intent.amount || prior.amount || '';
+      if (side === 'sell') {
+        desk.edit({ instrumentId: reparsed.intent.instrumentId, side, unit: 'token', amount }, 'instrument');
+      } else {
+        desk.edit({ instrumentId: reparsed.intent.instrumentId, side: 'buy', unit: 'USDC', amount }, 'instrument');
+      }
+      mergeSlipProv(provenanceFromFields({
+        phrase,
+        values: { instrument: reparsed.intent.instrumentId, side, amount: amount || null },
+        spans: reparsed.spans,
+        prior: { instrument: prior.instrumentId ?? null, side: prior.side ?? null, amount: prior.amount || null },
+        source: 'picked',
+      }));
+      setHeardNote(null);
+      setEntryWords(phrase);
+      setSpoken(null);
+      scrollToDeskTarget('instruction');
+      return;
+    }
+    if (phrase.trim() !== HETTY_TRY_LINE) {
+      setSpoken(null);
+      setHeardNote('I didn’t catch a supported instruction. Try “buy $25 of Apple”.');
+    }
     signalLine();
   }, [desk, clock, marks.result, handleUserSpoken, mergeSlipProv]);
 
@@ -473,7 +503,7 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
           {!roomView && blankSlip && <BlotterHearables lines={HETTY_HEARABLES} onSay={sayToDesk} note={heardNote ? <p className={styles.callNote} role="status">{heardNote}</p> : null} />}
           {roomView && !reviewActive && (
             <div className={styles.typeInstead} data-open="true">
-              <p className={styles.typeInsteadLabel}>Type instead — the same desk answers</p>
+              <RoomCommandBar label="Tell Hetty — the same desk answers" placeholder="e.g. buy $25 of Apple" onSubmit={sayToDesk} />
               <BlotterHearables lines={HETTY_HEARABLES} onSay={sayToDesk} note={heardNote ? <p className={styles.callNote} role="status">{heardNote}</p> : null} />
             </div>
           )}

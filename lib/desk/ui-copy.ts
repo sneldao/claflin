@@ -28,7 +28,7 @@ export const MARKET_LABELS = {
 export const LINE_FOOT = 'Mic stays off until you ring. Only you can sign.';
 
 export const RECEIVER_CUE_LEAD = 'Lift the receiver — or press';
-export const RECEIVER_CUE_TAIL = '. Speak first.';
+export const RECEIVER_CUE_TAIL = '. Say or type.';
 
 export const BLANK_SLIP_TITLE = {
   jesse: 'Jesse will write what you say.',
@@ -162,7 +162,7 @@ export const TURRET_COPY = {
   hold: 'Hold to dictate',
   listening: 'Listening — release to send',
   transcribing: 'Writing it down…',
-  hint: 'Hold to dictate an instruction, or type. Then name your line.',
+  hint: 'Hold to dictate an instruction, or type. Watch the lamps.',
   micNote: 'The browser asks for the microphone only while you hold. Typing works the same.',
   heard: 'Heard:',
   lampMatch: 'Carries this',

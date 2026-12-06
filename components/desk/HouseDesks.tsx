@@ -212,20 +212,16 @@ function LaunchPlate({ desk, index, deskHref, onOpen }: {
 }
 
 /**
- * Meet the desks — character after comprehension. The only foyer section
- * where history leads; each card says plainly that the broker is AI.
- *
- * Two kinds of room: tape desks sit in the broker grid — they price, size,
- * and file what already trades. A launch desk makes the instrument, so it
- * stands apart on its own plate; a caller skimming for "who do I trade with"
- * should never mistake it for another line on the same book.
+ * The launch desk — the turret above is already the meet-the-brokers
+ * moment (one line per broker, lamps lit). This section keeps only what
+ * the turret is not: the desk that makes instruments instead of trading
+ * them. Tape desks are deliberately absent here.
  */
 export function HouseDesks({ desks, deskHref, onOpen }: {
   desks: readonly HouseDesk[];
   deskHref: (id: HouseDeskId) => string;
   onOpen: (id: HouseDeskId) => (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
-  const tape = desks.filter(desk => desk.kind !== 'launch');
   const launch = desks.filter(desk => desk.kind === 'launch');
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -250,22 +246,15 @@ export function HouseDesks({ desks, deskHref, onOpen }: {
     return () => io.disconnect();
   }, []);
 
-  if (tape.length === 0 && launch.length === 0) return null;
+  if (launch.length === 0) return null;
   return (
     <section ref={sectionRef} className={foyerStyles.desks} id="house-desks" aria-labelledby="house-desks-title">
       <div className={foyerStyles.sectionIntro}>
-        <p className={foyerStyles.kicker}>THE DESKS</p>
-        <h2 id="house-desks-title">Meet the brokers.</h2>
+        <p className={foyerStyles.kicker}>THE LAUNCH DESK</p>
+        <h2 id="house-desks-title">The desk that makes instruments.</h2>
       </div>
-      {tape.length > 0 && (
-        <div className={foyerStyles.deskCards}>
-          {tape.map((desk, index) => (
-            <DeskCard key={desk.id} desk={desk} index={index} deskHref={deskHref} onOpen={onOpen} />
-          ))}
-        </div>
-      )}
       {launch.map((desk, index) => (
-        <LaunchPlate key={desk.id} desk={desk} index={tape.length + index} deskHref={deskHref} onOpen={onOpen} />
+        <LaunchPlate key={desk.id} desk={desk} index={index} deskHref={deskHref} onOpen={onOpen} />
       ))}
     </section>
   );

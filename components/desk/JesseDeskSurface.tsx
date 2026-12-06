@@ -424,7 +424,6 @@ export function JesseDeskSurface({ desk }: { desk: Desk }) {
             /* The typed path is a first-class door, not a fallback — a
                judge without a mic still reaches the whole desk. */
             <div className={styles.typeInstead} data-open="true">
-              <p className={styles.typeInsteadLabel}>Type instead — the same desk answers</p>
               <JesseCommandBar jesse={jesse} onHeard={onTyped} onParsed={(parse, result, priorDraft) => recordParsed(parse, result, priorDraft, 'typed')} />
               {blotter}
             </div>

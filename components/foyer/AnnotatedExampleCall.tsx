@@ -174,16 +174,16 @@ function ExampleCallEmpty({ state }: { state: { kind: 'pending' | 'rejected'; re
           right field where a call would be posted. On narrow tables the
           sheet drops to a strip beneath. */}
       <div className={foyerStyles.exampleCallFields}>
-        <div>
-          <p className={foyerStyles.exampleCallCriteriaLabel}>
-            What an accepted recording will need:
-          </p>
+        <details>
+          <summary className={foyerStyles.exampleCallCriteriaLabel}>
+            What an accepted recording will need
+          </summary>
           <ul className={foyerStyles.exampleCallCriteria}>
             {EXAMPLE_CALL_CRITERIA.map((line, i) => (
               <li key={i}>{line}</li>
             ))}
           </ul>
-        </div>
+        </details>
         <div className={foyerStyles.exampleSheetSlot}>
           <HouseSheet />
         </div>

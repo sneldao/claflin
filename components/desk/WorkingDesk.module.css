@@ -923,7 +923,16 @@
   box-shadow: 0 8px 22px #0002;
 }
 /* Review slips keep their actions in reach on every desk — no extra markup needed.
-   Phase 1D: safe-area aware so the bar clears the home indicator on phones. */
+   Phase 1D: safe-area aware so the bar clears the home indicator on phones.
+   On phones the bar pushes the slip instead of overlaying it: sticky
+   would cover the input it follows on a 390px viewport. */
+@media (max-width: 760px) {
+  .stickyCta,
+  .ticket[data-ticket-view="review"] .slipActions {
+    position: static;
+    box-shadow: none;
+  }
+}
 .ticket[data-ticket-view="review"] .slipActions {
   position: sticky;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));

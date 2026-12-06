@@ -128,7 +128,7 @@ const ROOMS = [
   { id: 'house-example', label: 'Example' },
   { id: 'house-offerings', label: 'Board' },
   { id: 'house-method', label: 'Method' },
-  { id: 'house-desks', label: 'Desks' },
+  { id: 'house-desks', label: 'Launch' },
   { id: 'house-answers', label: 'Answers' },
 ] as const;
 
@@ -470,7 +470,7 @@ export function HouseFoyer({ onEnter, sceneLive = true }: { onEnter: (id: HouseD
                   <li>Price it, review the estimate, save a paper record. Nothing moves until you sign.</li>
                 </ol>
                 <div className={foyerStyles.coachActions}>
-                  <a href="#house-example">Hear the desk work</a>
+                  <a href="#house-example">See how a call goes</a>
                   <button type="button" onClick={dismissCoach}>Got it</button>
                 </div>
               </div>
@@ -698,11 +698,27 @@ function deskOfRail(rail: 'BASE' | 'SOL' | 'RH'): FunnelDesk | null {
 type MarksRead = { result: MarksResult | null; failed: boolean };
 
 function wireMarksOf(hetty: MarksRead, jesse: MarksRead | null, tennie: MarksRead | null): WireMark[] {
-  return [
+  const all: WireMark[] = [
     ...(hetty.result?.marks ?? []).map(mark => ({ key: `base:${mark.instrumentId}`, rail: 'BASE' as const, mark, asOf: hetty.result?.asOf })),
     ...(jesse?.result?.marks ?? []).map(mark => ({ key: `sol:${mark.instrumentId}`, rail: 'SOL' as const, mark, asOf: jesse?.result?.asOf })),
     ...(tennie?.result?.marks ?? []).map(mark => ({ key: `rh:${mark.instrumentId}`, rail: 'RH' as const, mark, asOf: tennie?.result?.asOf })),
   ];
+  /* Pulse order: movers first (by absolute gap vs stock), then observed
+     without a gap, then stale readings folded at the end — the visitor
+     meets what moved, not a 30-row undifferentiated dump. */
+  const rank = (wire: WireMark): [number, number] => {
+    const observed = wire.mark.reference.status === 'observed';
+    if (!observed) return [2, 0];
+    const gap = Number(wire.mark.stockReference?.differenceBps ?? NaN);
+    if (!Number.isFinite(gap)) return [1, 0];
+    return [0, Math.abs(gap)];
+  };
+  return all.sort((a, b) => {
+    const [ra, ga] = rank(a);
+    const [rb, gb] = rank(b);
+    if (ra !== rb) return ra - rb;
+    return gb - ga;
+  });
 }
 
 function LiveWire({ hetty, jesse, tennie, marks: wireMarks, market, presence, nextWindow, onPick, onGapOpen }: { hetty: MarksRead; jesse: MarksRead | null; tennie: MarksRead | null; marks: WireMark[]; market: { clock: MarketClock; bell: NextBell | null } | null; presence: DeskPresence; nextWindow: BroadcastWindow | null; onPick: (symbol: string) => void; /** Opens the gap explainer for the desk that published a given wire mark, once per visit. */ onGapOpen: (desk: FunnelDesk) => void }) {

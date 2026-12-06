@@ -135,7 +135,7 @@ describe('house foyer', () => {
     assert.match(html, /Talk with Hetty/);
     assert.match(html, /Talk with Jesse/);
     /* Character comes after comprehension (docs/UX.md §4.7): the
-       first screen carries no epithet or quote; "Meet the brokers" below may. */
+       first screen carries no epithet or quote; the turret lines above name the brokers. */
     const hero = html.slice(html.indexOf('aria-labelledby="foyer-title"'), html.indexOf('id="house-offerings"'));
     assert.ok(hero.length > 0, 'hero section found');
     assert.doesNotMatch(hero, /The Witch of Wall Street/);
@@ -168,11 +168,10 @@ describe('house foyer', () => {
     assert.doesNotMatch(html, /Robinhood Chain · AI broker · typed only/);
     assert.match(html, /Talk with Tennie/);
     assert.match(html, /Type instead/);
-    /* …and a card in "Meet the brokers" below. */
-    assert.match(html, /AI broker · Stock Tokens · Robinhood Chain/);
-    assert.match(html, /Visit Tennie’s desk/);
-    assert.match(html, /Three tapes — issuer, chain, venue — read side by side, never blended\./);
-    assert.match(html, /“The Lady Broker”/);
+    /* …and the launch desk below the method — the turret above already
+       introduced the tape brokers, so no broker cards repeat them. */
+    assert.match(html, /The desk that makes instruments\./);
+    assert.match(html, /What is this desk\?/);
     assert.match(html, /A live estimate when you ask\./);
     assert.doesNotMatch(html, /A real price when you ask/);
     assert.match(html, /Not yet seated — /);

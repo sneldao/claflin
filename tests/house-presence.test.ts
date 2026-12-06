@@ -22,7 +22,7 @@ describe('house presence grammar', () => {
     assert.match(surface, /data-line-first=\{lineLed/);
     assert.match(surface, /blankSlip=\{blankSlip\}/);
     assert.match(surface, /quietEvidence=\{roomView\}/);
-    assert.match(surface, /Type instead/);
+    assert.match(source('components/desk/JesseCommandBar.tsx'), /same desk answers/);
     assert.match(surface, /BlotterHearables/);
     assert.match(surface, /ReceiverShell/);
     assert.ok(

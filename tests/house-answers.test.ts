@@ -25,12 +25,12 @@ describe('straight answers and the desks', () => {
   it('SSR paints the brokers as AI, with an attributed line, then the answers and a risk line', () => {
     const html = renderToStaticMarkup(createElement(HouseFoyer, { onEnter: () => {} }));
     assert.match(html, /id="house-desks"/);
-    assert.match(html, /Meet the brokers\./);
-    assert.match(html, /AI broker · Coinbase Tokenized Stocks · Base/);
-    assert.match(html, /AI broker · Backed xStocks · Solana/);
-    assert.match(html, /Named for Hetty Green \(1834–1916\)/);
-    assert.match(html, /An AI character, not the historical person/);
-    assert.match(html, /— Hetty Green/);
+    /* The turret above is the meet-the-brokers moment; this section keeps
+       only the launch desk that the turret is not. */
+    assert.match(html, /The desk that makes instruments\./);
+    assert.match(html, /THE LAUNCH DESK/);
+    assert.match(html, /Halley/);
+    assert.match(html, /What is this desk\?/);
     assert.match(html, /id="house-answers"/);
     assert.match(html, /<details[^>]*><summary>Is this a real share\?<\/summary>/);
     assert.match(html, /Claflin is not a broker-dealer and gives no investment advice\./);
