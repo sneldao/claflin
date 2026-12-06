@@ -701,7 +701,7 @@ export function HalleyDeskSurface({ desk }: { desk: Desk }) {
       >
         {!roomView && (
           <div className={styles.presentationToggle} role="group" aria-label="Desk presentation">
-            <button type="button" className={styles.presentationButton} aria-pressed={false} onClick={() => changeView('room')}>Room</button>
+            <button type="button" className={styles.presentationButton} data-room-opt aria-pressed={false} onClick={() => changeView('room')}>Room</button>
             <button type="button" className={styles.presentationButton} aria-pressed={true} onClick={() => changeView('compact')}>Compact</button>
           </div>
         )}

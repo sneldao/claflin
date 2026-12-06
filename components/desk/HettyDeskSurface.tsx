@@ -450,7 +450,7 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
         {practiceReturn && <span role="status">Back from practice.</span>}
         {!roomView && (
           <div className={styles.presentationToggle} role="group" aria-label="Desk presentation">
-            <button type="button" className={styles.presentationButton} aria-pressed={false} onClick={() => setMode('room')}>Room</button>
+            <button type="button" className={styles.presentationButton} data-room-opt aria-pressed={false} onClick={() => setMode('room')}>Room</button>
             <button type="button" className={styles.presentationButton} aria-pressed={true} onClick={() => setMode('compact')}>Compact</button>
           </div>
         )}
@@ -477,6 +477,9 @@ export function HettyDeskSurface({ desk }: { desk: Desk }) {
           <p className={styles.eyebrow}>THE OFFICE ABOVE THE PIT</p>
           <h1>The desk <span>hears you.</span></h1>
           <p>Say the trade. Hetty writes the slip.</p>
+          {/* Compact keeps the same typed door as the room — chips are the
+              fast path, never the only path for a mic-denied caller. */}
+          <RoomCommandBar label="Tell Hetty — the same desk answers" placeholder="e.g. buy $25 of Apple" onSubmit={sayToDesk} />
           <BlotterHearables lines={HETTY_HEARABLES} onSay={sayToDesk} />
         </div>
       )}

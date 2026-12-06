@@ -108,6 +108,7 @@ export function RoomPresentation({
                 <button
                   type="button"
                   className={styles.presentationButton}
+                  data-room-opt
                   aria-pressed={presentation === 'room'}
                   onClick={() => onPresentation('room')}
                 >

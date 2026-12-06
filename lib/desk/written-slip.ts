@@ -75,6 +75,19 @@ export function draftComplete(draft: SlipDraftLike): boolean {
   return Boolean(draft.instrumentId && draft.side && draft.amount);
 }
 
+/** Amounts after the word "about" — venue precision, rounded for reading.
+ *  Raw estimates carry full route precision (0.071272169026253962981884);
+ *  the slip says 0.071272. Two decimals past a hundred, five significant
+ *  figures below, trailing zeros shed — inside the house's 4–6 figure band
+ *  without churning already-blessed copy like 1.4123. */
+export function formatSlipAmount(raw: string): string {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return raw;
+  if (n === 0) return '0';
+  const text = Math.abs(n) >= 100 ? n.toFixed(2) : n.toPrecision(5);
+  return text.includes('.') ? text.replace(/\.?0+$/, '') : text;
+}
+
 export interface SlipSentence {
   /** 'Buy' | 'Sell' — the only word the side field writes. */
   sideWord: 'Buy' | 'Sell' | null;
@@ -107,8 +120,8 @@ export function slipSentence(
     : null;
   const priceClause = quote
     ? side === 'sell'
-      ? `about ${quote.outputAmount} ${quote.outputSymbol} back at ${vocab.venue}’s price just now.`
-      : `about ${quote.outputAmount} ${quote.outputSymbol} at ${vocab.venue}’s price just now.`
+      ? `about ${formatSlipAmount(quote.outputAmount)} ${quote.outputSymbol} back at ${vocab.venue}’s price just now.`
+      : `about ${formatSlipAmount(quote.outputAmount)} ${quote.outputSymbol} at ${vocab.venue}’s price just now.`
     : null;
   return { sideWord, amount: draft.amount || null, amountUnit, instrumentLabel, priceClause };
 }
@@ -118,8 +131,8 @@ export function slipSentence(
 export function slipOneLine(quote: SlipQuoteLike, vocab: SlipVocabulary): string {
   const { intent } = quote;
   return intent.side === 'buy'
-    ? `Buy ${intent.amount} ${vocab.buyUnit} of ${quote.outputSymbol} — about ${quote.outputAmount} ${quote.outputSymbol}`
-    : `Sell ${intent.amount} ${vocab.sellUnit(quote.inputSymbol)} of ${quote.inputSymbol} — about ${quote.outputAmount} ${quote.outputSymbol}`;
+    ? `Buy ${intent.amount} ${vocab.buyUnit} of ${quote.outputSymbol} — about ${formatSlipAmount(quote.outputAmount)} ${quote.outputSymbol}`
+    : `Sell ${intent.amount} ${vocab.sellUnit(quote.inputSymbol)} of ${quote.inputSymbol} — about ${formatSlipAmount(quote.outputAmount)} ${quote.outputSymbol}`;
 }
 
 /** Past-tense receipt copy — filed, never filled. */
@@ -127,7 +140,7 @@ export function filedLine(quote: SlipQuoteLike, symbol: string, vocab: SlipVocab
   const amount = quote.intent.side === 'buy'
     ? `${quote.intent.amount} ${vocab.buyUnit}`
     : `${quote.intent.amount} ${vocab.sellUnit(symbol)}`;
-  return `Filed on paper: ${quote.intent.side} ${amount} of ${symbol} — ${vocab.venue} estimated about ${quote.outputAmount} ${quote.outputSymbol}. Nothing moved.`;
+  return `Filed on paper: ${quote.intent.side} ${amount} of ${symbol} — ${vocab.venue} estimated about ${formatSlipAmount(quote.outputAmount)} ${quote.outputSymbol}. Nothing moved.`;
 }
 
 /** One validity rule for both desks: open, then a closing freeze in the last

@@ -564,7 +564,7 @@ function DraftForm({
               autoComplete="off"
               value={draft.amount ?? ''}
               onChange={e => edit({ amount: e.target.value || null, side, unit }, 'amount')}
-              placeholder={side === 'buy' ? '100' : '1'}
+              placeholder={side === 'buy' ? 'e.g. 100' : 'e.g. 1'}
             />
           </label>
         </div>

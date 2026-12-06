@@ -68,7 +68,7 @@ describe('one working document at a time', () => {
     /* The quotation reads as a written sentence, in the desk's own words. */
     const text = html.replace(/<[^>]+>/g, '');
     assert.match(text, /Buy\s+for your account\s+10 USDC\s+of\s+Alphabet Inc\. \(GOOGLc\)/);
-    assert.match(html, /about 0\.02948502 GOOGLc/);
+    assert.match(html, /about 0\.029485 GOOGLc/);
     assert.match(html, /Aerodrome/);
     assert.match(html, /0\.02948502/);
     assert.match(html, /GOOGLc/);

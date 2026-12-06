@@ -517,6 +517,12 @@
   background: color-mix(in srgb, var(--desk-brass, #c5ac78) 18%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--desk-brass) 28%, transparent);
 }
+/* Coarse pointers boot Compact and stay there: the room scene has no live
+   canvas on these devices, so the Room opt-in would promise a distinction
+   the device can't deliver. Compact keeps the whole desk. */
+@media (pointer: coarse) {
+  .presentationToggle [data-room-opt] { display: none; }
+}
 .deskSurface > span {
   transition: letter-spacing var(--dur-2) var(--ease-swift), opacity var(--dur-2) var(--ease-swift);
 }
@@ -1266,7 +1272,9 @@
   .deskInscription { text-align: center; }
   .aboutHetty { margin: auto; text-align: center; }
   .aboutHetty summary { margin: auto; }
-  .aboutHetty .popoverPanel { top: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: min(320px, calc(100vw - 32px)); }
+  /* The fold opens in-flow on phone: the ticket paints above the aside, so
+     an absolute panel would hide the reel door behind the slip. */
+  .aboutHetty .popoverPanel { position: static; transform: none; width: auto; margin-top: 8px; text-align: left; }
   .record { grid-template-columns: minmax(0, 1fr); }
   .stamp { top: 22px; right: 16px; }
 }
