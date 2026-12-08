@@ -8,6 +8,95 @@ The product spans multiple desks, mandates, venues, and settlement rails. Implem
 
 Claflin is the institution. A desk combines a broker, mandate, settlement rail, venue, and capability policy; these are curated relationships, not an open marketplace. The house does not ask visitors to prefer a chain: an instruction resolves to concrete offerings, similar exposures on different rails remain distinct, and only eligible desks can open each offering. Hetty currently covers Coinbase Tokenized Stocks on Base; Jesse covers Backed xStocks on Solana; Tennie covers Robinhood Stock Tokens on Robinhood Chain as a paper-only desk; Halley is the Meteora launch desk on Solana — a tracker-token launch estimate (DBC curve → DAMM v2 migration), seated paper-first with live launch behind dual flags (devnet-verified, no mainnet mint yet); Jay remains planned.
 
+## Long Tail — Solana × CoinGecko (1–15 Dec 2026)
+
+- **Track:** Trading & Financial Markets.
+- **Entry shape:** pre-existing product, one clearly separate feature built inside the hackathon window.
+- **Submission deadline:** 15 Dec 2026, 23:59 UTC.
+
+<!-- TODO before final submission: add the public YouTube/Loom/X demo-video URL here once uploaded. -->
+
+### What was built from 1 Dec onwards
+
+Before 1 Dec Jesse already had the voice desk, real Jupiter/xStock estimates, browser-local paper records, the dual-env-gated live-settle path, and the Dev3pack risk receipt/attestation work described below. Those pre-existing capabilities are context, not the feature being entered.
+
+Built for Long Tail:
+
+- Jesse's independent-check panel (`f7d16b5`, shipped 3 Dec): mint-verified xStock token vs CoinGecko RWA tokenized aggregate vs Solana venue/pool, on the same paper ticket the client reviews.
+- `GET /api/desk/jesse/coingecko-proof?instrumentId=sol:<mint>`: a proof-oriented JSON route returning `comparable` or honest `unavailable` states with reason codes — never a synthetic number.
+- Production hardening for judge traffic: shared 60s edge cache, singleflight proof builds, last-good responses explicitly flagged `stale`, and server-only CoinGecko key handling.
+- The zero-tap judge path and demo walkthrough showing instruction → paper estimate → independent evidence → paper filing.
+
+### Judge links
+
+- **Zero-tap judge link** — lands on a priced paper AAPLx estimate with the independent evidence on the same surface; no typing, microphone, wallet or sign-in required: [Open the zero-tap judge demo](https://claflin.trustfall.xyz/?desk=jesse&view=compact&offering=backed-xstocks%3Asol%3AXsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp&side=buy&amount=100&quote=1)
+- **Normal live demo:** [open Jesse's Room](https://claflin.trustfall.xyz/?desk=jesse&view=room) — open AAPLx / NVDAx / TSLAx, then price an instruction. A blank Room slip also offers `Try a paper quote`.
+- **Proof API example:** [Open the AAPLx CoinGecko proof JSON](https://claflin.trustfall.xyz/api/desk/jesse/coingecko-proof?instrumentId=sol%3AXsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp)
+
+`?quote=1` prices the carried instruction on arrival in the compact judge view; omitting it keeps the ordinary fill-then-wait slip. Verified again on 8 Dec: the AAPLx proof returned HTTP 200 with `status:"comparable"`, `mintVerified:true`, `stale:false`, and visible `Data by CoinGecko API` attribution in the product surface.
+
+### Setup steps
+
+```bash
+nvm use
+corepack enable
+pnpm install
+cp env.example .env.local  # fill COINGECKO_API_KEY (Analyst, via https://tally.so/r/4arjxO)
+# COINGECKO_USE_PRO=true for an Analyst key; never expose it as NEXT_PUBLIC_
+pnpm dev
+pnpm test  # includes coingecko-jesse-proof, coingecko-client, coingecko-verdict
+```
+
+Full env template: `env.example` (minimal) + `.env.local.example` (full stack). Production: frontend `https://claflin.trustfall.xyz`, API `https://api.claflin.trustfall.xyz` with `COINGECKO_API_KEY` server-only.
+
+### How CoinGecko API is used
+
+Core, not decal. Three legs are fetched in parallel per allowlisted xStock (`lib/coingecko/jesse-proof.ts`):
+
+1. `GET /coins/{xstock-id}` — token aggregate and `platforms.solana` mint verification.
+2. `GET /rwas/{id}/market_chart?days=1` — latest `tokenized_prices` reading for the RWA tokenized aggregate.
+3. `GET /onchain/networks/solana/tokens/{mint}/pools` — top-reserve Solana pool whose base token is the catalog mint.
+
+They are joined into `referenceDifferenceBps = 10000 × (venue / rwa − 1)`. CoinGecko supplies the observations; the spread interpretation sentence is Claflin's own product copy (`lib/desk/ui-copy.ts`). The rail never presents the result as a Pyth reading, exchange print, executable arbitrage, order recommendation or fill. Every surface showing these observations carries `Data by CoinGecko API` attribution.
+
+Operationally, concurrent readers share one in-flight build, a 60s shared edge cache keeps judge traffic from amplifying origin calls, keyless/keyed failures degrade to explicit `unavailable` states, and transient failures can serve last-good data only when marked `stale`.
+
+### How Solana is used
+
+Onchain data + venue estimates + optional wallet/program evidence:
+
+- The venue leg reads real Solana liquidity pools — for AAPLx, currently the Raydium CLMM pool shown in the proof response.
+- Jupiter provides the sized Solana venue estimate on the same paper ticket.
+- xStock mint identity is verified against the Solana mint in CoinGecko's token data.
+- The receipt-attestation path can sign one devnet transaction from the connected wallet using the Claflin receipt program (`C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj`). It records evidence of review; it does not route orders, move funds or execute trades.
+
+No mock fills are used.
+
+### Screenshots
+
+Values below are live market observations captured on 8 Dec; exact prices and spreads can differ between screenshots because the underlying readings move.
+
+1. **Zero-tap paper estimate** — the judge link opens directly into a priced AAPLx paper estimate.
+
+   ![Zero-tap Jesse paper estimate](docs/long-tail/judge-ticket-independent-check.jpg)
+
+2. **Independent check in the ticket** — CoinGecko tokenized-RWA aggregate, mint-verified token aggregate and Solana venue/pool shown side by side, with pool depth/trade count, timestamp and attribution. The collapsed PreStocks row also shows the product's honest `unavailable` grammar.
+
+   ![CoinGecko independent-check panel](docs/long-tail/independent-check-panel.jpg)
+
+3. **Proof API** — machine-checkable JSON from the same proof route: `comparable`, `mintVerified:true`, `stale:false`, venue pool metadata, reference difference and attribution/disclaimer.
+
+   ![CoinGecko proof API JSON](docs/long-tail/coingecko-proof-json.png)
+
+4. **Filed paper record** — explicit paper-only outcome: nothing moved, no wallet required, browser-local record retained, optional devnet receipt-attestation path separated from execution.
+
+   ![Filed Jesse paper record](docs/long-tail/filed-paper-record.jpg)
+
+### Seeker eligibility note
+
+The Long Tail Seeker track requires a **native Android app that connects/signs via Mobile Wallet Adapter or Seeker Connect and is deployable to the dApp Store** — web responsive does not qualify, and one project enters one track. Claflin does not claim that track with this web build. This entry is only for Trading & Financial Markets.
+
+
 For December judges: [Reactive's submitted entry](https://github.com/sneldao/claflin/tree/reactive-omni-2026/spikes/reactive-standing-instruction) is kept at `2fc7036`; `main` continues to change. The [December handoffs](ROADMAP.md#december-evidence-and-handoffs) distinguish Jesse's market observations, the testnet mandate proof and Hetty's Base activity.
 
 ## Desk views and Stocklana team handoff
@@ -42,47 +131,6 @@ cargo-build-sbf \
 The web app does not need local Solana tools. `SOLANA_DEVNET_RPC_URL` may override the default public devnet RPC for the prepare/submit routes.
 
 Suggested sub-three-minute demo path: open Jesse Room, instruct “buy 10 USDC of NVDAx”, show the real Jupiter quote and risk receipt, file the paper record, sign the optional devnet attestation, then show the transaction/receipt account and the Rust source. Voice the same instruction through ElevenLabs if the demo starts with the receiver already live; do not spend time re-explaining setup.
-
-## Long Tail — Solana × CoinGecko (1–15 Dec 2026, entry in progress)
-
-Pre-existing project, new in-window feature. Before 1 Dec Jesse already had the voice desk, real Jupiter/xStock estimates, browser-local paper records, gated live-settle path, plus the Dev3pack risk receipt + attestation above. During 1–15 Dec Claflin added the independent-check panel (`f7d16b5`, shipped 3 Dec): mint-verified xStock token vs CoinGecko RWA tokenized aggregate vs Solana pool, on Jesse's ticket.
-
-- **Live demo:** `https://claflin.trustfall.xyz/?desk=jesse&view=room` — open AAPLx / NVDAx / TSLAx, the CoinGecko panel reads `comparable` with `Data by CoinGecko API` on the same surface. A blank Room slip offers `Try a paper quote`, which prices the ghost example through the same voice path in one tap.
-- **Zero-tap judge link** (lands on a priced paper AAPLx slip with the verdict on the surface — no typing, no mic): `https://claflin.trustfall.xyz/?desk=jesse&view=room&offering=backed-xstocks:sol:XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp&side=buy&amount=100&quote=1`. `?quote=1` prices the carried instruction on arrival; any other value (or none) keeps the ordinary fill-then-wait slip.
-- **Proof API:** `GET /api/desk/jesse/coingecko-proof?instrumentId=sol:<mint>` — 200 JSON, `comparable` or `unavailable` with reason codes, never a synthetic number. Verified 5 Dec on all three mints (AAPLx 9.4bps, NVDAx 34.4bps, TSLAx 22.7bps, `mintVerified:true`, `stale:false`).
-- **Track:** Trading & Financial Markets. Seeker track is a separate native-Android listing — this web entry does not claim it (see below).
-
-### Setup steps
-
-```bash
-nvm use
-pnpm install
-cp env.example .env.local  # fill COINGECKO_API_KEY (Analyst, via https://tally.so/r/4arjxO)
-# COINGECKO_USE_PRO=true for Analyst key, never NEXT_PUBLIC_
-pnpm dev
-pnpm test  # coingecko-jesse-proof, coingecko-client, coingecko-verdict
-```
-
-Full env template: `env.example` (minimal) + `.env.local.example` (full stack). Production: frontend `https://claflin.trustfall.xyz`, API `https://api.claflin.trustfall.xyz` with `COINGECKO_API_KEY` server-only.
-
-### How CoinGecko API is used
-
-Core, not decal. Three legs fetched in parallel per allowlisted xStock (`lib/coingecko/jesse-proof.ts`): `GET /coins/{xstock-id}` (token aggregate + `platforms.solana` mint check), `GET /rwas/{id}/market_chart?days=1` (last `tokenized_prices` = RWA tokenized aggregate, Basic+), `GET /onchain/networks/solana/tokens/{mint}/pools` (top-reserve pool whose base token is the catalog mint). Joined into `referenceDifferenceBps` = 10000 × (venue/rwa − 1). 60s shared edge cache + singleflight ≈ 1 origin proof per instrument per minute. Keyless 429s / keyed failures degrade to `unavailable` with reason codes; transient failures serve last-good flagged `stale`. Every surface showing the data carries `Data by CoinGecko API` + disclaimer: token aggregate and RWA aggregate vs top pool — independent evidence, not a Pyth reading, exchange print, or executable arbitrage. No scores or trading decisions are CoinGecko fields — the spread sentence is ours (`lib/desk/ui-copy.ts`).
-
-### How Solana is used
-
-Onchain data + wallet + program. Venue leg reads real Solana pools (Raydium CLMM above); Jupiter provides the sized venue estimate on the same ticket (pre-existing); receipt attestation signs one devnet transaction from the connected wallet (Dev3pack program `C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj`). No mock fills.
-
-### Screenshots (2–4, cut from 60s walkthrough v3)
-
-1. Jesse ticket with independent-check tape (RWA / token / venue dots + bps verdict + pool depth).
-2. `coingecko-proof` JSON (`comparable`, `mintVerified:true`) beside the ticket.
-3. Unavailable state with reason sentence (e.g. key-required) — honesty grammar.
-4. Attribution close-up (`Data by CoinGecko API` on the same surface).
-
-### Seeker eligibility note
-
-The Long Tail Seeker track (added ~4 Dec, $16,442: $6,250 USDC + 8 Seekers + plans) requires a **native Android app that connects/signs via Mobile Wallet Adapter or Seeker Connect and is deployable to the dApp Store** — web responsive does not qualify, and one project enters one track. Claflin does not claim it with this web build. Path if pursued: wrap the `comparable` proof + Jupiter estimate in an MWA-signed demo (Seed Vault wallet), publish APK to the dApp Store, enter as a *different project* from the Trading entry. Not in scope for the 8 Dec Trading submission.
 
 ## One front door
 
