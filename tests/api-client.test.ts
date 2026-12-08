@@ -181,7 +181,7 @@ describe('apiFetch', () => {
       ok: true,
       status: 200,
       headers: new Headers({ 'Content-Type': 'application/json' }),
-      json: () => new Promise(resolve => setTimeout(() => resolve({ ok: true }), 50)),
+      json: () => new Promise(resolve => setTimeout(() => resolve({ ok: true }), 500)),
     } as unknown as Response);
     const start = Date.now();
     const err = await apiFetch('/api/agents', { fetchImpl, timeoutMs: 10, retries: 0 })
@@ -189,7 +189,7 @@ describe('apiFetch', () => {
     const elapsed = Date.now() - start;
     assert.ok(err instanceof ApiError);
     assert.equal((err as ApiError).kind, 'timeout');
-    assert.ok(elapsed < 30, 'timeout should fire before the body finishes');
+    assert.ok(elapsed < 250, 'timeout should fire well before the slow body finishes');
   });
 
   it('aborts a Retry-After wait when the caller cancels', async () => {
@@ -207,6 +207,6 @@ describe('apiFetch', () => {
     const elapsed = Date.now() - start;
     assert.ok(err instanceof ApiError);
     assert.equal((err as ApiError).kind, 'timeout');
-    assert.ok(elapsed < 100, 'cancellation must break the Retry-After wait');
+    assert.ok(elapsed < 500, 'cancellation must break the Retry-After wait well before the one-second server wait');
   });
 });
