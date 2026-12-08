@@ -14,7 +14,7 @@ Claflin is the institution. A desk combines a broker, mandate, settlement rail, 
 - **Entry shape:** pre-existing product, one clearly separate feature built inside the hackathon window.
 - **Submission deadline:** 15 Dec 2026, 23:59 UTC.
 
-<!-- TODO before final submission: add the public YouTube/Loom/X demo-video URL here once uploaded. -->
+**Demo video:** [Watch the 67-second YouTube demo](https://www.youtube.com/watch?v=s6vlb0Mg21E) — Jesse-led product walkthrough with the independent-check evidence rail.
 
 ### What was built from 1 Dec onwards
 
