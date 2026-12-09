@@ -23,17 +23,20 @@ Before 1 Dec Jesse already had the voice desk, real Jupiter/xStock estimates, br
 Built for Long Tail:
 
 - Jesse's independent-check panel (`f7d16b5`, shipped 3 Dec): mint-verified xStock token vs CoinGecko RWA tokenized aggregate vs Solana venue/pool, on the same paper ticket the client reviews.
-- `GET /api/desk/jesse/coingecko-proof?instrumentId=sol:<mint>`: a proof-oriented JSON route returning `comparable` or honest `unavailable` states with reason codes — never a synthetic number.
-- Production hardening for judge traffic: shared 60s edge cache, singleflight proof builds, last-good responses explicitly flagged `stale`, and server-only CoinGecko key handling.
+- The panel's 24h spread path (`57c5f64`, shipped 9 Dec): token-vs-RWA and venue-vs-RWA paths on fixed 15-minute anchors, with sparse pool prints left as visible gaps instead of synthetic continuity.
+- `GET /api/desk/jesse/coingecko-proof?instrumentId=sol:<mint>`: a proof-oriented JSON route returning the current `comparable` or honest `unavailable` state with reason codes — never a synthetic number.
+- `GET /api/desk/jesse/coingecko-spread-history?instrumentId=sol:<mint>`: the cached 24h evidence path, reporting `comparable`, `partial` or `unavailable` with explicit source counts and missing readings.
+- Production hardening for judge traffic: shared edge caches, singleflight proof/history builds, last-good responses explicitly flagged `stale`, and server-only CoinGecko key handling.
 - The zero-tap judge path and demo walkthrough showing instruction → paper estimate → independent evidence → paper filing.
 
 ### Judge links
 
 - **Zero-tap judge link** — lands on a priced paper AAPLx estimate with the independent evidence on the same surface; no typing, microphone, wallet or sign-in required: [Open the zero-tap judge demo](https://claflin.trustfall.xyz/?desk=jesse&view=compact&offering=backed-xstocks%3Asol%3AXsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp&side=buy&amount=100&quote=1)
 - **Normal live demo:** [open Jesse's Room](https://claflin.trustfall.xyz/?desk=jesse&view=room) — open AAPLx / NVDAx / TSLAx, then price an instruction. A blank Room slip also offers `Try a paper quote`.
-- **Proof API example:** [Open the AAPLx CoinGecko proof JSON](https://claflin.trustfall.xyz/api/desk/jesse/coingecko-proof?instrumentId=sol%3AXsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp)
+- **Current proof API example:** [Open the AAPLx CoinGecko proof JSON](https://claflin.trustfall.xyz/api/desk/jesse/coingecko-proof?instrumentId=sol%3AXsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp)
+- **24h spread-history API example:** [Open the AAPLx spread-history JSON](https://claflin.trustfall.xyz/api/desk/jesse/coingecko-spread-history?instrumentId=sol%3AXsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp)
 
-`?quote=1` prices the carried instruction on arrival in the compact judge view; omitting it keeps the ordinary fill-then-wait slip. Verified again on 8 Dec: the AAPLx proof returned HTTP 200 with `status:"comparable"`, `mintVerified:true`, `stale:false`, and visible `Data by CoinGecko API` attribution in the product surface.
+`?quote=1` prices the carried instruction on arrival in the compact judge view; omitting it keeps the ordinary fill-then-wait slip. Verified again on 9 Dec: the AAPLx proof returned HTTP 200 with `status:"comparable"`, `mintVerified:true`, `stale:false`; the spread history returned `status:"comparable"` across 96 15-minute anchors; and visible `Data by CoinGecko API` attribution appears in the product surface.
 
 ### Setup steps
 
@@ -44,22 +47,34 @@ pnpm install
 cp env.example .env.local  # fill COINGECKO_API_KEY (Analyst, via https://tally.so/r/4arjxO)
 # COINGECKO_USE_PRO=true for an Analyst key; never expose it as NEXT_PUBLIC_
 pnpm dev
-pnpm test  # includes coingecko-jesse-proof, coingecko-client, coingecko-verdict
+pnpm test  # includes coingecko proof/history, client, verdict, degradation and UI coverage
 ```
 
 Full env template: `env.example` (minimal) + `.env.local.example` (full stack). Production: frontend `https://claflin.trustfall.xyz`, API `https://api.claflin.trustfall.xyz` with `COINGECKO_API_KEY` server-only.
 
 ### How CoinGecko API is used
 
-Core, not decal. Three legs are fetched in parallel per allowlisted xStock (`lib/coingecko/jesse-proof.ts`):
+Core, not decal. The independent check has two layers over the same verified instrument/pool mapping (`lib/coingecko/jesse-proof.ts`, `lib/coingecko/jesse-spread-history.ts`).
+
+**Current three-reading proof.** Three legs are fetched in parallel per allowlisted xStock:
 
 1. `GET /coins/{xstock-id}` — token aggregate and `platforms.solana` mint verification.
 2. `GET /rwas/{id}/market_chart?days=1` — latest `tokenized_prices` reading for the RWA tokenized aggregate.
 3. `GET /onchain/networks/solana/tokens/{mint}/pools` — top-reserve Solana pool whose base token is the catalog mint.
 
-They are joined into `referenceDifferenceBps = 10000 × (venue / rwa − 1)`. CoinGecko supplies the observations; the spread interpretation sentence is Claflin's own product copy (`lib/desk/ui-copy.ts`). The rail never presents the result as a Pyth reading, exchange print, executable arbitrage, order recommendation or fill. Every surface showing these observations carries `Data by CoinGecko API` attribution.
+They are joined into `referenceDifferenceBps = 10000 × (venue / rwa − 1)`. CoinGecko supplies the observations; the spread interpretation sentence is Claflin's own product copy (`lib/desk/ui-copy.ts`).
 
-Operationally, concurrent readers share one in-flight build, a 60s shared edge cache keeps judge traffic from amplifying origin calls, keyless/keyed failures degrade to explicit `unavailable` states, and transient failures can serve last-good data only when marked `stale`.
+**24h spread path.** The history route then keeps the venue anchored to the same top pool instead of silently switching venues:
+
+1. `GET /coins/{xstock-id}/market_chart?vs_currency=usd&days=1` — xStock token aggregate history.
+2. `GET /rwas/{id}/market_chart?days=1` — RWA tokenized aggregate history.
+3. `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=15&limit=96&currency=usd` — 15-minute pool candles.
+
+Claflin aligns those series on fixed 15-minute anchors within half a candle. Missing readings stay null: there is no interpolation, carry-forward or synthetic zero spread. The UI separates token-vs-RWA from venue-vs-RWA, labels partial paths explicitly, and shows counts of complete readings and comparisons.
+
+The rail never presents the result as a Pyth reading, exchange print, executable arbitrage, order recommendation or fill. Every surface showing these observations carries `Data by CoinGecko API` attribution.
+
+Operationally, concurrent readers share one in-flight build, shared edge caches keep judge traffic from amplifying origin calls, keyless/keyed failures degrade to explicit `unavailable` states, and transient failures can serve last-good data only when marked `stale`.
 
 ### How Solana is used
 
@@ -74,13 +89,13 @@ No mock fills are used.
 
 ### Screenshots
 
-Values below are live market observations captured on 8 Dec; exact prices and spreads can differ between screenshots because the underlying readings move.
+Values below are point-in-time live market observations; exact prices and spreads can differ between screenshots because the underlying readings move.
 
 1. **Zero-tap paper estimate** — the judge link opens directly into a priced AAPLx paper estimate.
 
    ![Zero-tap Jesse paper estimate](docs/long-tail/judge-ticket-independent-check.jpg)
 
-2. **Independent check in the ticket** — CoinGecko tokenized-RWA aggregate, mint-verified token aggregate and Solana venue/pool shown side by side, with pool depth/trade count, timestamp and attribution. The collapsed PreStocks row also shows the product's honest `unavailable` grammar.
+2. **Independent check in the ticket** — CoinGecko tokenized-RWA aggregate, mint-verified token aggregate and Solana venue/pool shown side by side, followed by the 24h token-vs-RWA and venue-vs-RWA spread path. Sparse pool candles remain visible gaps rather than zero spread; pool depth/trade count, timestamp and attribution stay on the same surface.
 
    ![CoinGecko independent-check panel](docs/long-tail/independent-check-panel.jpg)
 
