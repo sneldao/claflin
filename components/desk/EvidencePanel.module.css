@@ -102,3 +102,20 @@
 .tapePartial { opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .evidenceStatus[data-status='loading'] i { animation: none; } }
 @keyframes evidencePulse { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+/* ————— 24h spread path —————
+   Compact path chart inside the independent check: basis points over time,
+   with gaps preserved rather than interpolated. */
+.spreadHistory { margin-top: 14px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--desk-paper-rule) 70%, transparent); }
+.spreadHistory h3 { margin: 0 0 6px; font: 10px/1.4 var(--font-mono), monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--desk-paper-muted); }
+.spreadChart { display: block; width: 100%; height: auto; margin: 4px 0 2px; overflow: visible; }
+.spreadZero { stroke: var(--desk-paper-rule); stroke-width: 1; stroke-dasharray: 3 3; }
+.spreadTokenLine, .spreadVenueLine { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.spreadTokenLine { stroke: var(--desk-paper-ink); opacity: .72; }
+.spreadVenueLine { stroke: var(--desk-brass); }
+.spreadLegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 4px !important; font: 9px/1.5 var(--font-mono), monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--desk-paper-muted); }
+.spreadLegend span { display: inline-flex; align-items: center; gap: 5px; }
+.spreadLegend span::before { content: ''; width: 12px; height: 2px; border-radius: 1px; background: var(--desk-paper-ink); opacity: .72; }
+.spreadLegend span[data-series='venue']::before { background: var(--desk-brass); opacity: 1; }
+.spreadSummary { margin: 4px 0 0 !important; font-size: 11px; line-height: 1.5; color: var(--desk-paper-muted); }
+.spreadTokenPoint { fill: var(--desk-paper-ink); opacity: .58; }
+.spreadVenuePoint { fill: var(--desk-brass); stroke: var(--desk-paper); stroke-width: .5; }

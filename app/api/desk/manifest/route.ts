@@ -32,6 +32,7 @@ const manifest = {
     'POST /api/desk/jesse/receipt-attestation/prepare': 'Build an unsigned Solana devnet receipt-attestation transaction for a canonical Jesse paper-receipt payload. The connected wallet still signs; the server never sees keys.',
     'POST /api/desk/jesse/receipt-attestation/submit': 'Verify that the signed transaction matches the reviewed receipt payload, then relay it to Solana devnet and return the signature/PDA.',
     'GET /api/desk/jesse/coingecko-proof?instrumentId=sol:<mint>': 'CoinGecko token-vs-RWA proof for one allowlisted xStock: coin aggregate (Solana mint verified), RWA tokenized aggregate, and the top Solana pool. Attribution: Data by CoinGecko API.',
+    'GET /api/desk/jesse/coingecko-spread-history?instrumentId=sol:<mint>': 'Twenty-four hours of CoinGecko token/RWA/Solana-pool spread evidence on fixed 15-minute anchors. Missing prints stay null; partial and unavailable include counts and reason codes. Attribution: Data by CoinGecko API.',
     'GET /api/desk/manifest': 'This document.',
   },
   broadcastWire: {

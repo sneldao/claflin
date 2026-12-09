@@ -12,6 +12,7 @@ import {
   coingeckoVerdict,
 } from '@/lib/desk/ui-copy';
 import { EvidencePanel } from '../desk/EvidencePanel';
+import { CoingeckoSpreadHistoryEvidence } from './CoingeckoSpreadHistoryEvidence';
 import evidence from "../desk/EvidencePanel.module.css";
 
 /**
@@ -143,6 +144,7 @@ export function CoingeckoProofEvidence({ instrumentId }: { instrumentId: string 
                 <dd>${proof.venuePool.priceUsd}<small>{proof.venuePool.dex}</small></dd>
               </div>
             </dl>
+            <CoingeckoSpreadHistoryEvidence key={selected} instrumentId={selected} />
           </>
         ) : proof && proof.status === 'unavailable' ? (
           <>
@@ -175,6 +177,7 @@ export function CoingeckoProofEvidence({ instrumentId }: { instrumentId: string 
                 <li key={code}>{coingeckoProofReasonSentence(code)}</li>
               ))}
             </ul>
+            <CoingeckoSpreadHistoryEvidence key={selected} instrumentId={selected} />
           </>
         ) : undefined
       }

@@ -45,7 +45,7 @@ export { coingeckoProofReasonSentence, type CoingeckoProofReasonCode } from './p
 export const COINGECKO_PROOF_CACHE_MS = 60_000;
 
 /** Jesse catalog id → CoinGecko ids. All three mappings verified live. */
-const COINGECKO_IDS: Record<string, { coinId: string; rwaId: string }> = {
+export const COINGECKO_IDS: Record<string, { coinId: string; rwaId: string }> = {
   'sol:XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp': { coinId: 'apple-xstock', rwaId: 'apple' },
   'sol:Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh': { coinId: 'nvidia-xstock', rwaId: 'nvidia' },
   'sol:XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB': { coinId: 'tesla-xstock', rwaId: 'tesla' },

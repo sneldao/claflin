@@ -103,7 +103,7 @@ export const VENUE_DUPLEX_ABOUT =
   'Backed or Jupiter stock reference vs Jupiter venue USD for the same mint.';
 
 export const COINGECKO_PROOF_ABOUT =
-  'CoinGecko coin aggregate and RWA tokenized aggregate vs the top Solana pool for the same mint.';
+  'CoinGecko coin aggregate and RWA tokenized aggregate vs the top Solana pool for the same mint. The 24h path aligns token, RWA, and pool candle history on fixed 15-minute anchors; missing prints stay blank.';
 
 export const COINGECKO_PROOF_TITLE = 'Independent check';
 

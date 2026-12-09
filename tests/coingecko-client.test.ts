@@ -6,6 +6,7 @@ import {
   coingeckoBaseUrl,
   coingeckoKeyedHeaders,
   coingeckoOptionalHeaders,
+  coinMarketChartUrl,
   coinUrl,
   poolOhlcvUrl,
   rwaDetailUrl,
@@ -83,6 +84,7 @@ describe('coingecko client foundation', () => {
       assert.equal(rwaTickersUrl('apple'), 'https://api.coingecko.com/api/v3/rwas/apple/tickers');
       assert.equal(rwaMarketChartUrl('apple', 1), 'https://api.coingecko.com/api/v3/rwas/apple/market_chart?days=1');
       assert.ok(coinUrl('apple-xstock').startsWith('https://api.coingecko.com/api/v3/coins/apple-xstock?'));
+      assert.equal(coinMarketChartUrl('apple-xstock', 1), 'https://api.coingecko.com/api/v3/coins/apple-xstock/market_chart?vs_currency=usd&days=1');
       assert.ok(tokenPoolsUrl('XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp').includes('/onchain/networks/solana/tokens/XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp/pools'));
       const ohlcv = poolOhlcvUrl('POOL123', 'minute', 15, 100);
       assert.ok(ohlcv.includes('/onchain/networks/solana/pools/POOL123/ohlcv/minute?'));

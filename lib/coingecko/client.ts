@@ -81,6 +81,12 @@ export function coinUrl(coinId: string): string {
   return `${coingeckoBaseUrl()}/coins/${encodeURIComponent(coinId)}?${params}`;
 }
 
+/** xStock token aggregate price history — keyless, cache aggressively. */
+export function coinMarketChartUrl(coinId: string, days = 1): string {
+  const params = new URLSearchParams({ vs_currency: 'usd', days: String(days) });
+  return `${coingeckoBaseUrl()}/coins/${encodeURIComponent(coinId)}/market_chart?${params}`;
+}
+
 export function tokenPoolsUrl(mint: string): string {
   return `${coingeckoBaseUrl()}/onchain/networks/solana/tokens/${encodeURIComponent(mint)}/pools`;
 }
