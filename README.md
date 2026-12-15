@@ -14,7 +14,7 @@ Claflin is the institution. A desk combines a broker, mandate, settlement rail, 
 - **Entry shape:** pre-existing product, one clearly separate feature built inside the hackathon window.
 - **Submission deadline:** 15 Dec 2026, 23:59 UTC.
 
-**Demo video:** [Watch the 67-second YouTube demo](https://www.youtube.com/watch?v=s6vlb0Mg21E) — Jesse-led product walkthrough with the independent-check evidence rail.
+**Demo video:** [Watch the 104-second YouTube demo](https://www.youtube.com/watch?v=wkskDjHx-nw) — full walkthrough of the zero-tap judge link, Pre-Trade Risk Receipt binding, three-leg CoinGecko check, multi-venue Solana pools, 24h non-interpolated spread path across AAPLx/NVDAx/TSLAx, and paper record filing.
 
 ### What was built from 1 Dec onwards
 
