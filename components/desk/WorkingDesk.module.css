@@ -183,11 +183,11 @@
 .ticket :is(button, input, summary):focus-visible { outline-color: var(--desk-paper-ink); }
 .ticket .product { font-size: 11px; color: var(--desk-paper-muted); line-height: 1.7; margin: 12px 0 20px; }
 /* ———— Instrument plaques: engraved nameplates, not a dropdown ———— */
-.plaques { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 22px; padding: 0; border: 0; }
+.plaques { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0 0 22px; padding: 0; border: 0; }
 .plaques legend { padding: 0; margin-bottom: 10px; font-size: 12px; font-weight: 500; }
 /* The label is the visual plaque; the radio is an invisible full-bleed hit
    target so native keyboard/AT behavior drives the group. */
-.plaques .plaque { position: relative; display: grid; gap: 3px; padding: 12px 10px; min-height: 64px; border: 1px solid #27362b40; background: linear-gradient(160deg, var(--desk-paper-light), var(--desk-paper)); color: var(--desk-paper-ink); cursor: pointer; user-select: none; box-shadow: 0 2px 0 #c9bf9f, 0 4px 8px #0001; transition: transform var(--dur-1, 240ms) var(--ease-swift, cubic-bezier(.16, .8, .3, 1)), box-shadow var(--dur-1, 240ms) var(--ease-swift, cubic-bezier(.16, .8, .3, 1)); }
+.plaques .plaque { position: relative; display: grid; gap: 3px; padding: 8px 8px; min-height: 52px; border: 1px solid #27362b40; background: linear-gradient(160deg, var(--desk-paper-light), var(--desk-paper)); color: var(--desk-paper-ink); cursor: pointer; user-select: none; box-shadow: 0 2px 0 #c9bf9f, 0 4px 8px #0001; transition: transform var(--dur-1, 240ms) var(--ease-swift, cubic-bezier(.16, .8, .3, 1)), box-shadow var(--dur-1, 240ms) var(--ease-swift, cubic-bezier(.16, .8, .3, 1)); }
 .plaques .plaque:hover { transform: translateY(-2px); box-shadow: 0 4px 0 #c9bf9f, 0 8px 14px #0002; }
 /* Selected: pressed in, like an engraved plate set into the enamel. */
 .plaques .plaque:has(input:checked) { transform: translateY(1px); box-shadow: inset 0 2px 8px #0002, inset 0 0 0 1px var(--desk-brass); background: linear-gradient(160deg, var(--desk-paper), var(--desk-paper-light)); }
@@ -198,7 +198,6 @@
 .plaqueSymbol { font: 600 15px/1 var(--font-mono), monospace; letter-spacing: .04em; color: var(--desk-brass); }
 .plaques .plaque:has(input:checked) .plaqueSymbol { color: #a88f5d; }
 .plaqueName { font: 11px/1.3 var(--font-display), serif; color: var(--desk-paper-ink); overflow-wrap: anywhere; }
-@media (max-width: 374px) { .plaques { grid-template-columns: minmax(0, 1fr); } }
 .fields { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 16px; }
 
 /* ————— Tennie's type-ahead instrument field ————— */
@@ -1049,7 +1048,7 @@
 .ticket .product { margin: 10px 0 14px; font-size: 11px; line-height: 1.6; }
 .plaques { gap: 6px; margin-bottom: 0; }
 .plaques legend { margin-bottom: 8px; font-size: 11px; }
-.plaques .plaque { min-height: 58px; padding: 10px 8px; background: transparent; box-shadow: none; border-color: var(--desk-paper-rule); }
+.plaques .plaque { min-height: 46px; padding: 7px 6px; background: transparent; box-shadow: none; border-color: var(--desk-paper-rule); }
 .plaques .plaque:hover { transform: none; box-shadow: inset 0 0 0 1px var(--desk-paper-muted); }
 .plaques .plaque:has(input:checked) { transform: none; background: var(--desk-paper-ink); color: var(--desk-paper-light); box-shadow: none; border-color: var(--desk-paper-ink); }
 .plaqueSymbol, .plaques .plaque:has(input:checked) .plaqueSymbol { color: inherit; font-size: 13px; }
@@ -1222,7 +1221,7 @@
   .grid { gap: 20px; padding: 24px 20px 32px; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
   .support { padding-left: 4px; }
   .ticket { padding: 20px; }
-  .plaques { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plaques { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .instrument { height: 230px; }
   .call .boardHead { flex-wrap: wrap; gap: 8px; }
 }
@@ -1239,7 +1238,7 @@
   .ticket h1 { font-size: 32px; }
   .ticket[data-acknowledged="true"] { padding: 16px 14px 12px; }
   .ticket[data-acknowledged="true"] h1 { font-size: 28px; margin: 12px 0 14px; }
-  .plaques { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plaques { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fields { grid-template-columns: 86px minmax(0, 1fr); }
   .paperLedger { grid-column: 1; grid-row: 3; padding: 12px 14px 10px 16px; }
   .ledgerPreview { max-height: 220px; }
@@ -2518,3 +2517,6 @@ dialog.drawerPanel::backdrop { background: var(--scrim-focus); }
   .call[data-dock='true'][data-live='true'] .callCaptions .captionHistory,
   .call[data-dock='true'][data-live='true'] .callFoot { display: none; }
 }
+
+@media (max-width: 640px) { .plaques { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 374px) { .plaques { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,8 +1,35 @@
 import { z } from 'zod';
 import type { JessePaperRecord } from './paper';
 
+export type ReceiptAttestationNetwork = 'solana:mainnet' | 'solana:devnet';
+
 export const RECEIPT_ATTESTATION_PROGRAM_ID = 'C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj';
-export const RECEIPT_ATTESTATION_NETWORK = 'solana:devnet';
+export const RECEIPT_ATTESTATION_NETWORK: ReceiptAttestationNetwork = 'solana:devnet';
+
+/**
+ * Which cluster the receipt program is deployed to — env-switchable so
+ * flipping to mainnet after the program deploys is configuration, not a
+ * code change. Defaults to devnet when unset.
+ */
+export function getReceiptAttestationNetwork(): ReceiptAttestationNetwork {
+  const raw = (process.env.SOLANA_RECEIPT_NETWORK
+    ?? process.env.NEXT_PUBLIC_SOLANA_RECEIPT_NETWORK
+    ?? '').trim();
+  return raw === 'solana:mainnet' ? 'solana:mainnet' : 'solana:devnet';
+}
+
+/** Deployed program id — env-switchable alongside the network. */
+export function getReceiptAttestationProgramId(): string {
+  const raw = (process.env.SOLANA_RECEIPT_PROGRAM_ID
+    ?? process.env.NEXT_PUBLIC_SOLANA_RECEIPT_PROGRAM_ID
+    ?? '').trim();
+  return raw || RECEIPT_ATTESTATION_PROGRAM_ID;
+}
+
+/** Short label for UI copy — 'mainnet' or 'devnet'. */
+export function receiptAttestationNetworkLabel(network?: ReceiptAttestationNetwork): 'mainnet' | 'devnet' {
+  return (network ?? getReceiptAttestationNetwork()) === 'solana:mainnet' ? 'mainnet' : 'devnet';
+}
 
 const decimal = z.string().max(40).regex(/^(0|[1-9]\d*)(\.\d+)?$/);
 const mint = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
@@ -103,7 +130,7 @@ export function canonicalJson(value: unknown): string {
 export type ReceiptAttestationAction = 'file' | 'revoke';
 
 export interface PreparedReceiptAttestation {
-  network: typeof RECEIPT_ATTESTATION_NETWORK;
+  network: ReceiptAttestationNetwork;
   programId: string;
   action: ReceiptAttestationAction;
   receiptPda: string;

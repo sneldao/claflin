@@ -31,6 +31,21 @@ const ALIASES: Record<string, SolanaInstrumentId> = (() => {
   map.nvdax = map.nvda;
   map.tesla = map.tsla;
   map.tslax = map.tsla;
+  map.google = map.googl;
+  map.alphabet = map.googl;
+  map.amazon = map.amzn;
+  map.microsoft = map.msft;
+  map.coinbase = map.coin;
+  map.microstrategy = map.mstr;
+  map.strategy = map.mstr;
+  map.circle = map.crcl;
+  map.sp500 = map.spy;
+  map['s&p'] = map.spy;
+  map['s and p'] = map.spy;
+  map.nasdaq = map.qqq;
+  map.gold = map.gld;
+  map.robinhood = map.hood;
+  map.broadcom = map.avgo;
   return map;
 })();
 

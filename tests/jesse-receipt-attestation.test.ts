@@ -5,6 +5,8 @@ import { SOLANA_INSTRUMENTS } from '../lib/solana/catalog.ts';
 import type { JessePaperRecord } from '../lib/solana/paper.ts';
 import {
   canonicalJson,
+  getReceiptAttestationNetwork,
+  getReceiptAttestationProgramId,
   receiptAttestationInputFromPaper,
   RECEIPT_ATTESTATION_PROGRAM_ID,
 } from '../lib/solana/receipt-attestation-shared.ts';
@@ -12,6 +14,7 @@ import {
   buildReceiptAttestationInstruction,
   buildReceiptRevocationInstruction,
   hashReceiptAttestation,
+  receiptAttestationExplorerUrls,
 } from '../lib/solana/receipt-attestation-server.ts';
 
 const instrument = SOLANA_INSTRUMENTS.find(i => i.symbol === 'AAPLx')!;
@@ -127,5 +130,70 @@ describe('jesse receipt attestation', () => {
     const revocation = buildReceiptRevocationInstruction(input, owner);
     assert.equal(filing.receiptPda.toBase58(), revocation.receiptPda.toBase58());
     assert.equal(filing.receiptHash.toString('hex'), revocation.receiptHash.toString('hex'));
+  });
+});
+
+describe('receipt attestation network env switch', () => {
+  function withNet(vars: Record<string, string | undefined>, fn: () => void): void {
+    const saved: Record<string, string | undefined> = {};
+    for (const k of Object.keys(vars)) saved[k] = process.env[k];
+    try {
+      for (const [k, v] of Object.entries(vars)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+      fn();
+    } finally {
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+    }
+  }
+
+  it('defaults to solana:devnet and the devnet program when unset', () => {
+    withNet({ SOLANA_RECEIPT_NETWORK: undefined, NEXT_PUBLIC_SOLANA_RECEIPT_NETWORK: undefined,
+              SOLANA_RECEIPT_PROGRAM_ID: undefined, NEXT_PUBLIC_SOLANA_RECEIPT_PROGRAM_ID: undefined }, () => {
+      assert.equal(getReceiptAttestationNetwork(), 'solana:devnet');
+      assert.equal(getReceiptAttestationProgramId(), RECEIPT_ATTESTATION_PROGRAM_ID);
+    });
+  });
+
+  it('flips to solana:mainnet and a custom program id from env', () => {
+    const mainnetProgram = 'BPFLoaderUpgradeab1e11111111111111111111111';
+    withNet({ SOLANA_RECEIPT_NETWORK: 'solana:mainnet', SOLANA_RECEIPT_PROGRAM_ID: mainnetProgram }, () => {
+      assert.equal(getReceiptAttestationNetwork(), 'solana:mainnet');
+      assert.equal(getReceiptAttestationProgramId(), mainnetProgram);
+    });
+    /* NEXT_PUBLIC_ fallback keeps the browser bundle on the same cluster. */
+    withNet({ SOLANA_RECEIPT_NETWORK: undefined, NEXT_PUBLIC_SOLANA_RECEIPT_NETWORK: 'solana:mainnet' }, () => {
+      assert.equal(getReceiptAttestationNetwork(), 'solana:mainnet');
+    });
+    /* Garbage values fail closed to devnet rather than a phantom cluster. */
+    withNet({ SOLANA_RECEIPT_NETWORK: 'solana:testnet' }, () => {
+      assert.equal(getReceiptAttestationNetwork(), 'solana:devnet');
+    });
+  });
+
+  it('builds devnet explorer URLs with the devnet cluster param', () => {
+    const urls = receiptAttestationExplorerUrls({ signature: 'SIG', receiptPda: 'PDA', network: 'solana:devnet' });
+    assert.equal(urls.explorerUrl, 'https://solscan.io/tx/SIG?cluster=devnet');
+    assert.equal(urls.accountExplorerUrl, 'https://solscan.io/account/PDA?cluster=devnet');
+  });
+
+  it('builds mainnet explorer URLs with no cluster param', () => {
+    const urls = receiptAttestationExplorerUrls({ signature: 'SIG', receiptPda: 'PDA', network: 'solana:mainnet' });
+    assert.equal(urls.explorerUrl, 'https://explorer.solana.com/tx/SIG');
+    assert.equal(urls.accountExplorerUrl, 'https://explorer.solana.com/address/PDA');
+    assert.equal(urls.explorerUrl.includes('cluster'), false);
+  });
+
+  it('follows the env-selected network when none is passed', () => {
+    withNet({ SOLANA_RECEIPT_NETWORK: 'solana:mainnet' }, () => {
+      assert.equal(receiptAttestationExplorerUrls({ signature: 'S', receiptPda: 'P' }).explorerUrl, 'https://explorer.solana.com/tx/S');
+    });
+    withNet({ SOLANA_RECEIPT_NETWORK: undefined, NEXT_PUBLIC_SOLANA_RECEIPT_NETWORK: undefined }, () => {
+      assert.equal(receiptAttestationExplorerUrls({ signature: 'S', receiptPda: 'P' }).explorerUrl, 'https://solscan.io/tx/S?cluster=devnet');
+    });
   });
 });

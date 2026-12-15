@@ -8,7 +8,7 @@
  * What the mints showed on-chain, and what it means for the desk:
  * - All three xStocks are Token-2022 mints (owner TokenzQdBN…PxuEb) with
  *   8 decimals — not the 6 of the plan's worked examples.
- * - All three carry metadataPointer, permanentDelegate, defaultAccountState,
+ * - All carry metadataPointer, permanentDelegate, defaultAccountState,
  *   scaledUiAmountConfig, pausableConfig, confidentialTransferMint,
  *   transferHook and tokenMetadata extensions, plus live issuer mint/freeze
  *   authorities — expected for issuer-controlled RWAs, disclosed on the
@@ -156,6 +156,38 @@ export const SOLANA_INSTRUMENTS: readonly SolanaInstrument[] = Object.freeze([
     verifiedAt: 1789653043000,
     quoteSupported: true,
   } satisfies SolanaInstrument),
+  /* ———— Verified 2026-12-15 against the same authorities (Backed
+     api.xstocks.fi, Solana mainnet RPC, CoinGecko coins/rwas/pools,
+     Jupiter Swap V2 quoting) — verifiedAt 1797364800000. ———— */
+  ...([
+    ['GOOGLx', 'Alphabet xStock', 'GOOGL', 'XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN'],
+    ['AMZNx', 'Amazon.com xStock', 'AMZN', 'Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg'],
+    ['METAx', 'Meta xStock', 'META', 'Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu'],
+    ['MSFTx', 'Microsoft xStock', 'MSFT', 'XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX'],
+    ['COINx', 'Coinbase xStock', 'COIN', 'Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu'],
+    ['MSTRx', 'MicroStrategy xStock', 'MSTR', 'XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ'],
+    ['CRCLx', 'Circle xStock', 'CRCL', 'XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1'],
+    ['SPYx', 'SP500 xStock', 'SPY', 'XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W'],
+    ['QQQx', 'Nasdaq xStock', 'QQQ', 'Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ'],
+    ['GLDx', 'Gold xStock', 'GLD', 'Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re'],
+    ['HOODx', 'Robinhood xStock', 'HOOD', 'XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg'],
+    ['AVGOx', 'Broadcom xStock', 'AVGO', 'XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo'],
+  ] as [string, string, string, string][]).map(([symbol, name, underlyingSymbol, mint]) => Object.freeze({
+    id: `sol:${mint}`,
+    network: 'solana:mainnet',
+    deskId: 'jesse',
+    mint,
+    symbol,
+    name,
+    underlyingSymbol,
+    decimals: 8,
+    tokenProgram: 'spl-token-2022',
+    issuer: 'Backed Finance (xStocks)',
+    termsUrl: `https://xstocks.fi/us/products#${symbol}`,
+    identitySourceUrl: `https://api.xstocks.fi/api/v2/public/assets/${symbol}`,
+    verifiedAt: 1797364800000,
+    quoteSupported: true,
+  } satisfies SolanaInstrument)),
 ]);
 
 /** Every instrument Jesse's desk may quote — today, none. */

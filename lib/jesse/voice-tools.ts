@@ -36,16 +36,24 @@ export function resolveSolanaAlias(query: string): SolanaInstrument | null {
     ];
     if (keys.some(k => k === raw || k.replace(/[\s._-]+/g, '') === compact)) return instrument;
   }
-  /* Common spoken forms */
-  if (/^apple(xstock)?$/.test(compact) || compact === 'aaplx') {
-    return SOLANA_INSTRUMENTS.find(i => i.symbol === 'AAPLx') ?? null;
-  }
-  if (/^nvidia(xstock)?$/.test(compact) || compact === 'nvdax') {
-    return SOLANA_INSTRUMENTS.find(i => i.symbol === 'NVDAx') ?? null;
-  }
-  if (/^tesla(xstock)?$/.test(compact) || compact === 'tslax') {
-    return SOLANA_INSTRUMENTS.find(i => i.symbol === 'TSLAx') ?? null;
-  }
+  /* Common spoken forms — transcript word → allowlisted symbol. */
+  const spoken: Record<string, string> = {
+    apple: 'AAPLx', nvidia: 'NVDAx', tesla: 'TSLAx',
+    google: 'GOOGLx', alphabet: 'GOOGLx',
+    amazon: 'AMZNx',
+    meta: 'METAx', facebook: 'METAx',
+    microsoft: 'MSFTx',
+    coinbase: 'COINx',
+    microstrategy: 'MSTRx', strategy: 'MSTRx',
+    circle: 'CRCLx',
+    spy: 'SPYx', sp500: 'SPYx', 's&p': 'SPYx', sandp: 'SPYx',
+    qqq: 'QQQx', nasdaq: 'QQQx',
+    gold: 'GLDx', gld: 'GLDx',
+    robinhood: 'HOODx', hood: 'HOODx',
+    broadcom: 'AVGOx', avgo: 'AVGOx',
+  };
+  const symbol = spoken[compact];
+  if (symbol) return SOLANA_INSTRUMENTS.find(i => i.symbol === symbol) ?? null;
   return null;
 }
 

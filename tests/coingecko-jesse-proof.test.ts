@@ -287,3 +287,17 @@ describe('coingecko jesse proof', () => {
     }
   });
 });
+
+describe('catalog ↔ CoinGecko id coverage', () => {
+  it('maps every allowlisted xStock to a coinId and rwaId', async () => {
+    const { SOLANA_INSTRUMENTS } = await import('../lib/solana/catalog.ts');
+    const { COINGECKO_IDS } = await import('../lib/coingecko/jesse-proof.ts');
+    assert.equal(SOLANA_INSTRUMENTS.length, 15);
+    for (const instrument of SOLANA_INSTRUMENTS) {
+      const mapping = COINGECKO_IDS[instrument.id];
+      assert.ok(mapping, `${instrument.symbol} missing COINGECKO_IDS entry`);
+      assert.ok(mapping.coinId.length > 0 && mapping.rwaId.length > 0, instrument.symbol);
+    }
+    assert.equal(Object.keys(COINGECKO_IDS).length, SOLANA_INSTRUMENTS.length, 'no orphan mappings');
+  });
+});

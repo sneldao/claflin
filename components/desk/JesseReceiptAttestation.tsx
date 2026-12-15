@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JessePaperRecord } from '@/lib/solana/paper';
 import {
   receiptAttestationInputFromPaper,
+  receiptAttestationNetworkLabel,
   type PreparedReceiptAttestation,
   type SubmittedReceiptAttestation,
 } from '@/lib/solana/receipt-attestation-shared';
@@ -56,6 +57,7 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
   const [phase, setPhase] = useState<Phase>('idle');
   const [note, setNote] = useState<string | null>(null);
   const [stored, setStored] = useState<StoredAttestation | null>(null);
+  const networkLabel = receiptAttestationNetworkLabel();
 
   useEffect(() => {
     setStored(loadStored(record.id));
@@ -87,7 +89,7 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
       body: JSON.stringify({ input, wallet: address, action }),
     });
     const prepared = await prepareResponse.json() as PreparedReceiptAttestation & { message?: string };
-    if (!prepareResponse.ok) throw new Error(prepared.message ?? 'Could not prepare the devnet attestation.');
+    if (!prepareResponse.ok) throw new Error(prepared.message ?? `Could not prepare the ${networkLabel} attestation.`);
 
     setPhase('signing');
     const signed = await wallet.signTransaction(base64ToBytes(prepared.transactionBase64));
@@ -99,9 +101,9 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
       body: JSON.stringify({ input, wallet: address, action, signedTransactionBase64: bytesToBase64(signed) }),
     });
     const submitted = await submitResponse.json() as SubmittedReceiptAttestation & { message?: string };
-    if (!submitResponse.ok) throw new Error(submitted.message ?? 'Could not submit the devnet attestation.');
+    if (!submitResponse.ok) throw new Error(submitted.message ?? `Could not submit the ${networkLabel} attestation.`);
     return submitted;
-  }, [wallet, record]);
+  }, [wallet, record, networkLabel]);
 
   const attest = useCallback(async () => {
     if (!wallet || stored) return;
@@ -112,7 +114,7 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
       window.localStorage.setItem(storageKey(record.id), JSON.stringify(submitted));
       setStored(submitted);
       setPhase('confirmed');
-      setNote('Receipt hash filed on Solana devnet. No trade was executed.');
+      setNote(`Receipt hash filed on Solana ${networkLabel}. No trade was executed.`);
     } catch (error) {
       setPhase('failed');
       setNote(error instanceof Error ? error.message : 'Receipt attestation failed.');
@@ -132,7 +134,7 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
       window.localStorage.setItem(storageKey(record.id), JSON.stringify(next));
       setStored(next);
       setPhase('confirmed');
-      setNote('Attestation struck on Solana devnet. The filing and the strike both stay visible on-chain.');
+      setNote(`Attestation struck on Solana ${networkLabel}. The filing and the strike both stay visible on-chain.`);
     } catch (error) {
       setPhase('failed');
       setNote(error instanceof Error ? error.message : 'Attestation revocation failed.');
@@ -143,12 +145,12 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
 
   return (
     <section className={styles.liveBox} data-source="jesse-receipt-attestation" aria-labelledby="jesse-attestation-title">
-      <p className={styles.eyebrow}>DEVNET · RUST PROGRAM · RECEIPT HASH</p>
+      <p className={styles.eyebrow}>{networkLabel.toUpperCase()} · RUST PROGRAM · RECEIPT HASH</p>
       <h2 id="jesse-attestation-title">Keep a verifiable copy.</h2>
       <p className={styles.liveMeta}>
-        Optional: sign one small Solana devnet transaction that files this paper receipt&apos;s hash,
+        Optional: sign one small Solana {networkLabel} transaction that files this paper receipt&apos;s hash,
         instrument, venue and quote id in Claflin&apos;s Rust receipt program. It is evidence of review,
-        not order routing; no funds move and no trade executes on devnet.
+        not order routing; no funds move and no trade executes on {networkLabel}.
       </p>
       {!stored && (
         <div className={styles.slipActions}>
@@ -157,14 +159,14 @@ export function JesseReceiptAttestation({ record }: { record: JessePaperRecord }
               : phase === 'preparing' ? 'Preparing…'
                 : phase === 'signing' ? 'Sign in wallet…'
                   : phase === 'submitting' ? 'Filing…'
-                    : account ? 'Sign devnet attestation' : 'Connect & sign devnet attestation'}
+                    : account ? `Sign ${networkLabel} attestation` : `Connect & sign ${networkLabel} attestation`}
           </button>
         </div>
       )}
       {stored && (
         <>
           <p className={styles.liveMeta} role="status">
-            {stored.revocation ? 'Struck on devnet' : 'Attested on devnet'} · hash <code>{stored.receiptHash.slice(0, 12)}…</code>
+            {stored.revocation ? `Struck on ${networkLabel}` : `Attested on ${networkLabel}`} · hash <code>{stored.receiptHash.slice(0, 12)}…</code>
             {' · '}
             <a href={stored.explorerUrl} target="_blank" rel="noreferrer">filing ↗</a>
             {stored.revocation && (

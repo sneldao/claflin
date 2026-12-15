@@ -11,7 +11,9 @@ import { z } from 'zod';
 import { decodeBase58 } from './catalog';
 import {
   canonicalJson,
-  RECEIPT_ATTESTATION_PROGRAM_ID,
+  getReceiptAttestationNetwork,
+  getReceiptAttestationProgramId,
+  receiptAttestationNetworkLabel,
   receiptAttestationInputSchema,
   type ReceiptAttestationAction,
   type ReceiptAttestationInput,
@@ -20,14 +22,19 @@ import {
 } from './receipt-attestation-shared';
 import { TradingError } from '../trading/domain';
 
-const PROGRAM_ID = new PublicKey(RECEIPT_ATTESTATION_PROGRAM_ID);
-const DEVNET_RPC_URL = process.env.SOLANA_DEVNET_RPC_URL ?? 'https://api.devnet.solana.com';
 const MODE_PAPER = 0;
 
 const walletSchema = z.string().min(32).max(44).refine((value) => decodeBase58(value)?.length === 32, 'Invalid Solana wallet');
 
+function programId(): PublicKey {
+  return new PublicKey(getReceiptAttestationProgramId());
+}
+
 function connection(): Connection {
-  return new Connection(DEVNET_RPC_URL, 'confirmed');
+  const url = getReceiptAttestationNetwork() === 'solana:mainnet'
+    ? process.env.SOLANA_RPC_URL ?? 'https://api.mainnet-beta.solana.com'
+    : process.env.SOLANA_DEVNET_RPC_URL ?? 'https://api.devnet.solana.com';
+  return new Connection(url, 'confirmed');
 }
 
 function assertWallet(wallet: unknown): PublicKey {
@@ -63,7 +70,7 @@ function borshString(value: string): Buffer {
 function receiptPda(owner: PublicKey, receiptHash: Buffer): PublicKey {
   const [pda] = PublicKey.findProgramAddressSync(
     [Buffer.from('receipt'), owner.toBuffer(), receiptHash],
-    PROGRAM_ID,
+    programId(),
   );
   return pda;
 }
@@ -89,7 +96,7 @@ export function buildReceiptAttestationInstruction(input: ReceiptAttestationInpu
     receiptPda: pda,
     data,
     instruction: new TransactionInstruction({
-      programId: PROGRAM_ID,
+      programId: programId(),
       data,
       keys: [
         { pubkey: pda, isSigner: false, isWritable: true },
@@ -117,7 +124,7 @@ export function buildReceiptRevocationInstruction(input: ReceiptAttestationInput
     receiptPda: pda,
     data,
     instruction: new TransactionInstruction({
-      programId: PROGRAM_ID,
+      programId: programId(),
       data,
       keys: [
         { pubkey: pda, isSigner: false, isWritable: true },
@@ -160,8 +167,8 @@ export async function prepareReceiptAttestation(args: {
   }).compileToV0Message();
   const transaction = new VersionedTransaction(message);
   return {
-    network: 'solana:devnet',
-    programId: RECEIPT_ATTESTATION_PROGRAM_ID,
+    network: getReceiptAttestationNetwork(),
+    programId: getReceiptAttestationProgramId(),
     action,
     receiptPda: built.receiptPda.toBase58(),
     receiptHash: built.receiptHash.toString('hex'),
@@ -195,7 +202,7 @@ function verifySignedAttestation(args: {
   const program = keys[ix.programIdIndex];
   const accounts = ix.accountKeyIndexes.map((index) => keys[index]);
   const expected = built.instruction.keys;
-  const valid = program?.equals(PROGRAM_ID)
+  const valid = program?.equals(programId())
     && accounts.length === expected.length
     && expected.every((key, index) => accounts[index]?.equals(key.pubkey))
     && Buffer.from(ix.data).equals(built.data);
@@ -206,6 +213,23 @@ function verifySignedAttestation(args: {
     throw new TradingError('missing_signature', 'The wallet signature is missing.', 422);
   }
   return signed;
+}
+
+/** Explorer links for the configured cluster — devnet carries
+ *  `?cluster=devnet`, mainnet uses the bare explorer.solana.com URLs. */
+export function receiptAttestationExplorerUrls(args: {
+  signature: string;
+  receiptPda: string;
+  network?: ReturnType<typeof getReceiptAttestationNetwork>;
+}): { explorerUrl: string; accountExplorerUrl: string } {
+  const network = args.network ?? getReceiptAttestationNetwork();
+  const base = network === 'solana:mainnet' ? 'https://explorer.solana.com' : 'https://solscan.io';
+  const cluster = network === 'solana:mainnet' ? '' : '?cluster=devnet';
+  const accountPath = network === 'solana:mainnet' ? 'address' : 'account';
+  return {
+    explorerUrl: `${base}/tx/${args.signature}${cluster}`,
+    accountExplorerUrl: `${base}/${accountPath}/${args.receiptPda}${cluster}`,
+  };
 }
 
 export async function submitReceiptAttestation(args: {
@@ -228,17 +252,19 @@ export async function submitReceiptAttestation(args: {
   });
   const rpc = connection();
   let signature: string;
+  const network = getReceiptAttestationNetwork();
+  const label = receiptAttestationNetworkLabel(network);
   try {
     signature = await rpc.sendRawTransaction(signed.serialize(), { skipPreflight: false, maxRetries: 3 });
     const confirmation = await rpc.confirmTransaction(signature, 'confirmed');
     if (confirmation.value.err) {
-      throw new TradingError('attestation_failed', `Devnet attestation failed: ${JSON.stringify(confirmation.value.err)}`, 502);
+      throw new TradingError('attestation_failed', `${label} attestation failed: ${JSON.stringify(confirmation.value.err)}`, 502);
     }
   } catch (error) {
     if (error instanceof TradingError) throw error;
     throw new TradingError(
       'attestation_unavailable',
-      error instanceof Error ? `Devnet attestation submit failed: ${error.message}` : 'Devnet attestation submit failed.',
+      error instanceof Error ? `${label} attestation submit failed: ${error.message}` : `${label} attestation submit failed.`,
       503,
     );
   }
@@ -249,7 +275,6 @@ export async function submitReceiptAttestation(args: {
     action,
     receiptPda: pda.toBase58(),
     receiptHash: hash.hex,
-    explorerUrl: `https://solscan.io/tx/${signature}?cluster=devnet`,
-    accountExplorerUrl: `https://solscan.io/account/${pda.toBase58()}?cluster=devnet`,
+    ...receiptAttestationExplorerUrls({ signature, receiptPda: pda.toBase58() }),
   };
 }

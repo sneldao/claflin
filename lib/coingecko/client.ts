@@ -163,3 +163,114 @@ export function getPoolOhlcv(
 ): Promise<unknown> {
   return getJsonKeyed(poolOhlcvUrl(poolAddress, timeframe, aggregate, limit));
 }
+
+/* ———— API key usage meter (GET /key) ————
+   The Analyst plan carries a monthly call-credit ceiling; the desk reads
+   it rather than discovering the cap at the end of the month. */
+
+export function apiKeyUsageUrl(): string {
+  return `${coingeckoBaseUrl()}/key`;
+}
+
+export interface CoingeckoKeyUsage {
+  status: 'ok' | 'unavailable';
+  plan: string | null;
+  rateLimitPerMinute: number | null;
+  monthlyCallCredit: number | null;
+  currentTotalMonthlyCalls: number | null;
+  currentRemainingMonthlyCalls: number | null;
+  percentUsed: number | null;
+  warningLevel: 'ok' | 'warn' | 'critical' | 'unavailable';
+  observedAt: number;
+  reason?: string;
+}
+
+const USAGE_CACHE_MS = 60_000;
+let usageCache: { at: number; usage: CoingeckoKeyUsage } | null = null;
+let usageInflight: Promise<CoingeckoKeyUsage> | null = null;
+
+/** Test helper. */
+export function clearCoingeckoUsageCache(): void {
+  usageCache = null;
+  usageInflight = null;
+}
+
+function unavailableUsage(now: number, reason: string): CoingeckoKeyUsage {
+  return {
+    status: 'unavailable',
+    plan: null,
+    rateLimitPerMinute: null,
+    monthlyCallCredit: null,
+    currentTotalMonthlyCalls: null,
+    currentRemainingMonthlyCalls: null,
+    percentUsed: null,
+    warningLevel: 'unavailable',
+    observedAt: now,
+    reason,
+  };
+}
+
+function num(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+async function fetchCoingeckoUsage(fetchImpl: typeof fetch, now: number): Promise<CoingeckoKeyUsage> {
+  if (!coingeckoApiKey()) return unavailableUsage(now, 'key-required');
+  let res: Response;
+  try {
+    res = await fetchImpl(apiKeyUsageUrl(), {
+      headers: coingeckoKeyedHeaders(),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    return unavailableUsage(now, 'request-failed');
+  }
+  if (!res.ok) return unavailableUsage(now, `http-${res.status}`);
+  let body: unknown;
+  try {
+    body = await res.json();
+  } catch {
+    return unavailableUsage(now, 'malformed-json');
+  }
+  const record = body && typeof body === 'object' ? body as Record<string, unknown> : null;
+  const credit = num(record?.monthly_call_credit);
+  const total = num(record?.current_total_monthly_calls);
+  const remaining = num(record?.current_remaining_monthly_calls);
+  if (credit === null || total === null) return unavailableUsage(now, 'malformed-json');
+  const percentUsed = credit > 0 ? Math.round((total / credit) * 10000) / 100 : null;
+  return {
+    status: 'ok',
+    plan: typeof record?.plan === 'string' ? record.plan : null,
+    rateLimitPerMinute: num(record?.rate_limit_request_per_minute),
+    monthlyCallCredit: credit,
+    currentTotalMonthlyCalls: total,
+    currentRemainingMonthlyCalls: remaining,
+    percentUsed,
+    warningLevel: percentUsed === null ? 'unavailable' : percentUsed >= 90 ? 'critical' : percentUsed >= 70 ? 'warn' : 'ok',
+    observedAt: now,
+  };
+}
+
+/**
+ * Monthly call-credit usage for the server key — 60s in-memory cache plus
+ * singleflight so a burst of readers still costs one upstream call.
+ * Fail-closed `unavailable` on missing key, HTTP error, or malformed JSON;
+ * the key itself never appears in the result.
+ */
+export async function readCoingeckoUsage(opts?: {
+  fetchImpl?: typeof fetch;
+  now?: number;
+}): Promise<CoingeckoKeyUsage> {
+  const now = opts?.now ?? Date.now();
+  if (usageCache && now - usageCache.at < USAGE_CACHE_MS) return usageCache.usage;
+  if (usageInflight) return usageInflight;
+  const task = fetchCoingeckoUsage(opts?.fetchImpl ?? fetch, now);
+  usageInflight = task;
+  try {
+    const usage = await task;
+    usageCache = { at: now, usage };
+    return usage;
+  } finally {
+    if (usageInflight === task) usageInflight = null;
+  }
+}

@@ -324,8 +324,8 @@ describe('house turret (component)', () => {
     })));
     const form = () => getRootElement().querySelector('form.talkBar') as HTMLFormElement;
 
-    /* SPY sits on Tennie's book alone — every Jesse name is cross-listed. */
-    await type('buy SPY');
+    /* INTC sits on Tennie's book alone — every Jesse name is cross-listed. */
+    await type('buy INTC');
     assert.equal(getRootElement().querySelectorAll('[aria-label="Matching products"] button').length >= 1, true);
     await act(async () => {
       form().dispatchEvent(new (window as any).Event('submit', { bubbles: true, cancelable: true }));

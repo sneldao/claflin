@@ -49,6 +49,18 @@ export const COINGECKO_IDS: Record<string, { coinId: string; rwaId: string }> = 
   'sol:XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp': { coinId: 'apple-xstock', rwaId: 'apple' },
   'sol:Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh': { coinId: 'nvidia-xstock', rwaId: 'nvidia' },
   'sol:XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB': { coinId: 'tesla-xstock', rwaId: 'tesla' },
+  'sol:XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN': { coinId: 'alphabet-xstock', rwaId: 'alphabet-class-a' },
+  'sol:Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg': { coinId: 'amazon-xstock', rwaId: 'amazon' },
+  'sol:Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu': { coinId: 'meta-xstock', rwaId: 'meta-platforms' },
+  'sol:XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX': { coinId: 'microsoft-xstock', rwaId: 'microsoft' },
+  'sol:Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu': { coinId: 'coinbase-xstock', rwaId: 'coinbase' },
+  'sol:XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ': { coinId: 'microstrategy-xstock', rwaId: 'microstrategy' },
+  'sol:XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1': { coinId: 'circle-xstock', rwaId: 'circle-internet-group' },
+  'sol:XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W': { coinId: 'sp500-xstock', rwaId: 'spdr-s-p-500-etf-trust' },
+  'sol:Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ': { coinId: 'nasdaq-xstock', rwaId: 'invesco-qqq-etf' },
+  'sol:Xsv9hRk1z5ystj9MhnA7Lq4vjSsLwzL2nxrwmwtD3re': { coinId: 'gold-xstock', rwaId: 'spdr-gold-shares' },
+  'sol:XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg': { coinId: 'robinhood-xstock', rwaId: 'robinhood-markets' },
+  'sol:XsgSaSvNSqLTtFuyWPBhK9196Xb9Bbdyjj4fH3cPJGo': { coinId: 'broadcom-xstock', rwaId: 'broadcom' },
 };
 
 export type CoingeckoProofStatus = 'comparable' | 'unavailable';

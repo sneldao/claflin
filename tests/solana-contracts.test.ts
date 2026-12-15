@@ -70,11 +70,19 @@ describe('solana instrument catalog', () => {
     /* Verified 2026-09-17 against the issuer API and mainnet RPC — see the
        module header in lib/solana/catalog.ts. Identity is verified here;
        quoteSupported flips only after route/feed validation. */
-    assert.equal(SOLANA_INSTRUMENTS.length, 3);
+    assert.equal(SOLANA_INSTRUMENTS.length, 15);
     assert.equal(instrumentsForSolanaDesk(), SOLANA_INSTRUMENTS);
-    assert.deepEqual(SOLANA_INSTRUMENTS.map(i => i.symbol), ['AAPLx', 'NVDAx', 'TSLAx']);
-    assert.deepEqual(SOLANA_INSTRUMENTS.map(i => i.underlyingSymbol), ['AAPL', 'NVDA', 'TSLA']);
-    assert.equal(new Set(SOLANA_INSTRUMENTS.map(i => i.mint)).size, 3, 'mints are unique');
+    assert.deepEqual(SOLANA_INSTRUMENTS.map(i => i.symbol), [
+      'AAPLx', 'NVDAx', 'TSLAx',
+      'GOOGLx', 'AMZNx', 'METAx', 'MSFTx', 'COINx', 'MSTRx', 'CRCLx',
+      'SPYx', 'QQQx', 'GLDx', 'HOODx', 'AVGOx',
+    ]);
+    assert.deepEqual(SOLANA_INSTRUMENTS.map(i => i.underlyingSymbol), [
+      'AAPL', 'NVDA', 'TSLA',
+      'GOOGL', 'AMZN', 'META', 'MSFT', 'COIN', 'MSTR', 'CRCL',
+      'SPY', 'QQQ', 'GLD', 'HOOD', 'AVGO',
+    ]);
+    assert.equal(new Set(SOLANA_INSTRUMENTS.map(i => i.mint)).size, 15, 'mints are unique');
     for (const instrument of SOLANA_INSTRUMENTS) {
       assert.equal(instrument.network, 'solana:mainnet');
       assert.equal(instrument.deskId, 'jesse');

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getReceiptAttestationNetwork, getReceiptAttestationProgramId } from '@/lib/solana/receipt-attestation-shared';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,10 +30,11 @@ const manifest = {
     'GET /api/hetty/presence': 'Live broadcast state: `{ state: "live" | "closed" | "unknown", rooms?, audience? }`.',
     'POST /api/hetty/transcript': 'Store a call transcript. Requires `Authorization: Bearer <token>`.',
     'POST /api/desk/share-card': 'Render a shareable 1:1 card for a filed paper record (fal, server-side). Body { symbol, side, input, output, recordedAt, recordId } → { imageUrl }. Rate-limited; 503 when FAL_KEY is unset.',
-    'POST /api/desk/jesse/receipt-attestation/prepare': 'Build an unsigned Solana devnet receipt-attestation transaction for a canonical Jesse paper-receipt payload. The connected wallet still signs; the server never sees keys.',
-    'POST /api/desk/jesse/receipt-attestation/submit': 'Verify that the signed transaction matches the reviewed receipt payload, then relay it to Solana devnet and return the signature/PDA.',
+    'POST /api/desk/jesse/receipt-attestation/prepare': 'Build an unsigned Solana receipt-attestation transaction for a canonical Jesse paper-receipt payload on the configured cluster (SOLANA_RECEIPT_NETWORK). The connected wallet still signs; the server never sees keys.',
+    'POST /api/desk/jesse/receipt-attestation/submit': 'Verify that the signed transaction matches the reviewed receipt payload, then relay it to the configured Solana cluster and return the signature/PDA.',
     'GET /api/desk/jesse/coingecko-proof?instrumentId=sol:<mint>': 'CoinGecko token-vs-RWA proof for one allowlisted xStock: coin aggregate (Solana mint verified), RWA tokenized aggregate, and the top Solana pool. Attribution: Data by CoinGecko API.',
     'GET /api/desk/jesse/coingecko-spread-history?instrumentId=sol:<mint>': 'Twenty-four hours of CoinGecko token/RWA/Solana-pool spread evidence on fixed 15-minute anchors. Missing prints stay null; partial and unavailable include counts and reason codes. Attribution: Data by CoinGecko API.',
+    'GET /api/desk/jesse/coingecko-usage': 'Monthly CoinGecko API call-credit meter (GET /key): plan, rate limit, calls used/remaining, warning level. Server-only key, never exposed.',
     'GET /api/desk/manifest': 'This document.',
   },
   broadcastWire: {
@@ -41,8 +43,8 @@ const manifest = {
     note: 'Observers join with the observer token and subscribe to the host-published "hetty-voice" audio track plus this data channel. The agent\'s own room is never exposed.',
   },
   solanaReceiptAttestation: {
-    programId: 'C93HyFm8LN7dxwLNXmZj7fUZwVBwXyG3y5pMjiR99MCj',
-    network: 'solana:devnet',
+    programId: getReceiptAttestationProgramId(),
+    network: getReceiptAttestationNetwork(),
     source: 'programs/claflin-receipt/src/lib.rs',
     framework: 'vanilla Rust solana-program',
     boundary: 'Evidence only: files owner-signed paper receipt hashes and metadata, and lets the owner strike a receipt with a tombstone timestamp (the filing and the strike both remain on-chain). It does not custody funds, route orders, or execute trades.',

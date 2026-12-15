@@ -32,9 +32,10 @@ Built for Long Tail:
 ### Judge links
 
 - **Zero-tap judge link** — lands on a priced paper AAPLx estimate with the independent evidence on the same surface; no typing, microphone, wallet or sign-in required: [Open the zero-tap judge demo](https://claflin.trustfall.xyz/?desk=jesse&view=compact&offering=backed-xstocks%3Asol%3AXsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp&side=buy&amount=100&quote=1)
-- **Normal live demo:** [open Jesse's Room](https://claflin.trustfall.xyz/?desk=jesse&view=room) — open AAPLx / NVDAx / TSLAx, then price an instruction. A blank Room slip also offers `Try a paper quote`.
+- **Normal live demo:** [open Jesse's Room](https://claflin.trustfall.xyz/?desk=jesse&view=room) — switch across all **15 verified xStocks** (`AAPLx`, `NVDAx`, `TSLAx`, `GOOGLx`, `AMZNx`, `METAx`, `MSFTx`, `COINx`, `MSTRx`, `CRCLx`, `SPYx`, `QQQx`, `GLDx`, `HOODx`, `AVGOx`), then price an instruction. A blank Room slip also offers `Try a paper quote`.
 - **Current proof API example:** [Open the AAPLx CoinGecko proof JSON](https://claflin.trustfall.xyz/api/desk/jesse/coingecko-proof?instrumentId=sol%3AXsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp)
 - **24h spread-history API example:** [Open the AAPLx spread-history JSON](https://claflin.trustfall.xyz/api/desk/jesse/coingecko-spread-history?instrumentId=sol%3AXsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp)
+- **CoinGecko usage meter (`GET /key`):** [Open the live credit meter JSON](https://claflin.trustfall.xyz/api/desk/jesse/coingecko-usage) (or run `node --env-file=.env.local scripts/coingecko-usage.mjs`)
 
 `?quote=1` prices the carried instruction on arrival in the compact judge view; omitting it keeps the ordinary fill-then-wait slip. Verified again on 9 Dec: the AAPLx proof returned HTTP 200 with `status:"comparable"`, `mintVerified:true`, `stale:false`; the spread history returned `status:"comparable"` across 96 15-minute anchors; and visible `Data by CoinGecko API` attribution appears in the product surface.
 

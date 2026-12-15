@@ -10,11 +10,20 @@ import {
 import { SOLANA_INSTRUMENTS } from '../lib/solana/catalog.ts';
 
 describe('jesse pyth feed mapping (E2 item 1)', () => {
-  it('covers exactly the allowlisted Jesse instruments', () => {
-    assert.equal(JESSE_FEED_MAPPINGS.length, SOLANA_INSTRUMENTS.length);
+  it('stays catalog-bound and covers the symbology-verified subset', () => {
+    /* The catalog grew to 15 xStocks on 2026-12-15; Pyth Pro feed ids are
+       still only symbology-verified for the original three, so the mapping
+       is a strict subset — unmapped instruments simply get no Pyth
+       comparison until their feed ids are verified the same way. */
+    assert.ok(JESSE_FEED_MAPPINGS.length <= SOLANA_INSTRUMENTS.length);
+    assert.equal(JESSE_FEED_MAPPINGS.length, 3);
     assert.equal(feedMappingsAreCatalogBound(), true);
-    for (const instrument of SOLANA_INSTRUMENTS) {
-      assert.ok(feedMappingFor(instrument.id), `missing mapping for ${instrument.symbol}`);
+    for (const mapping of JESSE_FEED_MAPPINGS) {
+      assert.equal(feedMappingFor(mapping.instrumentId), mapping);
+    }
+    for (const symbol of ['AAPLx', 'NVDAx', 'TSLAx']) {
+      const instrument = SOLANA_INSTRUMENTS.find(i => i.symbol === symbol)!;
+      assert.ok(feedMappingFor(instrument.id), `missing mapping for ${symbol}`);
     }
   });
 
