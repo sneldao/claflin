@@ -1,17 +1,24 @@
-use solana_program::{
-    account_info::{next_account_info, AccountInfo},
-    clock::Clock,
-    entrypoint,
-    entrypoint::ProgramResult,
-    program::invoke_signed,
-    program_error::ProgramError,
-    pubkey::Pubkey,
-    rent::Rent,
-    system_instruction, system_program,
-    sysvar::Sysvar,
-};
+#![cfg_attr(target_os = "solana", no_std)]
 
-entrypoint!(process_instruction);
+#[cfg(target_os = "solana")]
+use pinocchio::{
+    cpi::{invoke_signed, Seed, Signer},
+    error::ProgramError,
+    no_allocator, nostd_panic_handler, program_entrypoint,
+    sysvars::{clock::Clock, rent::Rent, Sysvar},
+    AccountView, Address, ProgramResult,
+};
+#[cfg(target_os = "solana")]
+use solana_instruction_view::{InstructionAccount, InstructionView};
+#[cfg(not(target_os = "solana"))]
+use pinocchio::error::ProgramError;
+
+#[cfg(target_os = "solana")]
+program_entrypoint!(process_instruction);
+#[cfg(target_os = "solana")]
+no_allocator!();
+#[cfg(target_os = "solana")]
+nostd_panic_handler!();
 
 // sha256("global:file_receipt")[..8] — matches the web client's instruction encoding.
 const FILE_RECEIPT_DISCRIMINATOR: [u8; 8] = [173, 85, 73, 104, 177, 151, 233, 36];
@@ -34,7 +41,11 @@ const ERR_UNSUPPORTED_LAYOUT: u32 = 2;
 const ERR_OWNER_MISMATCH: u32 = 3;
 const ERR_HASH_MISMATCH: u32 = 4;
 
-fn read_borsh_string<'a>(data: &'a [u8], cursor: &mut usize, max_len: usize) -> Result<&'a str, ProgramError> {
+fn read_borsh_string<'a>(
+    data: &'a [u8],
+    cursor: &mut usize,
+    max_len: usize,
+) -> Result<&'a str, ProgramError> {
     if data.len() < *cursor + 4 {
         return Err(ProgramError::InvalidInstructionData);
     }
@@ -58,13 +69,18 @@ fn write_fixed_string(output: &mut [u8], offset: usize, value: &str, width: usiz
     }
 }
 
-fn receipt_seeds<'a>(owner: &'a Pubkey, receipt_hash: &'a [u8; 32]) -> [&'a [u8]; 3] {
-    [b"receipt", owner.as_ref(), receipt_hash]
+#[cfg(target_os = "solana")]
+const SYSTEM_PROGRAM_ID: Address = Address::new_from_array([0u8; 32]);
+
+#[cfg(target_os = "solana")]
+fn receipt_seeds<'a>(owner: &'a [u8], receipt_hash: &'a [u8; 32]) -> [&'a [u8]; 3] {
+    [b"receipt", owner, receipt_hash]
 }
 
+#[cfg(target_os = "solana")]
 pub fn process_instruction(
-    program_id: &Pubkey,
-    accounts: &[AccountInfo],
+    program_id: &Address,
+    accounts: &mut [AccountView],
     instruction_data: &[u8],
 ) -> ProgramResult {
     if instruction_data.len() < 8 {
@@ -80,9 +96,10 @@ pub fn process_instruction(
     }
 }
 
+#[cfg(target_os = "solana")]
 fn file_receipt(
-    program_id: &Pubkey,
-    accounts: &[AccountInfo],
+    program_id: &Address,
+    accounts: &mut [AccountView],
     instruction_data: &[u8],
 ) -> ProgramResult {
     if instruction_data.len() < 32 + 1 + 4 {
@@ -105,46 +122,68 @@ fn file_receipt(
         return Err(ProgramError::InvalidInstructionData);
     }
 
-    let accounts_iter = &mut accounts.iter();
-    let receipt = next_account_info(accounts_iter)?;
-    let owner = next_account_info(accounts_iter)?;
-    let system = next_account_info(accounts_iter)?;
+    let accounts_iter = &mut accounts.iter_mut();
+    let receipt = accounts_iter
+        .next()
+        .ok_or(ProgramError::NotEnoughAccountKeys)?;
+    let owner = accounts_iter
+        .next()
+        .ok_or(ProgramError::NotEnoughAccountKeys)?;
+    let system = accounts_iter
+        .next()
+        .ok_or(ProgramError::NotEnoughAccountKeys)?;
 
-    if !owner.is_signer {
+    if !owner.is_signer() {
         return Err(ProgramError::MissingRequiredSignature);
     }
-    if !owner.is_writable || !receipt.is_writable {
+    if !owner.is_writable() || !receipt.is_writable() {
         return Err(ProgramError::InvalidAccountData);
     }
-    if system.key != &system_program::id() {
+    if system.address() != &SYSTEM_PROGRAM_ID {
         return Err(ProgramError::IncorrectProgramId);
     }
-    if receipt.owner != &system_program::id() || !receipt.data_is_empty() {
+    if !receipt.owned_by(&SYSTEM_PROGRAM_ID) || !receipt.is_data_empty() {
         return Err(ProgramError::AccountAlreadyInitialized);
     }
 
-    let seeds = receipt_seeds(owner.key, receipt_hash);
-    let (expected_receipt, bump) = Pubkey::find_program_address(&seeds, program_id);
-    if receipt.key != &expected_receipt {
+    let seeds = receipt_seeds(owner.address().as_array(), receipt_hash);
+    let (expected_receipt, bump) = Address::find_program_address(&seeds, program_id);
+    if receipt.address() != &expected_receipt {
         return Err(ProgramError::InvalidSeeds);
     }
 
-    let rent = Rent::get()?.minimum_balance(ACCOUNT_LEN);
-    invoke_signed(
-        &system_instruction::create_account(
-            owner.key,
-            receipt.key,
-            rent,
-            ACCOUNT_LEN as u64,
-            program_id,
-        ),
-        &[owner.clone(), receipt.clone(), system.clone()],
-        &[&[b"receipt", owner.key.as_ref(), receipt_hash, &[bump]]],
-    )?;
+    let rent = Rent::get()?.try_minimum_balance(ACCOUNT_LEN)?;
+
+    // Inline SystemProgram::CreateAccount:
+    // u32 discriminator (0) + u64 lamports + u64 space + 32-byte owner.
+    let mut ix_data = [0u8; 52];
+    ix_data[4..12].copy_from_slice(&rent.to_le_bytes());
+    ix_data[12..20].copy_from_slice(&(ACCOUNT_LEN as u64).to_le_bytes());
+    ix_data[20..52].copy_from_slice(program_id.as_array());
+
+    let create_accounts = [
+        InstructionAccount::writable_signer(owner.address()),
+        InstructionAccount::writable_signer(receipt.address()),
+    ];
+    let create_ix = InstructionView {
+        program_id: &SYSTEM_PROGRAM_ID,
+        accounts: &create_accounts,
+        data: &ix_data,
+    };
+
+    let bump_seed = [bump];
+    let signer_seeds = [
+        Seed::from(b"receipt".as_slice()),
+        Seed::from(owner.address().as_array().as_slice()),
+        Seed::from(receipt_hash.as_slice()),
+        Seed::from(bump_seed.as_slice()),
+    ];
+    let signer = Signer::from(&signer_seeds);
+    invoke_signed(&create_ix, &[owner.clone(), receipt.clone()], &[signer])?;
 
     let filed_at = Clock::get()?.unix_timestamp.to_le_bytes();
-    let mut data = receipt.try_borrow_mut_data()?;
-    data[0..32].copy_from_slice(owner.key.as_ref());
+    let mut data = receipt.try_borrow_mut()?;
+    data[0..32].copy_from_slice(owner.address().as_array());
     data[32..64].copy_from_slice(receipt_hash);
     data[64] = mode;
     data[65..73].copy_from_slice(&filed_at);
@@ -160,9 +199,10 @@ fn file_receipt(
     Ok(())
 }
 
+#[cfg(target_os = "solana")]
 fn revoke_receipt(
-    program_id: &Pubkey,
-    accounts: &[AccountInfo],
+    program_id: &Address,
+    accounts: &mut [AccountView],
     instruction_data: &[u8],
 ) -> ProgramResult {
     if instruction_data.len() != 32 {
@@ -172,39 +212,46 @@ fn revoke_receipt(
         .try_into()
         .map_err(|_| ProgramError::InvalidInstructionData)?;
 
-    let accounts_iter = &mut accounts.iter();
-    let receipt = next_account_info(accounts_iter)?;
-    let owner = next_account_info(accounts_iter)?;
+    let accounts_iter = &mut accounts.iter_mut();
+    let receipt = accounts_iter
+        .next()
+        .ok_or(ProgramError::NotEnoughAccountKeys)?;
+    let owner = accounts_iter
+        .next()
+        .ok_or(ProgramError::NotEnoughAccountKeys)?;
 
-    if !owner.is_signer {
+    if !owner.is_signer() {
         return Err(ProgramError::MissingRequiredSignature);
     }
-    if !receipt.is_writable {
+    if !receipt.is_writable() {
         return Err(ProgramError::InvalidAccountData);
     }
-    if receipt.owner != program_id {
+    if !receipt.owned_by(program_id) {
         return Err(ProgramError::IncorrectProgramId);
     }
 
-    let seeds = receipt_seeds(owner.key, receipt_hash);
-    let (expected_receipt, _bump) = Pubkey::find_program_address(&seeds, program_id);
-    if receipt.key != &expected_receipt {
+    let seeds = receipt_seeds(owner.address().as_array(), receipt_hash);
+    let (expected_receipt, _bump) = Address::find_program_address(&seeds, program_id);
+    if receipt.address() != &expected_receipt {
         return Err(ProgramError::InvalidSeeds);
     }
 
-    let mut data = receipt.try_borrow_mut_data()?;
+    let mut data = receipt.try_borrow_mut()?;
     if data.len() != ACCOUNT_LEN {
         // Accounts filed before the revocation layout existed cannot be struck;
         // their evidence stands as filed.
         return Err(ProgramError::Custom(ERR_UNSUPPORTED_LAYOUT));
     }
-    if &data[0..32] != owner.key.as_ref() {
+    if data[0..32] != owner.address().as_array()[..] {
         return Err(ProgramError::Custom(ERR_OWNER_MISMATCH));
     }
-    if &data[32..64] != receipt_hash.as_ref() {
+    if data[32..64] != receipt_hash[..] {
         return Err(ProgramError::Custom(ERR_HASH_MISMATCH));
     }
-    if data[REVOKED_AT_OFFSET..REVOKED_AT_OFFSET + 8].iter().any(|byte| *byte != 0) {
+    if data[REVOKED_AT_OFFSET..REVOKED_AT_OFFSET + 8]
+        .iter()
+        .any(|byte| *byte != 0)
+    {
         return Err(ProgramError::Custom(ERR_ALREADY_REVOKED));
     }
 
@@ -230,5 +277,53 @@ mod tests {
         // verified against the TypeScript client's encoding in tests/jesse-receipt-attestation.test.ts.
         assert_eq!(FILE_RECEIPT_DISCRIMINATOR.len(), 8);
         assert_ne!(FILE_RECEIPT_DISCRIMINATOR, REVOKE_RECEIPT_DISCRIMINATOR);
+    }
+
+    #[test]
+    fn read_borsh_string_parses_valid_value() {
+        let mut ix = Vec::new();
+        ix.extend_from_slice(&5u32.to_le_bytes());
+        ix.extend_from_slice(b"jup.ag");
+        let mut cursor = 0;
+        let value = read_borsh_string(&ix[..ix.len() - 1], &mut cursor, 32).unwrap();
+        assert_eq!(value, "jup.a");
+        assert_eq!(cursor, 9);
+    }
+
+    #[test]
+    fn read_borsh_string_rejects_malformed() {
+        // Truncated u32 length prefix.
+        let mut cursor = 0;
+        assert!(read_borsh_string(&[1, 0], &mut cursor, 32).is_err());
+        // Empty string rejected (len == 0).
+        let mut cursor = 0;
+        assert!(read_borsh_string(&0u32.to_le_bytes(), &mut cursor, 32).is_err());
+        // Overlong string rejected.
+        let mut data = 33u32.to_le_bytes().to_vec();
+        data.extend_from_slice(&[b'a'; 33]);
+        let mut cursor = 0;
+        assert!(read_borsh_string(&data, &mut cursor, 32).is_err());
+        // Declared length exceeds available bytes.
+        let mut data = 10u32.to_le_bytes().to_vec();
+        data.extend_from_slice(b"abc");
+        let mut cursor = 0;
+        assert!(read_borsh_string(&data, &mut cursor, 32).is_err());
+        // Invalid UTF-8 rejected.
+        let mut data = 1u32.to_le_bytes().to_vec();
+        data.push(0xff);
+        let mut cursor = 0;
+        assert!(read_borsh_string(&data, &mut cursor, 32).is_err());
+    }
+
+    #[test]
+    fn write_fixed_string_pads_and_bounds() {
+        let mut buf = [0xAAu8; 40];
+        write_fixed_string(&mut buf, 4, "orca", 32);
+        assert_eq!(buf[4], 4);
+        assert_eq!(&buf[5..9], b"orca");
+        assert!(buf[9..37].iter().all(|b| *b == 0));
+        assert_eq!(buf[3], 0xAA);
+        assert_eq!(buf[37], 0xAA);
+        assert_eq!(buf[39], 0xAA);
     }
 }
