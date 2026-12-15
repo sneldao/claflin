@@ -44,13 +44,13 @@ Built for Long Tail:
 nvm use
 corepack enable
 pnpm install
-cp env.example .env.local  # fill COINGECKO_API_KEY (Analyst, via https://tally.so/r/4arjxO)
+cp .env.example .env.local  # fill COINGECKO_API_KEY (Analyst, via https://tally.so/r/4arjxO)
 # COINGECKO_USE_PRO=true for an Analyst key; never expose it as NEXT_PUBLIC_
 pnpm dev
 pnpm test  # includes coingecko proof/history, client, verdict, degradation and UI coverage
 ```
 
-Full env template: `env.example` (minimal) + `.env.local.example` (full stack). Production: frontend `https://claflin.trustfall.xyz`, API `https://api.claflin.trustfall.xyz` with `COINGECKO_API_KEY` server-only.
+Full env template: `.env.example` (minimal; `env.example` is the same file kept for older references) + `.env.local.example` (full stack). Production: frontend `https://claflin.trustfall.xyz`, API `https://api.claflin.trustfall.xyz` with `COINGECKO_API_KEY` server-only.
 
 ### How CoinGecko API is used
 
@@ -62,7 +62,7 @@ Core, not decal. The independent check has two layers over the same verified ins
 2. `GET /rwas/{id}/market_chart?days=1` — latest `tokenized_prices` reading for the RWA tokenized aggregate.
 3. `GET /onchain/networks/solana/tokens/{mint}/pools` — top-reserve Solana pool whose base token is the catalog mint.
 
-They are joined into `referenceDifferenceBps = 10000 × (venue / rwa − 1)`. CoinGecko supplies the observations; the spread interpretation sentence is Claflin's own product copy (`lib/desk/ui-copy.ts`).
+They are joined into `referenceDifferenceBps = 10000 × (venue / rwa − 1)`. CoinGecko supplies the observations; the spread interpretation sentence is Claflin's own product copy (`lib/desk/ui-copy.ts`). The proof response also carries the top Solana pools (`venuePools`, up to 3 reserve-desc) from that single pools call — the panel lists secondary venues beneath the pool depth, and the same check is bound into the pre-trade risk receipt as the `CoinGecko check` row (signed bps vs RWA, venue, pool depth and order share of pool).
 
 **24h spread path.** The history route then keeps the venue anchored to the same top pool instead of silently switching venues:
 

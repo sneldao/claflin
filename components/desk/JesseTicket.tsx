@@ -13,6 +13,7 @@ import { MarketEvidence } from '../solana/MarketEvidence';
 import { PreStocksEvidence } from '../solana/PreStocksEvidence';
 import { VenueDuplexEvidence } from '../solana/VenueDuplexEvidence';
 import { CoingeckoProofEvidence } from '../solana/CoingeckoProofEvidence';
+import type { CoingeckoProof } from '@/lib/coingecko/jesse-proof';
 import dynamic from 'next/dynamic';
 import { WrittenSlip } from './WrittenSlip';
 import { ReceiptPortrait } from './ReceiptPortrait';
@@ -71,7 +72,17 @@ function intentFromDraft(draft: {
 
 /** Evidence rows for the pre-trade risk receipt: the stock reference the mark
  *  was priced against (gap included when comparable), plus venue cost terms. */
-function jesseReceiptEvidence(q: SolanaPaperEstimate, mark: DeskMark | null): RiskReceiptEvidence[] {
+function compactPoolUsd(n: number): string {
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `$${(n / 1_000).toFixed(1)}K`;
+  return `$${n.toFixed(2)}`;
+}
+
+export function jesseReceiptEvidence(
+  q: SolanaPaperEstimate,
+  mark: DeskMark | null,
+  coingeckoProof?: CoingeckoProof | null,
+): RiskReceiptEvidence[] {
   const rows: RiskReceiptEvidence[] = [];
   const ref = mark?.stockReference;
   if (ref) {
@@ -86,6 +97,28 @@ function jesseReceiptEvidence(q: SolanaPaperEstimate, mark: DeskMark | null): Ri
     : { label: 'Venue fee', value: 'unavailable' });
   rows.push({ label: 'Slippage tolerance', value: `${q.slippageBps} bps` });
   if (q.priceImpactPercent !== null) rows.push({ label: 'Price impact', value: `${q.priceImpactPercent}%` });
+  if (coingeckoProof && coingeckoProof.instrumentId === q.intent.instrumentId) {
+    if (coingeckoProof.status === 'comparable' && coingeckoProof.venuePool && coingeckoProof.referenceDifferenceBps !== null) {
+      const bps = Number(coingeckoProof.referenceDifferenceBps);
+      const signedBps = Number.isFinite(bps) ? `${bps > 0 ? '+' : ''}${bps.toFixed(1)}` : coingeckoProof.referenceDifferenceBps;
+      const reserveUsd = Number(coingeckoProof.venuePool.reserveUsd);
+      const hasReserve = Number.isFinite(reserveUsd) && reserveUsd > 0;
+      const reservePart = hasReserve ? ` ${compactPoolUsd(reserveUsd)} pool` : '';
+      const orderUsd = q.intent.side === 'buy'
+        ? Number(q.inputAmount ?? q.intent.amount)
+        : Number(q.outputAmount);
+      const sharePart = orderUsd > 0 && hasReserve
+        ? ` (${(orderUsd / reserveUsd) * 100 >= 0.01 ? `${((orderUsd / reserveUsd) * 100).toFixed(2)}%` : '<0.01%'} of pool)`
+        : '';
+      const stalePart = coingeckoProof.stale ? ' · stale' : '';
+      rows.push({
+        label: 'CoinGecko check',
+        value: `${signedBps} bps vs RWA · ${coingeckoProof.venuePool.dex}${reservePart}${sharePart}${stalePart}`,
+      });
+    } else if (coingeckoProof.status === 'unavailable') {
+      rows.push({ label: 'CoinGecko check', value: 'unavailable' });
+    }
+  }
   return rows;
 }
 
@@ -143,6 +176,7 @@ export const JesseTicket = memo(function JesseTicket({
   const [localError, setLocalError] = useState<string | null>(null);
   const [liveAvailable, setLiveAvailable] = useState(JESSE_LIVE_CLIENT_ENABLED);
   const [liveMode, setLiveMode] = useState(false);
+  const [coingeckoProof, setCoingeckoProof] = useState<CoingeckoProof | null>(null);
 
   const side = draft.side ?? 'buy';
   const unit = side === 'buy' ? 'USDC' : 'scaled-token';
@@ -161,6 +195,7 @@ export const JesseTicket = memo(function JesseTicket({
   useEffect(() => {
     if (foreground.kind === 'quotation') reviewRef.current?.focus({ preventScroll: true });
   }, [foreground.kind, state.quote?.id]);
+
 
   const title = foreground.kind === 'missing'
     ? 'That record is no longer here.'
@@ -322,6 +357,7 @@ export const JesseTicket = memo(function JesseTicket({
               onCompare={() => { void compare(); }}
               compareDisabled={inFlight === 'compare'}
               quiet={quietEvidence}
+              onProof={setCoingeckoProof}
             />
           }
           onEdit={onSlipEdit}
@@ -345,7 +381,7 @@ export const JesseTicket = memo(function JesseTicket({
             venue={`Jupiter · Solana ${q.network}`}
             rail={q.router}
             blockRef={`slot ${q.scaling.observedSlot}`}
-            evidence={jesseReceiptEvidence(q, mark)}
+            evidence={jesseReceiptEvidence(q, mark, coingeckoProof)}
           />
           {liveAvailable && (
             <div className={styles.liveBox}>
@@ -473,6 +509,7 @@ export const JesseTicket = memo(function JesseTicket({
         revision={state.revision}
         comparison={state.comparison}
         quietEvidence={quietEvidence}
+        onProof={setCoingeckoProof}
       />
     </RoomTicket>
   );
@@ -496,6 +533,7 @@ function DraftForm({
   revision,
   comparison,
   quietEvidence = false,
+  onProof,
 }: {
   draft: JesseDesk['state']['draft'];
   side: 'buy' | 'sell';
@@ -514,6 +552,7 @@ function DraftForm({
   revision: number;
   comparison: MarketComparison | null;
   quietEvidence?: boolean;
+  onProof?: (proof: CoingeckoProof | null) => void;
 }) {
   return (
     <>
@@ -616,6 +655,7 @@ function DraftForm({
         onCompare={() => { void compare(); }}
         compareDisabled={!draft.instrumentId || inFlight === 'compare'}
         quiet={quietEvidence}
+        onProof={onProof}
       />
     </>
   );
@@ -633,6 +673,7 @@ function EvidenceModule({
   onCompare,
   compareDisabled,
   quiet = false,
+  onProof,
 }: {
   comparison: MarketComparison | null;
   loading: boolean;
@@ -640,6 +681,7 @@ function EvidenceModule({
   onCompare: () => void;
   compareDisabled: boolean;
   quiet?: boolean;
+  onProof?: (proof: CoingeckoProof | null) => void;
 }) {
   const comparative = (
     <>
@@ -668,9 +710,9 @@ function EvidenceModule({
      there is no check to show, so a blank slip stays blank. The other
      sources stay behind "The two markets". */
   const independent = instrumentId ? (
-    <CoingeckoProofEvidence instrumentId={instrumentId} />
+    <CoingeckoProofEvidence instrumentId={instrumentId} onProof={onProof} />
   ) : null;
-  if (!quiet) return <>{comparative}{independent}{after}</>;
+  if (!quiet) return <>{independent}{comparative}{after}</>;
   return (
     <>
       {independent}

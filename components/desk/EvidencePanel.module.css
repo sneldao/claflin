@@ -119,3 +119,4 @@
 .spreadSummary { margin: 4px 0 0 !important; font-size: 11px; line-height: 1.5; color: var(--desk-paper-muted); }
 .spreadTokenPoint { fill: var(--desk-paper-ink); opacity: .58; }
 .spreadVenuePoint { fill: var(--desk-brass); stroke: var(--desk-paper); stroke-width: .5; }
+.attributionLink { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

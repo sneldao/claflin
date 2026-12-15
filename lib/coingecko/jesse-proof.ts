@@ -77,6 +77,8 @@ export interface CoingeckoProof {
   mintVerified: boolean;
   rwaTokenizedPrice: string | null;
   venuePool: CoingeckoVenuePool | null;
+  /** Top Solana pools for the mint (up to 3, reserve-desc) from the same pools leg; venuePool is venuePools[0]. */
+  venuePools: CoingeckoVenuePool[];
   /** 10000 × (venue/rwaTokenized − 1), one decimal — Solana venue vs RWA aggregate. */
   referenceDifferenceBps: string | null;
   /** True when this is the last good cached proof served through transient provider failures. */
@@ -136,7 +138,7 @@ export function parseRwaChartLeg(body: unknown): number | null {
   return asPositiveNumber(last[1]);
 }
 
-interface RawPool {
+export interface RawPool {
   address: string;
   dex: string;
   priceUsd: number;
@@ -146,12 +148,12 @@ interface RawPool {
   baseTokenId: string | null;
 }
 
-/** Venue leg: pools for the mint, top by reserve. Pure — unit-test freely. */
-export function parsePoolsLeg(body: unknown, mint: string): RawPool | null {
-  if (typeof body !== 'object' || body === null) return null;
+/** Venue leg: every valid pool for the mint, reserve-desc. Pure — unit-test freely. */
+export function parseAllPoolsLeg(body: unknown, mint: string): RawPool[] {
+  if (typeof body !== 'object' || body === null) return [];
   const data = (body as Record<string, unknown>)['data'];
-  if (!Array.isArray(data)) return null;
-  let best: RawPool | null = null;
+  if (!Array.isArray(data)) return [];
+  const pools: RawPool[] = [];
   for (const entry of data) {
     if (typeof entry !== 'object' || entry === null) continue;
     const row = entry as Record<string, unknown>;
@@ -188,10 +190,15 @@ export function parsePoolsLeg(body: unknown, mint: string): RawPool | null {
     }
     const reserveRaw = a['reserve_in_usd'];
     const reserveUsd = typeof reserveRaw === 'string' ? asPositiveNumber(Number(reserveRaw)) : asPositiveNumber(reserveRaw);
-    const pool: RawPool = { address, dex, priceUsd, reserveUsd, volumeH24Usd, txnsH24, baseTokenId };
-    if (best === null || (pool.reserveUsd ?? 0) > (best.reserveUsd ?? 0)) best = pool;
+    pools.push({ address, dex, priceUsd, reserveUsd, volumeH24Usd, txnsH24, baseTokenId });
   }
-  return best;
+  pools.sort((a, b) => (b.reserveUsd ?? 0) - (a.reserveUsd ?? 0));
+  return pools;
+}
+
+/** Venue leg: top-reserve pool for the mint. Pure — unit-test freely. */
+export function parsePoolsLeg(body: unknown, mint: string): RawPool | null {
+  return parseAllPoolsLeg(body, mint)[0] ?? null;
 }
 
 export function unavailableCoingeckoProof(
@@ -217,6 +224,7 @@ export function unavailableCoingeckoProof(
     mintVerified: false,
     rwaTokenizedPrice: null,
     venuePool: null,
+    venuePools: [],
     referenceDifferenceBps: null,
     reasonCodes: reasons,
     attribution: COINGECKO_ATTRIBUTION,
@@ -367,12 +375,13 @@ async function buildCoingeckoProof(args: {
     if (rwaRes.ok) sawHard = true;
   }
 
-  let pool: RawPool | null = null;
+  let pools: RawPool[] = [];
   if (poolRes.ok) {
-    pool = parsePoolsLeg(poolRes.body, instrument.mint);
+    pools = parseAllPoolsLeg(poolRes.body, instrument.mint);
   } else {
     noteFailure('provider-unavailable', poolRes.err);
   }
+  const pool = pools[0] ?? null;
   if (pool === null && !reasons.includes('key-required')) {
     reasons.push('venue-pool-unavailable');
     if (poolRes.ok) sawHard = true;
@@ -385,6 +394,14 @@ async function buildCoingeckoProof(args: {
       return { ...prev.proof, stale: true };
     }
   }
+  const venuePools: CoingeckoVenuePool[] = pools.slice(0, 3).map(p => ({
+    address: p.address,
+    dex: p.dex,
+    priceUsd: formatPrice(p.priceUsd),
+    reserveUsd: p.reserveUsd !== null ? formatPrice(p.reserveUsd) : null,
+    volumeH24Usd: p.volumeH24Usd !== null ? formatPrice(p.volumeH24Usd) : null,
+    txnsH24: p.txnsH24,
+  }));
   const proof: CoingeckoProof = {
     version: 1,
     source: 'coingecko-proof',
@@ -398,14 +415,8 @@ async function buildCoingeckoProof(args: {
     tokenPrice: coin.priceUsd !== null ? formatPrice(coin.priceUsd) : null,
     mintVerified: coin.mintVerified,
     rwaTokenizedPrice: rwaPrice !== null ? formatPrice(rwaPrice) : null,
-    venuePool: pool !== null ? {
-      address: pool.address,
-      dex: pool.dex,
-      priceUsd: formatPrice(pool.priceUsd),
-      reserveUsd: pool.reserveUsd !== null ? formatPrice(pool.reserveUsd) : null,
-      volumeH24Usd: pool.volumeH24Usd !== null ? formatPrice(pool.volumeH24Usd) : null,
-      txnsH24: pool.txnsH24,
-    } : null,
+    venuePool: venuePools[0] ?? null,
+    venuePools,
     referenceDifferenceBps: comparable
       ? venueReferenceDifferenceBps(rwaPrice as number, (pool as RawPool).priceUsd)
       : null,

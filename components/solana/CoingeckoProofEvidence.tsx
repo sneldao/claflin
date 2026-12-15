@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CoingeckoProof } from '@/lib/coingecko/jesse-proof';
 import { coingeckoProofReasonSentence } from '@/lib/coingecko/proof-reasons';
 import { SOLANA_INSTRUMENTS } from '@/lib/solana/catalog';
@@ -62,32 +62,47 @@ function TapeTrack({ prices }: { prices: { leg: 'rwa' | 'token' | 'venue'; price
   );
 }
 
-export function CoingeckoProofEvidence({ instrumentId }: { instrumentId: string | null }) {
+export function CoingeckoProofEvidence({ instrumentId, onProof }: {
+  instrumentId: string | null;
+  onProof?: (proof: CoingeckoProof | null) => void;
+}) {
   const [proof, setProof] = useState<CoingeckoProof | null>(null);
   const [loading, setLoading] = useState(true);
+  const onProofRef = useRef(onProof);
+  useEffect(() => {
+    onProofRef.current = onProof;
+  }, [onProof]);
 
   const selected = instrumentId
     ?? SOLANA_INSTRUMENTS.find(i => i.quoteSupported)?.id
     ?? null;
 
-  const load = useCallback(async (id: string) => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/desk/jesse/coingecko-proof?instrumentId=${encodeURIComponent(id)}`, {
-        cache: 'no-store',
-      });
-      const body = await res.json() as CoingeckoProof;
-      setProof(body);
-    } catch {
-      setProof(null);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (selected) void load(selected);
-  }, [selected, load]);
+    if (!selected) return;
+    let cancelled = false;
+    void fetch(`/api/desk/jesse/coingecko-proof?instrumentId=${encodeURIComponent(selected)}`, {
+      cache: 'no-store',
+    })
+      .then(res => res.json() as Promise<CoingeckoProof>)
+      .then(body => {
+        if (!cancelled) {
+          setProof(body);
+          onProofRef.current?.(body);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setProof(null);
+          onProofRef.current?.(null);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selected]);
 
   const status = proof === null
     ? loading ? 'loading' : 'empty'
@@ -127,6 +142,14 @@ export function CoingeckoProofEvidence({ instrumentId }: { instrumentId: string 
             {(reserve || volume || proof.venuePool.txnsH24 !== null) && (
               <p className={evidence.tapeDepth}>
                 {[reserve && `${reserve} in pool`, volume && `${volume} in 24h`, proof.venuePool.txnsH24 !== null && `${proof.venuePool.txnsH24.toLocaleString()} prints in 24h`].filter(Boolean).join(' · ')}
+              </p>
+            )}
+            {(proof.venuePools?.length ?? 0) > 1 && (
+              <p className={evidence.tapeDepth}>
+                Also on Solana: {proof.venuePools.slice(1, 3).map(p => {
+                  const r = formatCompactUsd(p.reserveUsd);
+                  return r ? `${p.dex} (${r})` : `${p.dex} ($${p.priceUsd})`;
+                }).join(' · ')}
               </p>
             )}
             {/* Exact leg prices sit after the glance, not before it. */}
@@ -183,7 +206,8 @@ export function CoingeckoProofEvidence({ instrumentId }: { instrumentId: string 
       }
       meta={proof ? (
         <p className={evidence.evidenceMeta}>
-          {proof.symbol && <>{proof.symbol} · observed {new Date(proof.observedAt).toLocaleString()} · </>}{proof.attribution}
+          {proof.symbol && <>{proof.symbol} · observed {new Date(proof.observedAt).toLocaleString()} · </>}
+          <a className={evidence.attributionLink} href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer">{proof.attribution}</a>
         </p>
       ) : undefined}
     />

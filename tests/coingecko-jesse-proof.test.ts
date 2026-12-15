@@ -4,6 +4,7 @@ import {
   COINGECKO_ATTRIBUTION,
   clearCoingeckoProofCache,
   coingeckoProofReasonSentence,
+  parseAllPoolsLeg,
   parseCoinLeg,
   parsePoolsLeg,
   parseRwaChartLeg,
@@ -110,6 +111,67 @@ describe('coingecko jesse proof', () => {
     assert.equal(pool?.txnsH24, 3511);
     assert.equal(parsePoolsLeg({ data: [] }, MINT), null);
   });
+
+  it('lists every valid mint pool reserve-desc through parseAllPoolsLeg', () => {
+    const entry = (address: string, reserve: string, dex: string, baseMint = MINT) => ({
+      id: `solana_${address}`,
+      type: 'pool',
+      attributes: { address, base_token_price_usd: '353.1', reserve_in_usd: reserve },
+      relationships: {
+        base_token: { data: { id: `solana_${baseMint}`, type: 'token' } },
+        dex: { data: { id: dex, type: 'dex' } },
+      },
+    });
+    const body = {
+      data: [
+        entry('POOL_SMALL', '1000', 'orca'),
+        entry(POOL, '311100.5', 'raydium-clmm'),
+        entry('POOL_FOREIGN', '999999', 'meteora', '0xNOTTHEMINT'),
+        entry('POOL_MID', '50000', 'pump-fun'),
+      ],
+    };
+    const pools = parseAllPoolsLeg(body, MINT);
+    assert.deepEqual(pools.map(p => p.address), [POOL, 'POOL_MID', 'POOL_SMALL']);
+    assert.equal(parsePoolsLeg(body, MINT)?.address, POOL);
+    assert.deepEqual(parseAllPoolsLeg(null, MINT), []);
+  });
+
+  it('carries the top 3 venue pools on the proof and none when unavailable', withEnv(WITH_KEY, async () => {
+    clearCoingeckoProofCache();
+    const entry = (address: string, reserve: string, dex: string) => ({
+      id: `solana_${address}`,
+      type: 'pool',
+      attributes: { address, base_token_price_usd: '353.1', reserve_in_usd: reserve },
+      relationships: {
+        base_token: { data: { id: `solana_${MINT}`, type: 'token' } },
+        dex: { data: { id: dex, type: 'dex' } },
+      },
+    });
+    const multi = {
+      data: [
+        entry(POOL, '311100.5', 'raydium-clmm'),
+        entry('POOL_B', '2200000', 'orca'),
+        entry('POOL_C', '50000', 'meteora'),
+        entry('POOL_D', '9000', 'pump-fun'),
+      ],
+    };
+    const routes = { ...okRoutes(), 'https://api.coingecko.com/api/v3/onchain/networks/solana/tokens/': { status: 200, body: multi } };
+    const proof = await readCoingeckoProof({ instrumentId: AAPLX, fetchImpl: stubFetch(routes), now: 8_000_000 });
+    assert.equal(proof.status, 'comparable');
+    // Reserve-desc means the $2.2M Orca pool now leads, not the fixture's first row.
+    assert.deepEqual(proof.venuePools.map(p => p.address), ['POOL_B', POOL, 'POOL_C']);
+    assert.equal(proof.venuePool?.address, proof.venuePools[0].address);
+    assert.equal(proof.venuePool?.dex, 'orca');
+
+    clearCoingeckoProofCache();
+    const failing = await readCoingeckoProof({
+      instrumentId: AAPLX,
+      fetchImpl: stubFetch({ 'https://api.coingecko.com': { status: 429, body: {} } }),
+      now: 8_180_000,
+    });
+    assert.equal(failing.status, 'unavailable');
+    assert.deepEqual(failing.venuePools, []);
+  }));
 
   it('rejects unknown instruments without fetching', async () => {
     clearCoingeckoProofCache();
