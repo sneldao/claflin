@@ -146,7 +146,10 @@ export function HalleyLaunchCard({
   /** The estimate ceremony is in motion — the preview anticipates it. */
   anticipating?: boolean;
 }) {
-  const anchors = SOLANA_INSTRUMENTS.map(i => i.underlyingSymbol);
+  const featured = SOLANA_INSTRUMENTS.map(i => i.underlyingSymbol).filter(sym => sym in EQUITY_NAMES);
+  const anchors = draft.anchorSymbol && !featured.includes(draft.anchorSymbol)
+    ? [...featured, draft.anchorSymbol]
+    : featured;
   const chosen = draft.quoteSymbol !== null;
   const quote = draft.quoteSymbol ?? 'USDC';
   const supply = Number(draft.supply ?? HOUSE_SUPPLY);
